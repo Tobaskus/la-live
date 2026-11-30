@@ -24,6 +24,9 @@ env:
   PAUSE_LIVE: 45          # Sekunden zwischen zwei Durchläufen am Wettkampftag
   PAUSE_RUHE: 1800        # Sekunden zwischen zwei Durchläufen vor dem Wettkampf
   LEBENSZEICHEN: 540      # am Wettkampftag spätestens nach so vielen Sekunden veröffentlichen (für den Hinweis "veraltet")
+  # Discord-Benachrichtigungen: Webhook als Repository-Secret DISCORD_WEBHOOK hinterlegen (ohne Secret: keine Nachrichten)
+  DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+  SEITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
 
 permissions:
   contents: read
@@ -69,6 +72,21 @@ jobs:
         with:
           path: zustand.json
           key: zustand-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # Plausibilitätsprüfung: nur melden, wenn sich die Auffälligkeiten geändert haben
+      - name: Auffälligkeiten melden
+        run: |
+          python3 - <<'EOF'
+          import json, subprocess
+          m = json.load(open("modus.json"))
+          if m.get("melden"):
+              if m["warnungen"]:
+                  text = "Beim Abholen ist etwas auffällig – evtl. hat der DLV seine Seiten geändert:\n" + \
+                         "\n".join("• " + w for w in m["warnungen"])
+                  subprocess.run(["python", "melden.py", "warnung", "Auffällige Daten", text])
+              else:
+                  subprocess.run(["python", "melden.py", "ok", "Daten wieder unauffällig", "Die Auffälligkeiten sind verschwunden."])
+          EOF
 
       - id: pages
         uses: actions/configure-pages@v6
@@ -140,6 +158,34 @@ jobs:
     permissions:
       actions: write
     steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: melden.py
+          sparse-checkout-cone-mode: false
+
+      # Discord: nur bei Wechsel zwischen "in Ordnung" und "Problem" (kein Dauerfeuer bei längeren Störungen)
+      - name: Statuswechsel melden
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ABHOLEN: ${{ needs.abholen.result }}
+          VEROEFFENTLICHEN: ${{ needs.veroeffentlichen.result }}
+        run: |
+          vorher=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow aktualisieren.yml --status completed --limit 1 \
+                   --json conclusion --jq '.[0].conclusion' 2>/dev/null || echo unbekannt)
+          if [ "$ABHOLEN" != "success" ] || [ "$VEROEFFENTLICHEN" = "failure" ]; then
+            echo "Dieser Durchlauf: Problem (abholen=$ABHOLEN, veröffentlichen=$VEROEFFENTLICHEN), vorher: $vorher"
+            if [ "$vorher" != "failure" ]; then
+              if [ "$ABHOLEN" != "success" ]; then
+                was="Die Ergebnisse konnten nicht abgeholt werden (DLV-Seite nicht erreichbar oder Fehler im Skript)."
+              else
+                was="Die Seite konnte nicht veröffentlicht werden (Störung bei GitHub Pages?)."
+              fi
+              python melden.py problem "Problem bei der Aktualisierung" "$was Der nächste Durchlauf versucht es automatisch erneut."
+            fi
+          elif [ "$vorher" = "failure" ]; then
+            python melden.py ok "Aktualisierung läuft wieder" "Der letzte Durchlauf war wieder erfolgreich."
+          fi
+
       - name: Nächsten Durchlauf starten
         env:
           GH_TOKEN: ${{ github.token }}
@@ -168,3 +214,9 @@ jobs:
           done
           echo "::error::Nächster Durchlauf konnte nicht gestartet werden – bitte Workflow von Hand neu starten."
           exit 1
+
+      - name: Abbruch melden
+        if: failure()
+        run: |
+          python melden.py problem "Automatische Aktualisierung gestoppt" \
+            "Der nächste Durchlauf konnte nicht gestartet werden. Bitte unter Actions → „Ergebnisse aktualisieren“ → „Run workflow“ neu starten."

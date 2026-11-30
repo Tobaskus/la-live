@@ -33,6 +33,23 @@ Der Workflow startet sich nach jedem Durchlauf selbst neu. Die Pause richtet sic
   (stündlich versucht GitHub das auch selbst, leider unzuverlässig).
 - Ganz anhalten: *Actions → Ergebnisse aktualisieren → ⋯ → Disable workflow*.
 
+## Benachrichtigungen in Discord
+
+Bei Problemen schickt GitHub eine Nachricht in einen Discord-Kanal – jeweils nur beim Wechsel, nicht bei jedem Durchlauf:
+
+- 🔴 Problem bei der Aktualisierung (DLV-Seite nicht erreichbar, Veröffentlichung gestört) – 🟢 läuft wieder
+- 🔴 Automatische Aktualisierung gestoppt (Neustart von Hand nötig)
+- 🟠 Auffällige Daten (z. B. offizielle Listen ohne erkannte Ergebnisse) – 🟢 wieder unauffällig
+- 🔴 Selbsttest fehlgeschlagen (wöchentlich und bei Änderungen am Abholskript; bekannte Wettkämpfe werden anders gelesen)
+
+**Einrichten (einmalig):**
+
+1. Discord: *Servereinstellungen → Integrationen → Webhooks → Neuer Webhook*, Kanal wählen, *Webhook-URL kopieren*.
+2. GitHub: *Settings → Secrets and variables → Actions → New repository secret*, Name `DISCORD_WEBHOOK`, Wert: die kopierte URL.
+3. Prüfen: *Actions → Selbsttest → Run workflow*, Haken bei „Nur eine Testnachricht …“ setzen.
+
+Ohne das Secret läuft alles wie bisher, nur ohne Nachrichten.
+
 ## Mehrkämpfe
 
 Bei Mehrkämpfen (Drei-, Vier-, Fünfkampf …) zählt für den Medaillenspiegel die **Gesamtwertung** (Punkte).
@@ -79,3 +96,5 @@ und den Namen im Workflow-Kommentar bei `DESIGN` ergänzen.
 - `index.html` – die Seite
 - `designs/` – Logos der Designs
 - `.github/workflows/aktualisieren.yml` – der automatische Betrieb
+- `.github/workflows/selbsttest.yml`, `tests/` – Selbsttest mit bekannten Wettkämpfen
+- `melden.py` – Nachrichten an Discord

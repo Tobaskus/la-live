@@ -294,6 +294,26 @@ NEU_HOLEN_LAUFEND = 600    # laufende Wettbewerbe und Meldelisten
 NEU_HOLEN_FERTIG = 1800    # seit über 30 Minuten offizielle Wettbewerbe
 
 
+def pruefung(liste):
+    """Plausibilitätsprüfung – findet typische Folgen eines Umbaus der DLV-Seiten. Liefert eine Liste von Warnungen."""
+    warnungen = []
+    namen = lambda ws: ", ".join(w["name"] for w in ws[:4]) + (" …" if len(ws) > 4 else "")
+    fehler = [w for w in liste if w.get("fehler")]
+    if fehler:
+        warnungen.append("%d Liste(n) nicht lesbar: %s" % (len(fehler), namen(fehler)))
+    leer = [w for w in liste if w.get("status") == "Offiziell" and not any(w["klassen"].values())]
+    if leer:
+        warnungen.append("%d offizielle Liste(n) ohne erkannte Ergebnisse: %s" % (len(leer), namen(leer)))
+    ohne_platz = [w for w in liste if w.get("status") == "Offiziell" and any(w["klassen"].values())
+                  and not any(e["rang"] for v in w["klassen"].values() for e in v)]
+    if ohne_platz:
+        warnungen.append("%d offizielle Liste(n) ohne Platzierungen: %s" % (len(ohne_platz), namen(ohne_platz)))
+    ohne_name = sum(1 for w in liste for e in [x for v in w["klassen"].values() for x in v] + w["meldungen"] if not e["name"])
+    if ohne_name:
+        warnungen.append("%d Einträge ohne Namen" % ohne_name)
+    return warnungen
+
+
 def termin(info, jahr):
     """'08.03.2026 14:10 …' oder 'Riege 3 (29.11. 11:25, …)' -> (Datum, Startzeit als Zeitstempel oder None)"""
     d = re.search(r"(\d{2})\.(\d{2})\.(\d{4})?,?\s*(?:(\d{1,2}):(\d{2}))?", info or "")
@@ -552,6 +572,10 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None):
     zustand_neu.update(version=version, stand=daten["stand"])
 
     modus, grund = betriebsart(liste, jetzt, jahr)
+    warnungen = pruefung(liste)
+    # nur melden, wenn sich die Auffälligkeiten geändert haben (neu oder behoben)
+    melden = sorted(warnungen) != sorted(zustand.get("warnungen", []))
+    zustand_neu["warnungen"] = warnungen
     os.makedirs(ordner, exist_ok=True)
     with open(os.path.join(ordner, "ergebnisse.json"), "w", encoding="utf-8") as f:
         json.dump(daten, f, ensure_ascii=False, separators=(",", ":"))
@@ -562,7 +586,7 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None):
             json.dump(zustand_neu, f, ensure_ascii=False, separators=(",", ":"))
     if modus_datei:
         with open(modus_datei, "w", encoding="utf-8") as f:
-            json.dump({"modus": modus, "grund": grund}, f, ensure_ascii=False)
+            json.dump({"modus": modus, "grund": grund, "warnungen": warnungen, "melden": melden}, f, ensure_ascii=False)
 
     n_erg = sum(len(v) for w in liste for v in w["klassen"].values())
     n_meld = sum(len(w["meldungen"]) for w in liste if w["meldungenZeigen"])
@@ -570,6 +594,8 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None):
     print("%s: %d Wettbewerbe (%d neu geholt), %d Meldungen, %d Ergebniszeilen, %d Fehler"
           % (titel, len(liste), geholt, n_meld, n_erg, len(fehler)))
     print("Betriebsart: %s (%s)" % (modus, grund))
+    for w in warnungen:
+        print("  Warnung:", w)
     for f in fehler:
         print("  Fehler bei:", f)
     if not liste:

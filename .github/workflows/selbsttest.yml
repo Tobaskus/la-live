@@ -1,0 +1,65 @@
+name: Selbsttest
+
+# Holt abgeschlossene Wettkämpfe ab und vergleicht sie mit gespeicherten Sollwerten (tests/erwartet.json).
+# Schlägt er fehl, hat sich vermutlich der Aufbau der DLV-Seiten geändert -> Nachricht an Discord.
+#   Läuft wöchentlich, bei jeder Änderung am Abholskript und von Hand (Actions -> Selbsttest -> Run workflow).
+#   Sollwerte nach einer bewussten Änderung neu erzeugen:  python tests/pruefen.py --neu
+on:
+  push:
+    branches: [main]
+    paths: [abholen.py, tests/**, .github/workflows/selbsttest.yml]
+  schedule:
+    - cron: "23 5 * * 1"     # montags früh (GitHub startet zeitgesteuerte Läufe teils verspätet)
+  workflow_dispatch:
+    inputs:
+      testnachricht:
+        description: "Nur eine Testnachricht an Discord schicken (prüft die Einrichtung)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Testnachricht an Discord
+        if: inputs.testnachricht
+        run: |
+          if [ -z "$DISCORD_WEBHOOK" ]; then echo "::error::Secret DISCORD_WEBHOOK ist nicht hinterlegt."; exit 1; fi
+          python melden.py info "Testnachricht" "Die Discord-Benachrichtigungen für den Medaillenspiegel sind eingerichtet. 👍"
+
+      - name: Abholskript gegen bekannte Wettkämpfe prüfen
+        if: ${{ !inputs.testnachricht }}
+        env:
+          PRUEF_BERICHT: bericht.txt
+        run: python tests/pruefen.py
+
+      - name: Fehlschlag melden
+        if: failure()
+        run: |
+          python melden.py problem "Selbsttest fehlgeschlagen" \
+            "Bekannte Wettkämpfe werden anders gelesen als erwartet – vermutlich hat der DLV seine Seiten geändert. Bitte vor dem nächsten Wettkampf prüfen.
+          $(cat bericht.txt 2>/dev/null)"
+
+      - name: Entwarnung melden
+        if: success() && !inputs.testnachricht
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          vorher=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow selbsttest.yml --status completed --limit 1 \
+                   --json conclusion --jq '.[0].conclusion' 2>/dev/null || echo unbekannt)
+          if [ "$vorher" = "failure" ]; then
+            python melden.py ok "Selbsttest wieder bestanden" "Die bekannten Wettkämpfe werden wieder wie erwartet gelesen."
+          fi
