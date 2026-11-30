@@ -13,6 +13,15 @@
 }
 /* ===================== Design: KFVL Sächsische Schweiz-Osterzgebirge ===================== */
 /* immer weiß wie leichtathletik-so.de (auch bei Geräten im Dunkelmodus) */
+/* ===================== Design: Dresdner Sportclub 1898 ===================== */
+/* weiß mit schwarzem Kopfbalken und roter Kante, Farben und Schrift von dsc1898.de */
+html:root[data-design="dsc"]{
+  color-scheme:light;
+  --bg:#fff;--card:#fff;--text:#181716;--muted:#5f5d5a;--line:#e3e1de;--row:#f7f6f5;
+  --accent:#cd1013;--primaer:#181716;
+  --b-bg:#fff;--b-karte:#fff;--b-linie:#e3e1de;--b-text:#181716;--b-muted:#5f5d5a;--b-titel:#181716;--b-akzent:#cd1013;
+}
+:root[data-design="dsc"] body{font-family:"PT Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 /* ===================== Design: SG Freital-Weißig 1861 ===================== */
 /* weiß mit blauem Kopfbalken, Farben von sg-weissig.de */
 html:root[data-design="sg-weissig"]{
@@ -40,6 +49,21 @@ h1{font-size:1.35rem;margin:0 0 2px;color:var(--primaer)}
 .kopf .sub{margin-bottom:0}
 .logo{flex:0 0 auto;display:block;background:#fff;border-radius:8px;padding:6px 8px;line-height:0}
 .logo img{height:60px;width:auto}
+:root[data-design="dsc"] .kopf{background:var(--primaer);color:#fff;border-radius:10px;padding:12px 18px;border-bottom:5px solid var(--accent)}
+:root[data-design="dsc"] .kopf h1,:root[data-design="dsc"] .kopf .ort{color:#fff}
+:root[data-design="dsc"] .kopf .sub{color:#c9c6c2}
+:root[data-design="dsc"] .logo{background:none;padding:0}
+:root[data-design="dsc"] .logo img{height:76px}
+:root[data-design="dsc"] .kopf h1{font-size:1.5rem}
+:root[data-design="dsc"] .card-head h2{color:var(--primaer)}
+:root[data-design="dsc"] .card th{color:var(--accent)}
+:root[data-design="dsc"] .card{box-shadow:0 1px 3px rgba(24,23,22,.07)}
+:root[data-design="dsc"] .b-kopf{background:var(--primaer);border-radius:.4em;padding:1.2vh 1.5vw;border-bottom:.25em solid var(--b-akzent)}
+:root[data-design="dsc"] .b-kopf h1,:root[data-design="dsc"] .b-uhr{color:#fff}
+:root[data-design="dsc"] .b-kopf .ort{color:#c9c6c2}
+:root[data-design="dsc"] .b-kopf .logo img{height:3.4em}
+:root[data-design="dsc"] .b-tab th{color:var(--b-akzent)}
+:root[data-design="dsc"] .b-karte{box-shadow:0 .1em .4em rgba(24,23,22,.08)}
 :root[data-design="sg-weissig"] .kopf{background:var(--primaer);color:#fff;border-radius:10px;padding:12px 18px;
   border-bottom:4px solid var(--accent)}
 :root[data-design="sg-weissig"] .kopf h1,:root[data-design="sg-weissig"] .kopf .ort{color:#fff}
@@ -137,7 +161,8 @@ body.beamer #viewBeamer{display:block}
 .b-punkte span.on{background:var(--b-akzent)}
 body.beamer .warnung{font-size:.8em}
 @media (max-width:560px){.kopf{flex-direction:column;align-items:flex-start;gap:8px}.logo img{height:44px}
-  :root[data-design="sg-weissig"] .kopf{flex-direction:row;align-items:center}:root[data-design="sg-weissig"] .logo img{height:56px}.nav a{padding:8px 9px}th,td{padding:6px 5px}td.n,th.n{width:38px}.hide-sm{display:none}}
+  :root[data-design="sg-weissig"] .kopf{flex-direction:row;align-items:center}:root[data-design="sg-weissig"] .logo img{height:56px}
+  :root[data-design="dsc"] .kopf{flex-direction:row;align-items:center}:root[data-design="dsc"] .logo img{height:56px}.nav a{padding:8px 9px}th,td{padding:6px 5px}td.n,th.n{width:38px}.hide-sm{display:none}}
 </style>
 </head>
 <body>
@@ -221,6 +246,12 @@ body.beamer .warnung{font-size:.8em}
   // Farben stehen oben im <style> unter :root[data-design="..."]; hier Logo, Name und Link.
   const DESIGNS = {
     'standard': {},
+    'dsc': {
+      logo: 'designs/dsc/logo.png',
+      name: 'Dresdner Sportclub 1898 e.V.',
+      link: 'https://www.dsc1898.de/',
+      schrift: 'https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap'
+    },
     'sg-weissig': {
       logo: 'designs/sg-weissig/logo.png',
       name: 'SG Freital-Weißig 1861 e.V.',
@@ -564,6 +595,11 @@ body.beamer .warnung{font-size:.8em}
     if (CONFIG.interval > 0 && !window.EINGEBETTETE_DATEN) setTimeout(loop, CONFIG.interval * 1000);
   }
 
+  if (DESIGN.schrift) {
+    const l = document.createElement('link');
+    l.rel = 'stylesheet'; l.href = DESIGN.schrift;
+    document.head.appendChild(l);
+  }
   if (DESIGN.logo) {
     $('logo').src = $('bLogo').src = DESIGN.logo;
     $('logo').alt = $('bLogo').alt = DESIGN.name || '';
