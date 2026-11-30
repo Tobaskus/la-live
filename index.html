@@ -610,7 +610,7 @@ body.beamer .warnung{font-size:.8em}
         const link = akt ? `<button type="button" class="zp-link"${ziel} aria-label="${linkText}"><span class="lt">${linkText} </span>›</button>` : '';
         const vorbei = w.status === 'Offiziell' || (tag && tag < heute);
         return `<tr class="${[vorbei ? 'vorbei' : '', akt ? 'klickbar' : ''].join(' ').trim()}"${ziel}><td class="zeit">${esc(w.zeit || '')}</td>
-          <td class="wb"><b>${esc(name)}</b>${zusatz ? ` <small>· ${esc(zusatz)}</small>` : ''}</td>
+          <td class="wb"><b>${esc(name)}</b>${zusatz ? `<br><small>${esc(zusatz)}</small>` : ''}</td>
           <td><span class="status ${statusKlasse(w.status)}">${esc(w.status || '')}</span></td><td class="akt">${link}</td></tr>`;
       }).join('');
       return `<h2 class="zp-tag">${esc(titel)}</h2><div class="card"><div class="tbl-wrap"><table class="zp"><tbody>${rows}</tbody></table></div></div>`;
