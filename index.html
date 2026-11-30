@@ -125,6 +125,7 @@ tr.detail td{background:var(--row);white-space:normal;font-size:.86rem}
 .person{all:unset;cursor:pointer}
 .person:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .person:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.einzeln{display:inline-block;margin-top:2px;line-height:1.35}
 .zuruecksetzen{all:unset;cursor:pointer;font-size:.82rem;color:var(--accent);margin:-6px 0 12px;display:inline-block}
 .warnung{background:#fff4d6;color:#6b4e00;border:1px solid #f0d58a;border-radius:8px;padding:8px 12px;margin:0 0 12px;font-size:.9rem}
 .fuss{margin-top:18px;font-size:.82rem;color:var(--muted)}
@@ -309,7 +310,8 @@ body.beamer .warnung{font-size:.8em}
     // je Wettbewerb und Altersklasse ein Medaillensatz: {titel, eintraege}
     const out = [];
     data.wettbewerbe.forEach(w => {
-      if (w.vorlauf || !freigegeben(w)) return;
+      // keine Medaillen für Vorläufe und für Einzeldisziplinen eines Mehrkampfs (dort zählt die Gesamtwertung)
+      if (w.vorlauf || w.teilVon || !freigegeben(w)) return;
       klassenCodes(w).forEach(c => out.push({ titel: titelKlasse(w, c), eintraege: w.klassen[c] }));
     });
     return out;
@@ -453,13 +455,18 @@ body.beamer .warnung{font-size:.8em}
 
   function ergebnisKarte(w, titel, eintraege, kommentar, mitKlasse) {
     const rows = eintraege.map(e => {
-      // Medaillen-Symbol nur in der Klassenwertung (Gesamtwertung und Vorläufe geben keine Medaillen)
-      const platz = e.rang ? (!w.vorlauf && !mitKlasse && e.rang <= 3 ? medal(e.rang) : e.rang) : '–';
-      return `<tr><td class="n">${platz}</td><td class="name">${personZelle(e)}</td>
+      // Medaillen-Symbol nur in der Klassenwertung (Gesamtwertung, Vorläufe und Mehrkampf-Einzeldisziplinen ohne Medaillen)
+      const platz = e.rang ? (!w.vorlauf && !w.teilVon && !mitKlasse && e.rang <= 3 ? medal(e.rang) : e.rang) : '–';
+      const einzeln = w.mehrkampf && e.einzeln && e.einzeln.length
+        ? `<br><small class="einzeln">${e.einzeln.map((x, i) => `${esc((w.teile || [])[i] || '')} ${esc(x)}`).join(' · ')}</small>` : '';
+      return `<tr><td class="n">${platz}</td><td class="name">${personZelle(e)}${einzeln}</td>
         ${mitKlasse ? `<td class="hide-sm">${esc(kurz(e.klasse))}</td>` : ''}
         <td class="r"><b>${esc(e.ergebnis)}</b></td></tr>`;
     }).join('');
-    return kartenRahmen(titel, w.vorlauf ? '<span class="tag">Vorlauf – keine Medaillen</span>' : '',
+    const tag = w.vorlauf ? '<span class="tag">Vorlauf – keine Medaillen</span>'
+      : w.teilVon ? `<span class="tag">Teil des ${esc((w.teilVonName || 'Mehrkampf').replace(/([^s])$/, '$1s'))} – keine Medaillen</span>`
+      : w.mehrkampf ? '<span class="tag">Mehrkampf</span>' : '';
+    return kartenRahmen(titel, tag,
       [w.runde, w.zeit && w.zeit + ' Uhr'].filter(Boolean).join(' · '), kommentar,
       `<th class="n">Pl.</th><th>Name / Verein</th>${mitKlasse ? '<th class="hide-sm">Klasse</th>' : ''}<th class="r">Leistung</th>`, rows);
   }
@@ -514,7 +521,7 @@ body.beamer .warnung{font-size:.8em}
   }
   function beamerNeueste() {
     const karten = [];
-    data.wettbewerbe.filter(w => freigegeben(w) && !w.vorlauf)
+    data.wettbewerbe.filter(w => freigegeben(w) && !w.vorlauf && !w.teilVon)
       .sort((a, b) => new Date(b.offiziell) - new Date(a.offiziell))
       .forEach(w => klassenCodes(w).forEach(c => karten.push({ w, c })));
     const neu = karten.slice(0, Math.max(CONFIG.beamerErgebnisse, 1));

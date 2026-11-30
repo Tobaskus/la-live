@@ -159,7 +159,8 @@ def parse_ergebnisse(seite, disziplin=""):
                 "lv": firstline(e, "col-3"),
                 "jg": secondline(e, "col-3"),
                 "ergebnis": firstline(e, "col-4", 0),
-                "klasse": firstline(e, "col-4", 1),
+                # bei Mehrkampf-Disziplinen stehen dort Punkte statt der Klasse -> nur echte Klassenkürzel
+                "klasse": (lambda k: k if CODE.match(k) else "")(firstline(e, "col-4", 1)),
                 "team": team,
             })
         m = re.search(r"\bc-(\S+)", art)
@@ -199,6 +200,39 @@ def ergebnisse_aufbereiten(bloecke):
                 klassen[c] = rest
     mehrere = len([k for k, v in klassen.items() if v]) > 1
     return klassen, (gesamt if mehrere else None)
+
+
+# ---------------------------------------------------------------- Mehrkampf
+def parse_mehrkampf(seite):
+    """Mehrkampf-Ergebnisliste -> (Kopfzeile, [(Listen-ID, Kürzel) der Einzeldisziplinen], [Einträge])"""
+    info = text((re.search(r'class="listheader">.*?<div style="font-weight: normal;">(.*?)</div>', seite, re.S) or [None, ""])[1])
+    kopf = re.search(r'class="blockheader">(.*?)<div class="entryline"', seite, re.S)
+    kopf = kopf.group(1) if kopf else seite[:seite.find('<div class="col-last">', seite.find('class="blockheader"'))]
+    teile = [(lid, text(k)) for lid, k in
+             re.findall(r'<div class="col-subev">\s*<div>\s*<a href="/Competitions/CurrentList/(\d+)/\d+">(.*?)</a>', kopf, re.S)]
+    i = seite.find('<div class="multiblock')
+    j = seite.find("Mannschaftswertung", i)
+    teil = seite[i:j if j > 0 else len(seite)] if i >= 0 else ""
+    eintraege = []
+    for e in teil.split('<div class="entryline"')[1:]:
+        rang = firstline(e, "col-1")
+        einzeln = []
+        for wert, pkt in re.findall(r'<div class="col-subev">\s*<div>(.*?)</div>.*?<div class="thirdline">(.*?)</div>', e, re.S):
+            einzeln.append((text(wert) + " " + text(pkt)).strip())
+        punkte = firstline(e, "col-4")
+        eintraege.append({
+            "rang": int(rang) if rang.isdigit() else None,
+            "name": firstline(e, "col-2"),
+            "verein": secondline(e, "col-2"),
+            "mitglieder": "",
+            "lv": "",
+            "jg": secondline(e, "col-3"),
+            "ergebnis": (punkte + " Pkt.") if re.search(r"\d", punkte) else punkte,
+            "klasse": "",
+            "team": False,
+            "einzeln": einzeln,
+        })
+    return info, teile, eintraege
 
 
 # ---------------------------------------------------------------- Meldeliste
@@ -244,34 +278,49 @@ NEU_HOLEN_LAUFEND = 600    # laufende Wettbewerbe und Meldelisten
 NEU_HOLEN_FERTIG = 1800    # seit über 30 Minuten offizielle Wettbewerbe
 
 
-def betriebsart(liste, jetzt):
+def termin(info, jahr):
+    """'08.03.2026 14:10 …' oder 'Riege 3 (29.11. 11:25, …)' -> (Datum, Startzeit als Zeitstempel oder None)"""
+    d = re.search(r"(\d{2})\.(\d{2})\.(\d{4})?,?\s*(?:(\d{1,2}):(\d{2}))?", info or "")
+    if not d:
+        return None, None
+    try:
+        tag = datetime(int(d.group(3) or jahr), int(d.group(2)), int(d.group(1)))
+    except ValueError:
+        return None, None
+    start = None
+    if d.group(4):
+        start = tag.replace(hour=int(d.group(4)), minute=int(d.group(5)), tzinfo=ZEITZONE).timestamp()
+    return tag.date(), start
+
+
+def betriebsart(liste, jetzt, jahr=None):
     """live = heute ist Wettkampftag, ruhe = vorher, fertig = alles offiziell (seit 1 Std.) oder vorbei."""
     heute = datetime.fromtimestamp(jetzt, ZEITZONE).date()
+    jahr = jahr or heute.year
     tage = set()
     for w in liste:
-        d = re.search(r"(\d{2})\.(\d{2})\.(\d{4})", w.get("info") or "")
-        if d:
-            tage.add(datetime(int(d.group(3)), int(d.group(2)), int(d.group(1))).date())
+        tag, _ = termin(w.get("info"), jahr)
+        if tag:
+            tage.add(tag)
     offiziell = [w.get("offiziell") for w in liste]
     if not tage:
         return "ruhe", "keine Termine gefunden"
     letzter_tag = max(tage)
     if offiziell and all(offiziell):
         letzte = max(datetime.fromisoformat(o).timestamp() for o in offiziell)
-        if jetzt - letzte > 3600 and heute >= letzter_tag:
-            return "fertig", "alle Wettbewerbe seit über einer Stunde offiziell"
+        if (jetzt - letzte > 3600 and heute >= letzter_tag) or heute > letzter_tag:
+            return "fertig", "alle Wettbewerbe offiziell"
     if (heute - letzter_tag).days > 1:
         return "fertig", "Wettkampf ist vorbei"
     if heute in tage:
         # nur ab 3 Std. vor dem ersten Wettbewerb des Tages, bis der Tag seit 1 Std. komplett offiziell ist
         beginn, offen, letzte = None, False, 0
         for w in liste:
-            d = re.search(r"(\d{2})\.(\d{2})\.(\d{4})\s+(\d{1,2}):(\d{2})", w.get("info") or "")
-            if not d or datetime(int(d.group(3)), int(d.group(2)), int(d.group(1))).date() != heute:
+            tag, start = termin(w.get("info"), jahr)
+            if tag != heute:
                 continue
-            start = datetime(int(d.group(3)), int(d.group(2)), int(d.group(1)), int(d.group(4)), int(d.group(5)),
-                             tzinfo=ZEITZONE).timestamp()
-            beginn = start if beginn is None else min(beginn, start)
+            if start:
+                beginn = start if beginn is None else min(beginn, start)
             if w.get("offiziell"):
                 letzte = max(letzte, datetime.fromisoformat(w["offiziell"]).timestamp())
             else:
@@ -304,6 +353,7 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None):
 
     zeitplan = hole("%s/Competitions/Details/%s" % (BASIS, wid))
     titel = text((re.search(r'<h1[^>]*>\s*<div style="flex: 1;">(.*?)</div>', zeitplan, re.S) or [None, ""])[1])
+    jahr = int((re.search(r"\b(20\d{2})\b", titel) or [None, datetime.now(ZEITZONE).year])[1])
 
     # Klassennamen aus der Ergebnisübersicht (falls schon vorhanden; höchstens stündlich neu)
     namen = zustand.get("namen", {})
@@ -317,6 +367,21 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None):
             zustand["namen_zeit"] = jetzt
         except Exception:  # noqa: BLE001
             pass
+
+    # Mehrkämpfe (eigene Übersicht, nur wenn der Zeitplan darauf verweist)
+    mehrkaempfe = []
+    if "/Competitions/Multieventlist/" in zeitplan:
+        try:
+            mel = hole("%s/Competitions/Multieventlist/%s" % (BASIS, wid))
+            for r in re.finditer(r'href=/Competitions/MultiResultList/(\d+)/\d+\s*>\s*<div class="blockround".*?'
+                                 r'class="mainname">(.*?)</div>', mel, re.S):
+                if any(x["id"] == r.group(1) for x in mehrkaempfe):
+                    continue
+                st = re.search(r'class="roundstate ([^"]*)"', mel[r.end():r.end() + 800])
+                mehrkaempfe.append({"id": r.group(1), "name": text(r.group(2)), "_status": st.group(1) if st else "",
+                                    "url": "%s/Competitions/MultiResultList/%s/%s" % (BASIS, r.group(1), wid)})
+        except Exception as e:  # noqa: BLE001
+            print("Mehrkampf-Übersicht nicht lesbar:", e)
 
     # Alle Runden aus dem Zeitplan (mit Status)
     runden = []
@@ -334,7 +399,17 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None):
 
     beispiel_codes = ["M", "W", "X"] + ["%s%sU%d" % (g, k, n) for g in "MW" for k in ("J", "K") for n in range(8, 24, 2)] \
         + ["%s%d" % (g, n) for g in "MW" for n in range(6, 16)]
-    alle_namen = sorted(set(namen.values()) | {klassen_name(c) for c in beispiel_codes}, key=len, reverse=True)
+    alle_namen = sorted(set(namen.values()) | {klassen_name(c) for c in beispiel_codes}
+                        | {"Kinder %s%d" % (g, n) for g in "MW" for n in range(6, 16)}, key=len, reverse=True)
+    jetzt_iso = datetime.fromtimestamp(int(jetzt), timezone.utc).isoformat(timespec="seconds")
+
+    def offiziell(w, a):
+        """Offiziell-Zeit aus der Kopfzeile; fehlt sie (z. B. Mehrkampf), zählt der erste Lauf, der 'Offiziell' sieht."""
+        off = offiziell_seit(w["info"])
+        if not off and re.search(r"\bOffiziell\b", w["info"] or ""):
+            off = (a or {}).get("offiziell_gesehen") or jetzt_iso
+        w["_offiziell_gesehen"] = off
+        return off
 
     def muss_holen(w):
         a = listen_alt.get(w["id"])
@@ -366,16 +441,62 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None):
             except Exception as e:  # noqa: BLE001
                 w["meldungen"] = (a or {}).get("meldungen", [])
                 w["fehler"] = str(e)
-        w["offiziell"] = offiziell_seit(w["info"])
+        w["offiziell"] = offiziell(w, a)
+        return w
+
+    def lade_mehrkampf(w):
+        a = listen_alt.get(w["id"])
+        w["disziplin"], w["runde"] = disziplin_und_runde(w["name"], alle_namen)
+        w["haupt"], w["vorlauf"], w["mehrkampf"] = w["name"], False, True
+        codes_im_namen = [x for x in w["name"].split() if CODE.match(x)]
+        code = codes_im_namen[-1] if codes_im_namen else "?"
+        if not muss_holen(w) and "teile" in a:
+            w.update(info=a["info"], klassen=a["klassen"], gesamt=None, meldungen=a["meldungen"], teilIds=a["teilIds"], teile=a["teile"])
+            w["_geholt"], w["_neu"] = a["geholt"], False
+        else:
+            w["_geholt"], w["_neu"] = jetzt, True
+            try:
+                info, teile, eintraege = parse_mehrkampf(hole(w["url"]))
+                for e in eintraege:
+                    e["klasse"] = code
+                w.update(info=info, klassen={code: eintraege} if eintraege else {}, gesamt=None,
+                         teilIds=[t[0] for t in teile], teile=[t[1] for t in teile])
+            except Exception as e:  # noqa: BLE001
+                w.update(info=(a or {}).get("info", ""), klassen=(a or {}).get("klassen", {}), gesamt=None,
+                         teilIds=(a or {}).get("teilIds", []), teile=(a or {}).get("teile", []), fehler=str(e))
+            try:
+                w["meldungen"] = parse_meldungen(hole("%s/Competitions/RegisterList/%s/%s" % (BASIS, w["id"], wid)), w["disziplin"])
+            except Exception as e:  # noqa: BLE001
+                w["meldungen"] = (a or {}).get("meldungen", [])
+                w["fehler"] = str(e)
+        w["offiziell"] = offiziell(w, a)
         return w
 
     with ThreadPoolExecutor(max_workers=6) as ex:
-        liste = list(ex.map(lade, runden))
+        mk = list(ex.map(lade_mehrkampf, mehrkaempfe))
+        einzel = list(ex.map(lade, runden))
+
+    # Einzeldisziplinen eines Mehrkampfs: sichtbar, aber ohne Medaillen; Meldungen einmal beim Mehrkampf
+    zu = {lid: w for w in mk for lid in w.get("teilIds", [])}
+    for w in einzel:
+        if w["id"] in zu:
+            m = zu[w["id"]]
+            w["teilVon"], w["teilVonName"] = m["id"], m["disziplin"]
+            # Klasse der Einzeldisziplin = Klasse des Mehrkampfs (steht in deren Liste nicht drin)
+            code = ([x for x in m["name"].split() if CODE.match(x)] or ["?"])[-1]
+            if list(w["klassen"]) == ["?"]:
+                w["klassen"] = {code: [dict(e, klasse=code) for e in w["klassen"]["?"]]}
+    for w in mk:
+        zeiten = [x["zeit"] for x in einzel if x.get("teilVon") == w["id"] and x["zeit"]]
+        w["zeit"] = min(zeiten) if zeiten else ""
+    liste = mk + einzel
 
     # Meldungen nur in der ersten Runde zeigen (das Finale nach Vorläufen enthält sonst dieselben Athleten nochmal)
     for w in liste:
         w["meldungenZeigen"] = bool(w["meldungen"]) and (
             w["vorlauf"] or not any(x["vorlauf"] and x["haupt"] == w["haupt"] for x in liste))
+        if w.get("teilVon") and any(x["id"] == w["teilVon"] and x["meldungen"] for x in mk):
+            w["meldungenZeigen"] = False
 
     codes = set()
     for w in liste:
@@ -388,10 +509,12 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None):
     for w in liste:
         zustand_neu["listen"][w["id"]] = {"status": w["_status"], "geholt": w["_geholt"], "fehler": bool(w.get("fehler")),
                                           "info": w["info"], "klassen": w["klassen"], "gesamt": w["gesamt"],
-                                          "meldungen": w["meldungen"]}
+                                          "meldungen": w["meldungen"], "offiziell_gesehen": w["_offiziell_gesehen"]}
+        if w.get("mehrkampf"):
+            zustand_neu["listen"][w["id"]].update(teilIds=w.get("teilIds", []), teile=w.get("teile", []))
     geholt = sum(1 for w in liste if w["_neu"])
     for w in liste:
-        for k in ("_status", "_geholt", "_neu"):
+        for k in ("_status", "_geholt", "_neu", "_offiziell_gesehen", "teilIds"):
             w.pop(k, None)
 
     daten = {
@@ -404,11 +527,10 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None):
     # "stand" = Zeitpunkt der letzten inhaltlichen Änderung
     inhalt = json.dumps(daten, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
     version = hashlib.sha1(inhalt.encode("utf-8")).hexdigest()[:16]
-    jetzt_iso = datetime.fromtimestamp(int(jetzt), timezone.utc).isoformat(timespec="seconds")
     daten["stand"] = zustand["stand"] if zustand.get("version") == version and zustand.get("stand") else jetzt_iso
     zustand_neu.update(version=version, stand=daten["stand"])
 
-    modus, grund = betriebsart(liste, jetzt)
+    modus, grund = betriebsart(liste, jetzt, jahr)
     os.makedirs(ordner, exist_ok=True)
     with open(os.path.join(ordner, "ergebnisse.json"), "w", encoding="utf-8") as f:
         json.dump(daten, f, ensure_ascii=False, separators=(",", ":"))
