@@ -125,6 +125,20 @@ tr.detail td{background:var(--row);white-space:normal;font-size:.86rem}
 .person{all:unset;cursor:pointer}
 .person:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .person:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.zp-tag{font-size:1rem;margin:18px 0 8px;color:var(--primaer)}
+.zp-tag:first-child{margin-top:4px}
+.zp td{vertical-align:middle}
+.zp td.zeit{width:64px;font-variant-numeric:tabular-nums;font-weight:600}
+.zp td.wb{white-space:normal}
+.zp td.akt{width:1%;text-align:right}
+.zp tr.vorbei td{color:var(--muted)}
+.status{display:inline-block;font-size:.74rem;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--row);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.status.offiziell{background:#e7f6ec;border-color:#b9e3c6;color:#1c7a3d}
+.status.live{background:#fde8e8;border-color:#f5b5b5;color:#c01818}
+.status.startliste{background:#e8f0fb;border-color:#bcd2f1;color:#1f5aa6}
+.zp-link{all:unset;cursor:pointer;font-size:.82rem;font-weight:600;color:var(--accent);white-space:nowrap}
+.zp-link:hover{text-decoration:underline}
+@media (max-width:560px){.zp td.akt{display:none}}
 .einzeln{display:inline-block;margin-top:2px;line-height:1.35}
 .zuruecksetzen{all:unset;cursor:pointer;font-size:.82rem;color:var(--accent);margin:-6px 0 12px;display:inline-block}
 .warnung{background:#fff4d6;color:#6b4e00;border:1px solid #f0d58a;border-radius:8px;padding:8px 12px;margin:0 0 12px;font-size:.9rem}
@@ -181,6 +195,7 @@ body.beamer .warnung{font-size:.8em}
     <a href="#medaillen" id="navMed">Medaillenspiegel</a>
     <a href="#ergebnisse" id="navErg">Ergebnisse</a>
     <a href="#meldungen" id="navMeld">Meldungen</a>
+    <a href="#zeitplan" id="navZeit">Zeitplan</a>
   </nav>
   <section id="viewMed" class="normal">
     <div class="card">
@@ -208,12 +223,18 @@ body.beamer .warnung{font-size:.8em}
     <button type="button" class="zuruecksetzen" id="zuruecksetzen" hidden>Alle Filter zurücksetzen</button>
     <div id="ergListe"></div>
   </section>
+  <section id="viewZeit" class="normal" hidden>
+    <div class="filters">
+      <div><label for="selZeitKlasse">Altersklasse</label><select id="selZeitKlasse"></select></div>
+    </div>
+    <div id="zeitListe"></div>
+  </section>
   <section id="viewBeamer">
     <div class="b-kopf"><div class="b-links"><span class="logo" id="bLogoRahmen" hidden><img id="bLogo" alt=""></span><div><h1 id="bTitel"></h1><div class="ort" id="bOrt"></div></div></div><div class="b-uhr" id="bUhr"></div></div>
     <div id="bInhalt"></div>
     <div class="b-punkte" id="bPunkte"></div>
   </section>
-  <div class="fuss normal"><a href="#beamer">Beamer-Ansicht</a> (Vollbild: Doppelklick, Beenden: Esc)</div>
+  <div class="fuss normal"><a href="#beamer">Beamer-Ansicht</a> · Vollbild: Doppelklick auf einen Reiter (im Beamer irgendwo), Beenden: Esc</div>
 </div>
 
 <script>
@@ -456,7 +477,7 @@ body.beamer .warnung{font-size:.8em}
   function ergebnisKarte(w, titel, eintraege, kommentar, mitKlasse) {
     const rows = eintraege.map(e => {
       // Medaillen-Symbol nur in der Klassenwertung (Gesamtwertung, Vorläufe und Mehrkampf-Einzeldisziplinen ohne Medaillen)
-      const platz = e.rang ? (!w.vorlauf && !w.teilVon && !mitKlasse && e.rang <= 3 ? medal(e.rang) : e.rang) : '–';
+      const platz = e.rang ? (!w.vorlauf && !mitKlasse && e.rang <= 3 ? medal(e.rang) : e.rang) : '–';
       const einzeln = w.mehrkampf && e.einzeln && e.einzeln.length
         ? `<br><small class="einzeln">${e.einzeln.map((x, i) => `${esc((w.teile || [])[i] || '')} ${esc(x)}`).join(' · ')}</small>` : '';
       return `<tr><td class="n">${platz}</td><td class="name">${personZelle(e)}${einzeln}</td>
@@ -464,7 +485,6 @@ body.beamer .warnung{font-size:.8em}
         <td class="r"><b>${esc(e.ergebnis)}</b></td></tr>`;
     }).join('');
     const tag = w.vorlauf ? '<span class="tag">Vorlauf – keine Medaillen</span>'
-      : w.teilVon ? `<span class="tag">Teil des ${esc((w.teilVonName || 'Mehrkampf').replace(/([^s])$/, '$1s'))} – keine Medaillen</span>`
       : w.mehrkampf ? '<span class="tag">Mehrkampf</span>' : '';
     return kartenRahmen(titel, tag,
       [w.runde, w.zeit && w.zeit + ' Uhr'].filter(Boolean).join(' · '), kommentar,
@@ -482,7 +502,7 @@ body.beamer .warnung{font-size:.8em}
   }
 
   // ---------- Ansicht / Laden ----------
-  const SEITEN = { med: 'Medaillenspiegel', erg: 'Ergebnisse', meld: 'Meldungen' };
+  const SEITEN = { med: 'Medaillenspiegel', erg: 'Ergebnisse', meld: 'Meldungen', zeit: 'Zeitplan' };
   // '08. Mrz 2026 Volksbank-Hallenkreismeisterschaft 2026 - Dresden' -> Name, Datum, Ort
   const MONATE = { Jan: 'Januar', Feb: 'Februar', Mrz: 'März', Apr: 'April', Mai: 'Mai', Jun: 'Juni', Jul: 'Juli',
                    Aug: 'August', Sep: 'September', Okt: 'Oktober', Nov: 'November', Dez: 'Dezember' };
@@ -494,7 +514,42 @@ body.beamer .warnung{font-size:.8em}
   }
 
   function view() {
-    return { '#ergebnisse': 'erg', '#meldungen': 'meld', '#beamer': 'beamer' }[location.hash] || 'med';
+    return { '#ergebnisse': 'erg', '#meldungen': 'meld', '#zeitplan': 'zeit', '#beamer': 'beamer' }[location.hash] || 'med';
+  }
+
+  // ---------- Zeitplan: nach Tagen, mit Status und Sprung zu Ergebnissen/Meldungen ----------
+  let zeitKlasse = store.get('zeitKlasse') || ALLE;
+  const statusKlasse = st => ({ 'Offiziell': 'offiziell', 'Live!': 'live', 'Startliste': 'startliste' }[st] || '');
+  function codesVon(w) {
+    return sortCodes([...new Set([...klassenCodes(w), ...w.meldungen.map(e => e.klasse).filter(Boolean)])]);
+  }
+  function renderZeitplan() {
+    const runden = data.wettbewerbe.filter(w => !w.mehrkampf);
+    const vorhanden = new Set(runden.flatMap(codesVon));
+    const optK = [[ALLE, 'Alle Altersklassen'], ...data.klassen.filter(k => vorhanden.has(k.code)).map(k => [k.code, k.name])];
+    const kl = optK.some(o => o[0] === zeitKlasse) ? zeitKlasse : ALLE;
+    optionen('selZeitKlasse', optK, kl);
+    const liste = runden.filter(w => kl === ALLE || codesVon(w).includes(kl))
+      .sort((a, b) => (a.datum || '').localeCompare(b.datum || '') || (a.zeit || '').localeCompare(b.zeit || '') || a.name.localeCompare(b.name, 'de'));
+    const tage = [...new Set(liste.map(w => w.datum || ''))];
+    const heute = new Date().toLocaleDateString('sv-SE');
+    $('zeitListe').innerHTML = tage.map(tag => {
+      const titel = tag ? new Date(tag + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }) : 'Ohne Datum';
+      const rows = liste.filter(w => (w.datum || '') === tag).map(w => {
+        const codes = codesVon(w);
+        const name = `${w.disziplin} ${codes.join(', ')}`.trim();
+        const zusatz = [w.runde, w.teilVonName].filter(Boolean).join(' · ');
+        let akt = '';
+        if (freigegeben(w) && klassenCodes(w).length) akt = 'erg';
+        else if (w.meldungenZeigen && w.meldungen.length) akt = 'meld';
+        const link = akt ? `<button type="button" class="zp-link" data-art="${akt}" data-disz="${esc(w.disziplin)}" data-klasse="${esc(codes.length === 1 ? codes[0] : (kl !== ALLE ? kl : ''))}">${akt === 'erg' ? 'Ergebnisse' : 'Meldungen'} ›</button>` : '';
+        const vorbei = w.status === 'Offiziell' || (tag && tag < heute);
+        return `<tr class="${vorbei ? 'vorbei' : ''}"><td class="zeit">${esc(w.zeit || '')}</td>
+          <td class="wb"><b>${esc(name)}</b>${zusatz ? ` <small>· ${esc(zusatz)}</small>` : ''}</td>
+          <td><span class="status ${statusKlasse(w.status)}">${esc(w.status || '')}</span></td><td class="akt">${link}</td></tr>`;
+      }).join('');
+      return `<h2 class="zp-tag">${esc(titel)}</h2><div class="card"><div class="tbl-wrap"><table class="zp"><tbody>${rows}</tbody></table></div></div>`;
+    }).join('') || '<div class="empty">Kein Zeitplan vorhanden.</div>';
   }
 
   // ---------- Beamer: Medaillenspiegel und neueste Ergebnisse im Wechsel ----------
@@ -521,7 +576,7 @@ body.beamer .warnung{font-size:.8em}
   }
   function beamerNeueste() {
     const karten = [];
-    data.wettbewerbe.filter(w => freigegeben(w) && !w.vorlauf && !w.teilVon)
+    data.wettbewerbe.filter(w => freigegeben(w) && !w.vorlauf)
       .sort((a, b) => new Date(b.offiziell) - new Date(a.offiziell))
       .forEach(w => klassenCodes(w).forEach(c => karten.push({ w, c })));
     const neu = karten.slice(0, Math.max(CONFIG.beamerErgebnisse, 1));
@@ -544,6 +599,8 @@ body.beamer .warnung{font-size:.8em}
     } else if (v !== 'beamer' && beamerTimer) { clearInterval(beamerTimer); beamerTimer = null; }
     $('viewMed').hidden = v !== 'med';
     $('viewErg').hidden = v !== 'erg' && v !== 'meld';
+    $('viewZeit').hidden = v !== 'zeit';
+    $('navZeit').classList.toggle('on', v === 'zeit');
     $('navMed').classList.toggle('on', v === 'med');
     $('navErg').classList.toggle('on', v === 'erg');
     $('navMeld').classList.toggle('on', v === 'meld');
@@ -552,7 +609,7 @@ body.beamer .warnung{font-size:.8em}
     $('title').textContent = k.name;
     $('datumOrt').textContent = [k.datum, k.ort].filter(Boolean).join(' · ');
     document.title = (SEITEN[v] || 'Beamer') + ' – ' + k.name;
-    if (v === 'med') renderMedaillen(); else if (v === 'beamer') renderBeamer(); else renderListe(v);
+    if (v === 'med') renderMedaillen(); else if (v === 'beamer') renderBeamer(); else if (v === 'zeit') renderZeitplan(); else renderListe(v);
   }
 
   async function load() {
@@ -635,10 +692,24 @@ body.beamer .warnung{font-size:.8em}
     render();
   };
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && view() === 'beamer') location.hash = '#medaillen'; });
-  document.addEventListener('dblclick', () => {
-    if (view() !== 'beamer') return;
-    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {});
+  const vollbild = () => {
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    else document.documentElement.requestFullscreen?.().catch(() => {});
+  };
+  // Beamer: Doppelklick irgendwo; sonst: Doppelklick auf einen Reiter (öffnet ihn im Vollbild)
+  document.addEventListener('dblclick', e => {
+    const reiter = e.target.closest('.nav a');
+    if (reiter) { e.preventDefault(); if (location.hash !== reiter.getAttribute('href')) location.hash = reiter.getAttribute('href'); vollbild(); return; }
+    if (view() === 'beamer') vollbild();
   });
+  $('selZeitKlasse').onchange = e => { zeitKlasse = e.target.value; store.set('zeitKlasse', zeitKlasse); render(); };
+  $('zeitListe').onclick = e => {
+    const b = e.target.closest('button.zp-link'); if (!b) return;
+    disziplin = b.dataset.disz || ALLE; klasse = b.dataset.klasse || ALLE; verein = ALLE; suche = ''; $('suche').value = '';
+    store.set('klasse', klasse); store.set('disziplin', disziplin); store.set('verein', verein);
+    location.hash = b.dataset.art === 'erg' ? '#ergebnisse' : '#meldungen';
+    window.scrollTo(0, 0);
+  };
   $('medBody').onclick = e => {
     const tr = e.target.closest('tr.main'); if (!tr) return;
     const k = tr.dataset.k; open.has(k) ? open.delete(k) : open.add(k); render();
