@@ -273,6 +273,22 @@ def parse_meldungen(seite, disziplin):
 
 
 # ---------------------------------------------------------------- Ablauf
+# Status im Zeitplan (wie auf ergebnisse.leichtathletik.de angezeigt)
+STATUS_TEXT = {"None": "Angesetzt", "RoundSet": "Meldeliste", "Protest": "Prüfung", "StartlistSetting": "Meldeliste",
+               "StartlistSet": "Meldeliste", "StartlistOfficial": "Startliste", "InProgress": "Live!", "Finished": "Beendet",
+               "ResultsOfficial": "Offiziell", "CertificatePrinted": "Offiziell", "MultiSet": "Angesetzt"}
+
+
+def status_text(roh):
+    """'rd-CertificatePrinted' -> 'Offiziell' (Mehrkampf-Werte wie 'MultiOfficial' sinngemäß)"""
+    roh = re.sub(r"^rd-", "", (roh or "").split()[0] if roh else "None")
+    if roh in STATUS_TEXT:
+        return STATUS_TEXT[roh]
+    for teil, txt in (("Official", "Offiziell"), ("Progress", "Live!"), ("Finished", "Beendet"), ("Startlist", "Startliste")):
+        if teil in roh:
+            return txt
+    return "Angesetzt"
+
 # Wann eine Liste spätestens neu geholt wird (Sekunden). Listen mit geändertem Status im Zeitplan sofort.
 NEU_HOLEN_LAUFEND = 600    # laufende Wettbewerbe und Meldelisten
 NEU_HOLEN_FERTIG = 1800    # seit über 30 Minuten offizielle Wettbewerbe
@@ -495,8 +511,13 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None):
     for w in liste:
         w["meldungenZeigen"] = bool(w["meldungen"]) and (
             w["vorlauf"] or not any(x["vorlauf"] and x["haupt"] == w["haupt"] for x in liste))
-        if w.get("teilVon") and any(x["id"] == w["teilVon"] and x["meldungen"] for x in mk):
-            w["meldungenZeigen"] = False
+        # für den Reiter "Zeitplan": Status und Datum
+        w["status"] = status_text(w.get("_status"))
+        tag, _ = termin(w["info"], jahr)
+        w["datum"] = tag.isoformat() if tag else ""
+    for w in mk:
+        tage = [x["datum"] for x in einzel if x.get("teilVon") == w["id"] and x["datum"]]
+        w["datum"] = min(tage) if tage else w["datum"]
 
     codes = set()
     for w in liste:
