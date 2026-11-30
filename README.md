@@ -33,6 +33,13 @@ Der Workflow startet sich nach jedem Durchlauf selbst neu. Die Pause richtet sic
   (stündlich versucht GitHub das auch selbst, leider unzuverlässig).
 - Ganz anhalten: *Actions → Ergebnisse aktualisieren → ⋯ → Disable workflow*.
 
+## Mehrkämpfe
+
+Bei Mehrkämpfen (Drei-, Vier-, Fünfkampf …) zählt für den Medaillenspiegel die **Gesamtwertung** (Punkte).
+Die Einzeldisziplinen werden bei den Ergebnissen gezeigt („Teil des Vierkampfs – keine Medaillen“),
+die Meldungen erscheinen einmal je Mehrkampf. Weil die DLV-Seite bei Mehrkämpfen keine Uhrzeit für „offiziell“
+angibt, gilt dort der Zeitpunkt, zu dem die Liste zum ersten Mal als offiziell abgeholt wurde.
+
 ## Seite
 
 - `#medaillen`, `#ergebnisse`, `#meldungen` – die drei Reiter
