@@ -139,6 +139,17 @@ tr.detail td{background:var(--row);white-space:normal;font-size:.86rem}
 .zp-link{all:unset;cursor:pointer;font-size:.82rem;font-weight:600;color:var(--accent);white-space:nowrap}
 .zp-link:hover{text-decoration:underline}
 @media (max-width:560px){.zp td.akt{display:none}}
+.wind{color:var(--muted);font-weight:400;white-space:nowrap}
+tr.lauf td{background:var(--row);font-size:.8rem;font-weight:700;color:var(--primaer);padding-top:6px;padding-bottom:6px}
+.werkzeuge{display:flex;gap:16px;align-items:center;margin:-6px 0 12px;flex-wrap:wrap}
+.werkzeuge .zuruecksetzen{margin:0}
+.teilen{all:unset;cursor:pointer;font-size:.82rem;color:var(--accent);display:inline-block}
+.teilen:hover,.zuruecksetzen:hover{text-decoration:underline}
+.kopiert{font-size:.8rem;color:var(--muted)}
+.b-rechts{display:flex;align-items:center;gap:1.4vw}
+.b-qr{background:#fff;border-radius:.3em;padding:.25em;line-height:0;text-align:center}
+.b-qr svg{width:6.2em;height:6.2em;display:block}
+.b-qr small{display:block;line-height:1.2;font-size:.45em;color:#333;margin-top:.2em;font-weight:600}
 .einzeln{display:inline-block;margin-top:2px;line-height:1.35}
 .zuruecksetzen{all:unset;cursor:pointer;font-size:.82rem;color:var(--accent);margin:-6px 0 12px;display:inline-block}
 .warnung{background:#fff4d6;color:#6b4e00;border:1px solid #f0d58a;border-radius:8px;padding:8px 12px;margin:0 0 12px;font-size:.9rem}
@@ -220,17 +231,21 @@ body.beamer .warnung{font-size:.8em}
       <div><label for="selVerein">Verein</label><select id="selVerein"></select></div>
       <div><label for="suche">Name</label><input id="suche" type="search" placeholder="z. B. Wegner oder Till Wegner" autocomplete="off"></div>
     </div>
-    <button type="button" class="zuruecksetzen" id="zuruecksetzen" hidden>Alle Filter zurücksetzen</button>
+    <div class="werkzeuge">
+      <button type="button" class="zuruecksetzen" id="zuruecksetzen" hidden>Alle Filter zurücksetzen</button>
+      <button type="button" class="teilen" data-teilen>🔗 Link zu dieser Ansicht teilen</button>
+    </div>
     <div id="ergListe"></div>
   </section>
   <section id="viewZeit" class="normal" hidden>
     <div class="filters">
       <div><label for="selZeitKlasse">Altersklasse</label><select id="selZeitKlasse"></select></div>
     </div>
+    <div class="werkzeuge"><button type="button" class="teilen" data-teilen>🔗 Link zu dieser Ansicht teilen</button></div>
     <div id="zeitListe"></div>
   </section>
   <section id="viewBeamer">
-    <div class="b-kopf"><div class="b-links"><span class="logo" id="bLogoRahmen" hidden><img id="bLogo" alt=""></span><div><h1 id="bTitel"></h1><div class="ort" id="bOrt"></div></div></div><div class="b-uhr" id="bUhr"></div></div>
+    <div class="b-kopf"><div class="b-links"><span class="logo" id="bLogoRahmen" hidden><img id="bLogo" alt=""></span><div><h1 id="bTitel"></h1><div class="ort" id="bOrt"></div></div></div><div class="b-rechts"><div class="b-qr" id="bQr" hidden></div><div class="b-uhr" id="bUhr"></div></div></div>
     <div id="bInhalt"></div>
     <div class="b-punkte" id="bPunkte"></div>
   </section>
@@ -260,7 +275,9 @@ body.beamer .warnung{font-size:.8em}
     veraltetMinuten: 15,
     // Beamer: Sekunden pro Ansicht, Anzahl neuester Ergebnisse
     beamerSekunden: 20,
-    beamerErgebnisse: 6
+    beamerErgebnisse: 6,
+    // QR-Code zur Seite im Beamer (zum Öffnen auf dem Handy)
+    beamerQr: true
   };
   // =========================================================
 
@@ -370,7 +387,7 @@ body.beamer .warnung{font-size:.8em}
       if (open.has(r.name)) {
         h += `<tr class="detail"><td></td><td colspan="5"><div class="det">${r.items.slice().sort((a, b) => a.r - b.r).map(it =>
           `<div>${medal(it.r)} <span>${esc(it.titel)}</span>
-           <small>${esc(it.en.team ? 'Staffel' : it.en.name)}${CONFIG.mode === 'lv' && !it.en.team ? ' (' + esc(it.en.verein) + ')' : ''} · ${esc(it.en.ergebnis)}</small></div>`).join('')}</div></td></tr>`;
+           <small>${esc(it.en.team ? 'Staffel' : it.en.name)}${CONFIG.mode === 'lv' && !it.en.team ? ' (' + esc(it.en.verein) + ')' : ''} · ${esc(it.en.ergebnis)}${it.en.wind ? ' (' + esc(it.en.wind) + ')' : ''}</small></div>`).join('')}</div></td></tr>`;
       }
       return h;
     }).join('') || `<tr><td colspan="6" class="empty">Noch keine Medaillen vergeben.</td></tr>`;
@@ -378,6 +395,7 @@ body.beamer .warnung{font-size:.8em}
   }
 
   // ---------- Ergebnisse & Meldungen (gleicher Aufbau, gleiche Filter) ----------
+  const meldeQuelle = w => (w.startliste && w.startliste.length) ? w.startliste : w.meldungen;
   const ARTEN = {
     erg: {
       // Wettbewerbe, die angezeigt werden
@@ -390,10 +408,11 @@ body.beamer .warnung{font-size:.8em}
       leer: 'Noch keine Ergebnisse.'
     },
     meld: {
-      wettbewerbe: () => data.wettbewerbe.filter(w => w.meldungenZeigen),
-      codes: w => sortCodes([...new Set(w.meldungen.map(e => e.klasse).filter(Boolean))]),
-      proKlasse: (w, c) => w.meldungen.filter(e => e.klasse === c),
-      gesamt: w => new Set(w.meldungen.map(e => e.klasse)).size > 1 ? w.meldungen : null,
+      // sobald es eine Startliste gibt, wird sie statt der Meldeliste gezeigt
+      wettbewerbe: () => data.wettbewerbe.filter(w => w.meldungenZeigen || (w.startliste && w.startliste.length)),
+      codes: w => sortCodes([...new Set(meldeQuelle(w).map(e => e.klasse).filter(Boolean))]),
+      proKlasse: (w, c) => meldeQuelle(w).filter(e => e.klasse === c),
+      gesamt: w => new Set(meldeQuelle(w).map(e => e.klasse)).size > 1 ? meldeQuelle(w) : null,
       gesamtOption: 'Gemeinsame Wettbewerbe (alle Klassen zusammen)',
       gesamtKommentar: 'alle Altersklassen zusammen',
       leer: 'Noch keine Meldungen.'
@@ -461,6 +480,7 @@ body.beamer .warnung{font-size:.8em}
     }).join('') || `<div class="empty">${suche.trim() ? 'Kein Treffer für „' + esc(suche.trim()) + '“ in der aktuellen Auswahl.'
       : verein !== ALLE ? 'Nichts für diesen Verein in der aktuellen Auswahl.' : A.leer}</div>`;
     $('zuruecksetzen').hidden = kl === ALLE && di === ALLE && verein === ALLE && !suche.trim();
+    urlSchreiben({ klasse: kl, disziplin: di, verein, name: suche.trim() });
   }
 
   const personZelle = e => e.team
@@ -482,7 +502,7 @@ body.beamer .warnung{font-size:.8em}
         ? `<br><small class="einzeln">${e.einzeln.map((x, i) => `${esc((w.teile || [])[i] || '')} ${esc(x)}`).join(' · ')}</small>` : '';
       return `<tr><td class="n">${platz}</td><td class="name">${personZelle(e)}${einzeln}</td>
         ${mitKlasse ? `<td class="hide-sm">${esc(kurz(e.klasse))}</td>` : ''}
-        <td class="r"><b>${esc(e.ergebnis)}</b></td></tr>`;
+        <td class="r"><b>${esc(e.ergebnis)}</b>${e.wind ? `<br><small class="wind">Wind ${esc(e.wind)}</small>` : ''}</td></tr>`;
     }).join('');
     const tag = w.vorlauf ? '<span class="tag">Vorlauf – keine Medaillen</span>'
       : w.mehrkampf ? '<span class="tag">Mehrkampf</span>' : '';
@@ -492,13 +512,22 @@ body.beamer .warnung{font-size:.8em}
   }
 
   function meldeKarte(w, titel, eintraege, kommentar, mitKlasse, anzahl) {
-    const rows = eintraege.map(e => `<tr><td class="n">${esc(e.bib || '–')}</td><td class="name">${personZelle(e)}</td>
+    const start = !!(w.startliste && w.startliste.length);
+    const spalten = 3 + (start ? 1 : 0) + (mitKlasse ? 1 : 0);
+    let lauf = null;
+    const rows = eintraege.map(e => {
+      // Startliste: Zwischenzeile je Lauf / Gruppe
+      const kopfzeile = start && e.lauf !== lauf ? `<tr class="lauf"><td colspan="${spalten}">${esc(e.lauf || '')}</td></tr>` : '';
+      lauf = e.lauf;
+      return `${kopfzeile}<tr>${start ? `<td class="n">${esc(e.bahn || '–')}</td>` : ''}<td class="n">${esc(e.bib || '–')}</td><td class="name">${personZelle(e)}</td>
         ${mitKlasse ? `<td class="hide-sm">${esc(kurz(e.klasse))}</td>` : ''}
-        <td class="r"><b>${esc(e.meldewert || '–')}</b></td></tr>`).join('');
+        <td class="r"><b>${esc(e.meldewert || '–')}</b></td></tr>`;
+    }).join('');
     const n = anzahl ?? eintraege.length;
-    return kartenRahmen(titel, '',
-      [n + (n === 1 ? ' Meldung' : ' Meldungen'), w.zeit && w.zeit + ' Uhr'].filter(Boolean).join(' · '), kommentar,
-      `<th class="n">Nr.</th><th>Name / Verein</th>${mitKlasse ? '<th class="hide-sm">Klasse</th>' : ''}<th class="r">Meldewert</th>`, rows);
+    const wort = start ? (n === 1 ? ' Starter' : ' Starter') : (n === 1 ? ' Meldung' : ' Meldungen');
+    return kartenRahmen(titel, start ? '<span class="tag">Startliste</span>' : '',
+      [n + wort, w.zeit && w.zeit + ' Uhr'].filter(Boolean).join(' · '), kommentar,
+      `${start ? `<th class="n">${esc(w.startlisteKopf || 'Bahn')}</th>` : ''}<th class="n">Nr.</th><th>Name / Verein</th>${mitKlasse ? '<th class="hide-sm">Klasse</th>' : ''}<th class="r">Meldewert</th>`, rows);
   }
 
   // ---------- Ansicht / Laden ----------
@@ -513,8 +542,33 @@ body.beamer .warnung{font-size:.8em}
     return { name: m[2], datum, ort: m[3] || '' };
   }
 
+  const hashBasis = () => location.hash.split('?')[0];
   function view() {
-    return { '#ergebnisse': 'erg', '#meldungen': 'meld', '#zeitplan': 'zeit', '#beamer': 'beamer' }[location.hash] || 'med';
+    return { '#ergebnisse': 'erg', '#meldungen': 'meld', '#zeitplan': 'zeit', '#beamer': 'beamer' }[hashBasis()] || 'med';
+  }
+  // Filter aus der Adresse übernehmen (geteilte Links), z. B. #ergebnisse?klasse=M11&disziplin=60m&verein=...&name=...
+  function urlLesen() {
+    const q = new URLSearchParams(location.hash.split('?')[1] || '');
+    if (![...q.keys()].length) return;
+    if (view() === 'zeit') { zeitKlasse = q.get('klasse') || ALLE; store.set('zeitKlasse', zeitKlasse); return; }
+    klasse = q.get('klasse') || ALLE; disziplin = q.get('disziplin') || ALLE; verein = q.get('verein') || ALLE;
+    suche = q.get('name') || ''; $('suche').value = suche;
+    store.set('klasse', klasse); store.set('disziplin', disziplin); store.set('verein', verein);
+  }
+  // aktuelle Filter in die Adresse schreiben (ohne neuen Verlaufseintrag)
+  function urlSchreiben(werte) {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(werte)) if (v && v !== ALLE) q.set(k, v);
+    const neu = hashBasis() + (q.toString() ? '?' + q.toString() : '');
+    if (neu !== location.hash) history.replaceState(null, '', location.pathname + location.search + neu);
+  }
+  async function teilen(knopf) {
+    const url = location.href;
+    try {
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title: document.title, url }); return; }
+      await navigator.clipboard.writeText(url);
+      const alt = knopf.textContent; knopf.textContent = '✓ Link kopiert'; setTimeout(() => { knopf.textContent = alt; }, 2000);
+    } catch (e) { prompt('Link zum Kopieren:', url); }
   }
 
   // ---------- Zeitplan: nach Tagen, mit Status und Sprung zu Ergebnissen/Meldungen ----------
@@ -529,6 +583,7 @@ body.beamer .warnung{font-size:.8em}
     const optK = [[ALLE, 'Alle Altersklassen'], ...data.klassen.filter(k => vorhanden.has(k.code)).map(k => [k.code, k.name])];
     const kl = optK.some(o => o[0] === zeitKlasse) ? zeitKlasse : ALLE;
     optionen('selZeitKlasse', optK, kl);
+    urlSchreiben({ klasse: kl });
     const liste = runden.filter(w => kl === ALLE || codesVon(w).includes(kl))
       .sort((a, b) => (a.datum || '').localeCompare(b.datum || '') || (a.zeit || '').localeCompare(b.zeit || '') || a.name.localeCompare(b.name, 'de'));
     const tage = [...new Set(liste.map(w => w.datum || ''))];
@@ -541,8 +596,9 @@ body.beamer .warnung{font-size:.8em}
         const zusatz = [w.runde, w.teilVonName].filter(Boolean).join(' · ');
         let akt = '';
         if (freigegeben(w) && klassenCodes(w).length) akt = 'erg';
-        else if (w.meldungenZeigen && w.meldungen.length) akt = 'meld';
-        const link = akt ? `<button type="button" class="zp-link" data-art="${akt}" data-disz="${esc(w.disziplin)}" data-klasse="${esc(codes.length === 1 ? codes[0] : (kl !== ALLE ? kl : ''))}">${akt === 'erg' ? 'Ergebnisse' : 'Meldungen'} ›</button>` : '';
+        else if ((w.meldungenZeigen && w.meldungen.length) || (w.startliste && w.startliste.length)) akt = 'meld';
+        const linkText = akt === 'erg' ? 'Ergebnisse' : (w.startliste && w.startliste.length ? 'Startliste' : 'Meldungen');
+        const link = akt ? `<button type="button" class="zp-link" data-art="${akt}" data-disz="${esc(w.disziplin)}" data-klasse="${esc(codes.length === 1 ? codes[0] : (kl !== ALLE ? kl : ''))}">${linkText} ›</button>` : '';
         const vorbei = w.status === 'Offiziell' || (tag && tag < heute);
         return `<tr class="${vorbei ? 'vorbei' : ''}"><td class="zeit">${esc(w.zeit || '')}</td>
           <td class="wb"><b>${esc(name)}</b>${zusatz ? ` <small>· ${esc(zusatz)}</small>` : ''}</td>
@@ -584,9 +640,29 @@ body.beamer .warnung{font-size:.8em}
       const zeilen = w.klassen[c].filter(e => e.rang && e.rang <= 3).slice(0, 4);
       const uhr = new Date(w.offiziell).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
       return `<div class="b-karte"><h2>${esc(titelKlasse(w, c))} <small>· offiziell ${uhr} Uhr</small></h2><table>${
-        zeilen.map(e => `<tr><td style="width:2em">${medal(e.rang)}</td><td>${esc(e.team ? e.verein : e.name)}${e.team ? '' : ` <small>· ${esc(e.verein)}</small>`}</td><td class="r">${esc(e.ergebnis)}</td></tr>`).join('')
+        zeilen.map(e => `<tr><td style="width:2em">${medal(e.rang)}</td><td>${esc(e.team ? e.verein : e.name)}${e.team ? '' : ` <small>· ${esc(e.verein)}</small>`}</td><td class="r">${esc(e.ergebnis)}${e.wind ? ` <small>(${esc(e.wind)})</small>` : ''}</td></tr>`).join('')
       }</table></div>`;
     }).join('')}</div>` : '<div class="empty">Noch keine Ergebnisse.</div>');
+  }
+  // QR-Code zur Seite (ohne #beamer), Bibliothek liegt im Repository (vendor/qrcode.js) – kein Internet nötig
+  let qrFertig = false;
+  function beamerQr() {
+    if (!CONFIG.beamerQr || qrFertig) return;
+    qrFertig = true;
+    const zeichnen = () => {
+      try {
+        const q = qrcode(0, 'M');
+        q.addData(location.origin + location.pathname + location.search);
+        q.make();
+        $('bQr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true, alt: 'QR-Code zur Ergebnisseite' }) + '<small>Ergebnisse aufs Handy</small>';
+        $('bQr').hidden = false;
+        if (view() === 'beamer' && data) renderBeamer();
+      } catch (e) { console.warn('QR-Code:', e); }
+    };
+    if (window.qrcode) return zeichnen();
+    const sc = document.createElement('script');
+    sc.src = 'vendor/qrcode.js'; sc.onload = zeichnen;
+    document.head.appendChild(sc);
   }
   function beamerUhr() { $('bUhr').textContent = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); }
 
@@ -594,7 +670,7 @@ body.beamer .warnung{font-size:.8em}
     const v = view();
     document.body.classList.toggle('beamer', v === 'beamer');
     if (v === 'beamer' && !beamerTimer) {
-      beamerUhr();
+      beamerUhr(); beamerQr();
       beamerTimer = setInterval(() => { beamerSeite++; if (data) renderBeamer(); beamerUhr(); }, CONFIG.beamerSekunden * 1000);
     } else if (v !== 'beamer' && beamerTimer) { clearInterval(beamerTimer); beamerTimer = null; }
     $('viewMed').hidden = v !== 'med';
@@ -672,7 +748,8 @@ body.beamer .warnung{font-size:.8em}
     $('logoLink').hidden = $('bLogoRahmen').hidden = false;
   }
 
-  window.addEventListener('hashchange', render);
+  window.addEventListener('hashchange', () => { urlLesen(); render(); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-teilen]'); if (b) teilen(b); });
   window.addEventListener('resize', () => { if (view() === 'beamer' && data) renderBeamer(); });
   $('selKlasse').onchange = e => { klasse = e.target.value; store.set('klasse', klasse); render(); };
   $('selDisz').onchange = e => { disziplin = e.target.value; store.set('disziplin', disziplin); render(); };
@@ -699,7 +776,7 @@ body.beamer .warnung{font-size:.8em}
   // Beamer: Doppelklick irgendwo; sonst: Doppelklick auf einen Reiter (öffnet ihn im Vollbild)
   document.addEventListener('dblclick', e => {
     const reiter = e.target.closest('.nav a');
-    if (reiter) { e.preventDefault(); if (location.hash !== reiter.getAttribute('href')) location.hash = reiter.getAttribute('href'); vollbild(); return; }
+    if (reiter) { e.preventDefault(); if (hashBasis() !== reiter.getAttribute('href')) location.hash = reiter.getAttribute('href'); vollbild(); return; }
     if (view() === 'beamer') vollbild();
   });
   $('selZeitKlasse').onchange = e => { zeitKlasse = e.target.value; store.set('zeitKlasse', zeitKlasse); render(); };
@@ -715,6 +792,7 @@ body.beamer .warnung{font-size:.8em}
     const k = tr.dataset.k; open.has(k) ? open.delete(k) : open.add(k); render();
   };
 
+  urlLesen();
   render();
   loop();
 })();

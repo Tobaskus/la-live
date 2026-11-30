@@ -57,7 +57,7 @@ jobs:
         id: abholen
         run: |
           mkdir -p site/daten
-          cp -r index.html designs site/
+          cp -r index.html designs vendor site/
           # gewähltes Design als Standard in die Seite schreiben
           if [ "$DESIGN" != "standard" ] && [ ! -d "designs/$DESIGN" ]; then
             echo "::warning::Design '$DESIGN' gibt es nicht (vorhanden: standard $(ls designs | tr '\n' ' ')) – nehme 'standard'."

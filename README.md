@@ -62,6 +62,11 @@ angibt, gilt dort der Zeitpunkt, zu dem die Liste zum ersten Mal als offiziell a
 - `#medaillen`, `#ergebnisse`, `#meldungen`, `#zeitplan` – die vier Reiter
 - Zeitplan: nach Tagen, mit Status (Angesetzt, Startliste, Live!, Offiziell …) und Sprung zu Ergebnissen/Meldungen
 - Doppelklick auf einen Reiter öffnet ihn im Vollbild (Esc beendet)
+- Meldungen: sobald die Startliste offiziell ist, wird sie statt der Meldeliste gezeigt (mit Lauf und Bahn/Position)
+- Wind (Freiluft): bei Läufen der Wind des jeweiligen Laufs, bei Sprüngen der des besten Versuchs
+- Teilbare Links: die Filter stehen in der Adresse, z. B. `#ergebnisse?klasse=M11&verein=…`;
+  „Link zu dieser Ansicht teilen“ kopiert ihn (auf dem Handy: Teilen-Menü)
+- Beamer: QR-Code zur Seite („Ergebnisse aufs Handy“); abschaltbar mit `beamerQr: false`
 - Klick auf einen Namen zeigt alle Ergebnisse bzw. Meldungen dieser Person
 - `#beamer` – Vollbild-Ansicht für die Halle: Medaillenspiegel und neueste Ergebnisse im Wechsel
   (Doppelklick = Vollbild, Esc = zurück)
@@ -98,3 +103,4 @@ und den Namen im Workflow-Kommentar bei `DESIGN` ergänzen.
 - `.github/workflows/aktualisieren.yml` – der automatische Betrieb
 - `.github/workflows/selbsttest.yml`, `tests/` – Selbsttest mit bekannten Wettkämpfen
 - `melden.py` – Nachrichten an Discord
+- `vendor/qrcode.js` – QR-Code-Erzeugung (qrcode-generator 1.4.4, MIT-Lizenz, Kazuhiko Arase)

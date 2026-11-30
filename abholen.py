@@ -26,7 +26,7 @@ UA = "Mozilla/5.0 Medaillenspiegel"
 BASIS = "https://ergebnisse.leichtathletik.de"
 
 VORLAUF = re.compile(r"vorl(ä|ae)uf|vorlauf|zwischenl(ä|ae)uf|zwischenlauf|halbfinal|qualifikation|ausscheidung", re.I)
-RUNDE = re.compile(r"\s+(Vor/Endkampf|Vorkampf|Endkampf|Finale|Endlauf|Vorl(ä|ae)ufe|Vorlauf|Zwischenl(ä|ae)ufe|Zwischenlauf|"
+RUNDE = re.compile(r"\s+(Vor/Endkampf|Vorkampf|Endkampf|[A-D]{1,2}-Finale|Finale|Endlauf|Vorl(ä|ae)ufe|Vorlauf|Zwischenl(ä|ae)ufe|Zwischenlauf|"
                    r"Halbfinale|Zeitl(ä|ae)ufe|Zeitlauf|L(ä|ae)ufe|Qualifikation|Ausscheidung|Entscheidung)$", re.I)
 CODE = re.compile(r"^([MW]|[MW]J?U\d+|[MW]K?U\d+|[MW]\d+|X)$")
 # Staffeln erkennen (Kopfzeile der Meldeliste sagt bei Staffeln trotzdem "Verein")
@@ -139,18 +139,40 @@ def leistung_zahl(s):
 
 
 # ---------------------------------------------------------------- Ergebnisliste
+def wind_der_laeufe(block):
+    """'Wind: I:-1,5, II:+0,3, m/s' -> {'I': '-1,5', 'II': '+0,3'}; 'Wind: -2,7 m/s' -> {'': '-2,7'}"""
+    m = re.search(r'class="rightwind">(.*?)</div>', block, re.S)
+    w = text(m.group(1)) if m else ""
+    laeufe = dict(re.findall(r"\b([IVXL]+):\s*([+-]?\d+,\d)", w))
+    if laeufe:
+        return laeufe
+    einzeln = re.search(r"Wind:\s*([+-]?\d+,\d)", w)
+    return {"": einzeln.group(1)} if einzeln else {}
+
+
 def parse_ergebnisse(seite, disziplin=""):
     info = text((re.search(r'class="listheader">.*?<div style="font-weight: normal;">(.*?)</div>', seite, re.S) or [None, ""])[1])
     bloecke = []
-    for teil in re.split(r'<div class="runblock ', seite)[1:]:
+    teile = re.split(r'<div class="runblock ', seite)[1:]
+    # Wind je Lauf aus dem Gesamtergebnis (Klassenblöcke haben ihn oft nicht)
+    rundenwind = next((wind_der_laeufe(t) for t in teile if t.startswith("roundblock")), {})
+    for teil in teile:
         art = teil.split('"', 1)[0]
         team = ist_team(teil, disziplin)
+        blockwind = wind_der_laeufe(teil) or rundenwind
         eintraege = []
         for e in teil.split('<div class="entryline"')[1:]:
             rang = firstline(e, "col-1")
             name1 = firstline(e, "col-2")
             zweite = secondline(e, "col-2")
             team = team or ";" in zweite
+            # Wind: bei Sprüngen unter der Weite "(-1,2)", bei Läufen über die Laufnummer ("1./II")
+            wind = re.search(r"\(([+-]?\d+,\d)\)", secondline(e, "col-4"))
+            if wind:
+                wind = wind.group(1)
+            elif blockwind:
+                lauf = firstline(e, "col-6").split("/")[-1].strip()
+                wind = blockwind.get(lauf) or blockwind.get("")
             eintraege.append({
                 "rang": int(rang) if rang.isdigit() else None,
                 "name": name1,
@@ -163,6 +185,8 @@ def parse_ergebnisse(seite, disziplin=""):
                 "klasse": (lambda k: k if CODE.match(k) else "")(firstline(e, "col-4", 1)),
                 "team": team,
             })
+            if wind:
+                eintraege[-1]["wind"] = wind
         m = re.search(r"\bc-(\S+)", art)
         bloecke.append({
             "art": "gesamt" if "roundblock" in art else ("klasse" if "classblock" in art else "lauf"),
@@ -233,6 +257,35 @@ def parse_mehrkampf(seite):
             "einzeln": einzeln,
         })
     return info, teile, eintraege
+
+
+# ---------------------------------------------------------------- Startliste
+def parse_startliste(seite, disziplin):
+    """Startliste -> (Spaltenname 'Bahn'/'Pos.', [Einträge mit Lauf und Bahn])"""
+    kopf, liste = "", []
+    for block in seite.split('<div class="startlistblock"')[1:]:
+        lauf = text((re.search(r'class="leftname">(.*?)</div>', block, re.S) or [None, ""])[1])
+        k = re.search(r'class="blockheader">\s*<div class="col-1">\s*<div>(.*?)</div>', block, re.S)
+        kopf = kopf or (text(k.group(1)) if k else "")
+        team = ist_team(block, disziplin)
+        for e in block.split('<div class="entryline"')[1:]:
+            name1 = firstline(e, "col-2")
+            zweite = secondline(e, "col-2")
+            team = team or ";" in zweite
+            liste.append({
+                "lauf": lauf,
+                "bahn": firstline(e, "col-1"),
+                "bib": secondline(e, "col-1"),
+                "name": name1,
+                "verein": name1 if team else zweite,
+                "mitglieder": zweite if team else "",
+                "lv": firstline(e, "col-3"),
+                "jg": secondline(e, "col-3"),
+                "meldewert": firstline(e, "col-4"),
+                "klasse": (lambda x: x if CODE.match(x) else "")(firstline(e, "col-5")),
+                "team": team,
+            })
+    return kopf, liste
 
 
 # ---------------------------------------------------------------- Meldeliste
@@ -462,6 +515,8 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None):
         a = listen_alt.get(w["id"])
         if not muss_holen(w):
             w.update(info=a["info"], klassen=a["klassen"], gesamt=a["gesamt"], meldungen=a["meldungen"])
+            if a.get("startliste"):
+                w.update(startliste=a["startliste"], startlisteKopf=a.get("startlisteKopf", ""))
             w["_geholt"], w["_neu"] = a["geholt"], False
         else:
             w["_geholt"], w["_neu"] = jetzt, True
@@ -477,6 +532,17 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None):
             except Exception as e:  # noqa: BLE001
                 w["meldungen"] = (a or {}).get("meldungen", [])
                 w["fehler"] = str(e)
+            # Startliste, sobald sie offiziell ist (Lauf, Bahn/Position)
+            if status_text(w["_status"]) in ("Startliste", "Live!", "Beendet", "Prüfung", "Offiziell"):
+                try:
+                    w["startlisteKopf"], w["startliste"] = parse_startliste(
+                        hole("%s/Competitions/StartList/%s/%s" % (BASIS, w["id"], wid)), w["disziplin"])
+                except Exception as e:  # noqa: BLE001
+                    w["startlisteKopf"], w["startliste"] = (a or {}).get("startlisteKopf", ""), (a or {}).get("startliste", [])
+                    w["fehler"] = str(e)
+        if not w.get("startliste"):
+            w.pop("startliste", None)
+            w.pop("startlisteKopf", None)
         w["offiziell"] = offiziell(w, a)
         return w
 
@@ -551,6 +617,8 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None):
         zustand_neu["listen"][w["id"]] = {"status": w["_status"], "geholt": w["_geholt"], "fehler": bool(w.get("fehler")),
                                           "info": w["info"], "klassen": w["klassen"], "gesamt": w["gesamt"],
                                           "meldungen": w["meldungen"], "offiziell_gesehen": w["_offiziell_gesehen"]}
+        if w.get("startliste"):
+            zustand_neu["listen"][w["id"]].update(startliste=w["startliste"], startlisteKopf=w.get("startlisteKopf", ""))
         if w.get("mehrkampf"):
             zustand_neu["listen"][w["id"]].update(teilIds=w.get("teilIds", []), teile=w.get("teile", []))
     geholt = sum(1 for w in liste if w["_neu"])
