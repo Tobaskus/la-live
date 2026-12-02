@@ -782,10 +782,20 @@ body.beamer .warnung{font-size:.8em}
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
     else document.documentElement.requestFullscreen?.().catch(() => {});
   };
-  // Beamer: Doppelklick irgendwo; sonst: Doppelklick auf einen Reiter (öffnet ihn im Vollbild)
+  // Vollbild: zweimal schnell auf DENSELBEN Reiter klicken (zwei verschiedene Reiter lösen nichts aus)
+  let letzterReiter = { href: null, zeit: 0 };
+  document.querySelector('.nav').addEventListener('click', e => {
+    const reiter = e.target.closest('a'); if (!reiter) return;
+    const href = reiter.getAttribute('href'), jetzt = Date.now();
+    if (href === letzterReiter.href && jetzt - letzterReiter.zeit < 450) {
+      e.preventDefault(); vollbild(); letzterReiter = { href: null, zeit: 0 };
+    } else {
+      letzterReiter = { href, zeit: jetzt };
+    }
+  });
+  // Beamer: Doppelklick irgendwo
   document.addEventListener('dblclick', e => {
-    const reiter = e.target.closest('.nav a');
-    if (reiter) { e.preventDefault(); if (hashBasis() !== reiter.getAttribute('href')) location.hash = reiter.getAttribute('href'); vollbild(); return; }
+    if (e.target.closest('.nav')) return;
     if (view() === 'beamer') vollbild();
   });
   $('selZeitKlasse').onchange = e => { zeitKlasse = e.target.value; store.set('zeitKlasse', zeitKlasse); render(); };
