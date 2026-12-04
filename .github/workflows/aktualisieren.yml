@@ -18,9 +18,9 @@ on:
 
 env:
   # Hier den Wettkampf eintragen (jede Seite des Wettkampfs oder nur die ID):
-  ERGEBNIS_URL: https://ergebnisse.leichtathletik.de/Competitions/Details/21272
+  ERGEBNIS_URL: https://ergebnisse.leichtathletik.de/Competitions/Details/21280
   # Design der Seite: standard, kfvl-so, sg-weissig, dsc  (über die Adresse ?design=... trotzdem jedes wählbar)
-  DESIGN: dsc
+  DESIGN: standard
   PAUSE_LIVE: 45          # Sekunden zwischen zwei Durchläufen am Wettkampftag
   PAUSE_RUHE: 1800        # Sekunden zwischen zwei Durchläufen vor dem Wettkampf
   LEBENSZEICHEN: 540      # am Wettkampftag spätestens nach so vielen Sekunden veröffentlichen (für den Hinweis "veraltet")
