@@ -73,12 +73,14 @@ jobs:
           path: zustand.json
           key: zustand-${{ github.run_id }}-${{ github.run_attempt }}
 
-      # Plausibilitätsprüfung: nur melden, wenn sich die Auffälligkeiten geändert haben
-      - name: Auffälligkeiten melden
+      # Discord: Info-Nachrichten (live / erste Ergebnisse / fertig) und Auffälligkeiten der Plausibilitätsprüfung
+      - name: Nachrichten an Discord
         run: |
           python3 - <<'EOF'
           import json, subprocess
           m = json.load(open("modus.json"))
+          for art, titel, text in m.get("nachrichten", []):
+              subprocess.run(["python", "melden.py", art, titel, text])
           if m.get("melden"):
               if m["warnungen"]:
                   text = "Beim Abholen ist etwas auffällig – evtl. hat der DLV seine Seiten geändert:\n" + \
