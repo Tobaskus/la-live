@@ -347,6 +347,64 @@ NEU_HOLEN_LAUFEND = 600    # laufende Wettbewerbe und Meldelisten
 NEU_HOLEN_FERTIG = 1800    # seit über 30 Minuten offizielle Wettbewerbe
 
 
+def medaillenspiegel(liste, jetzt):
+    """Wie auf der Seite: je Wettbewerb und Altersklasse ein Satz, ohne Vorläufe und Mehrkampf-Einzeldisziplinen,
+    nur freigegebene Ergebnisse (5 Minuten nach offiziell). Liefert [(Verein, G, S, B)] sortiert."""
+    tabelle = {}
+    for w in liste:
+        if w["vorlauf"] or w.get("teilVon") or not w["offiziell"]:
+            continue
+        if jetzt - datetime.fromisoformat(w["offiziell"]).timestamp() < 300:
+            continue
+        for eintraege in w["klassen"].values():
+            for e in eintraege:
+                if e["rang"] in (1, 2, 3):
+                    z = tabelle.setdefault(e["verein"] or "(unbekannt)", [0, 0, 0])
+                    z[e["rang"] - 1] += 1
+    return sorted(((v, *z) for v, z in tabelle.items()), key=lambda x: (-x[1], -x[2], -x[3], x[0]))
+
+
+def info_nachrichten(titel, liste, modus, grund, zustand, zustand_neu, jetzt, jahr):
+    """Info-Nachrichten für Discord: Live gestartet, erste Ergebnisse, Tag/Wettkampf fertig – jeweils nur einmal."""
+    # '02. Dez 2026 Hallen-Schüler-Mehrkampf des DSC 1898 - Dresden' -> 'Hallen-Schüler-Mehrkampf des DSC 1898'
+    name = re.sub(r"\s+-\s+(?:(?!\s-\s).)+$", "", re.sub(r"^.*?\b\d{4}\s+", "", titel)).strip() or titel
+    heute = datetime.fromtimestamp(jetzt, ZEITZONE).date().isoformat()
+    vorher = zustand.get("modus")
+    nachrichten = []
+
+    def zusammenfassung():
+        n_wb = sum(1 for w in liste if any(w["klassen"].values()))
+        n_erg = sum(len(v) for w in liste for v in w["klassen"].values())
+        spiegel = medaillenspiegel(liste, jetzt)
+        zeilen = ["%d Wettbewerbe mit Ergebnissen, %d Ergebniszeilen." % (n_wb, n_erg)]
+        if spiegel:
+            zeilen.append("\n**Medaillenspiegel:**")
+            for i, (v, g, si, b) in enumerate(spiegel[:3], 1):
+                zeilen.append("%d. %s – %d × Gold, %d × Silber, %d × Bronze" % (i, v, g, si, b))
+        return "\n".join(zeilen)
+
+    if modus == "live" and vorher and vorher != "live":
+        heutige = sorted(w["zeit"] for w in liste if w.get("datum") == heute and w.get("zeit"))
+        nachrichten.append(("info", "%s: jetzt live" % name,
+                            "Die Seite wird ab jetzt etwa alle 1–2 Minuten aktualisiert." +
+                            (" Erster Wettbewerb heute: %s Uhr." % heutige[0] if heutige else "")))
+    frei = [w for w in liste if w["offiziell"] and any(w["klassen"].values())
+            and jetzt - datetime.fromisoformat(w["offiziell"]).timestamp() >= 300]
+    if frei and zustand.get("erste_ergebnisse") != heute and vorher:
+        erste = min(frei, key=lambda w: w["offiziell"])
+        nachrichten.append(("info", "%s: erste Ergebnisse online" % name,
+                            "Als Erstes: %s." % erste["name"]))
+        zustand_neu["erste_ergebnisse"] = heute
+    else:
+        zustand_neu["erste_ergebnisse"] = zustand.get("erste_ergebnisse") or (heute if frei and not vorher else None)
+    if modus == "fertig" and vorher and vorher != "fertig":
+        nachrichten.append(("ok", "%s: Wettkampf beendet" % name, zusammenfassung() + "\n\nDie automatische Aktualisierung endet."))
+    elif modus == "ruhe" and vorher == "live" and grund == "heute alles offiziell":
+        nachrichten.append(("ok", "%s: Wettkampftag beendet" % name, zusammenfassung()))
+    zustand_neu["modus"] = modus
+    return nachrichten
+
+
 def pruefung(liste):
     """Plausibilitätsprüfung – findet typische Folgen eines Umbaus der DLV-Seiten. Liefert eine Liste von Warnungen."""
     warnungen = []
@@ -644,6 +702,7 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None):
     # nur melden, wenn sich die Auffälligkeiten geändert haben (neu oder behoben)
     melden = sorted(warnungen) != sorted(zustand.get("warnungen", []))
     zustand_neu["warnungen"] = warnungen
+    nachrichten = info_nachrichten(titel, liste, modus, grund, zustand, zustand_neu, jetzt, jahr)
     os.makedirs(ordner, exist_ok=True)
     with open(os.path.join(ordner, "ergebnisse.json"), "w", encoding="utf-8") as f:
         json.dump(daten, f, ensure_ascii=False, separators=(",", ":"))
@@ -654,7 +713,8 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None):
             json.dump(zustand_neu, f, ensure_ascii=False, separators=(",", ":"))
     if modus_datei:
         with open(modus_datei, "w", encoding="utf-8") as f:
-            json.dump({"modus": modus, "grund": grund, "warnungen": warnungen, "melden": melden}, f, ensure_ascii=False)
+            json.dump({"modus": modus, "grund": grund, "warnungen": warnungen, "melden": melden,
+                       "nachrichten": nachrichten}, f, ensure_ascii=False)
 
     n_erg = sum(len(v) for w in liste for v in w["klassen"].values())
     n_meld = sum(len(w["meldungen"]) for w in liste if w["meldungenZeigen"])
@@ -664,6 +724,8 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None):
     print("Betriebsart: %s (%s)" % (modus, grund))
     for w in warnungen:
         print("  Warnung:", w)
+    for art, t, _ in nachrichten:
+        print("  Nachricht (%s): %s" % (art, t))
     for f in fehler:
         print("  Fehler bei:", f)
     if not liste:

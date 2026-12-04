@@ -42,6 +42,12 @@ Bei Problemen schickt GitHub eine Nachricht in einen Discord-Kanal – jeweils n
 - 🟠 Auffällige Daten (z. B. offizielle Listen ohne erkannte Ergebnisse) – 🟢 wieder unauffällig
 - 🔴 Selbsttest fehlgeschlagen (wöchentlich und bei Änderungen am Abholskript; bekannte Wettkämpfe werden anders gelesen)
 
+Dazu Info-Nachrichten im Wettkampfablauf (jeweils nur einmal):
+
+- 🔵 *jetzt live* – Live-Modus gestartet, mit Uhrzeit des ersten Wettbewerbs
+- 🔵 *erste Ergebnisse online* – einmal je Wettkampftag
+- 🟢 *Wettkampftag beendet* / *Wettkampf beendet* – mit Zusammenfassung und den ersten drei im Medaillenspiegel
+
 **Einrichten (einmalig):**
 
 1. Discord: *Servereinstellungen → Integrationen → Webhooks → Neuer Webhook*, Kanal wählen, *Webhook-URL kopieren*.
