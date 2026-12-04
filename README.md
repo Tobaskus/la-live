@@ -78,10 +78,10 @@ Das Standard-Design legt `DESIGN` im Workflow fest (siehe oben). Über die Adres
 
 | Design | Adresse |
 |---|---|
-| Standard | `https://tobaskus.github.io/wkb/?design=standard` |
-| KFVL Sächsische Schweiz-Osterzgebirge | `https://tobaskus.github.io/wkb/?design=kfvl-so` |
-| SG Freital-Weißig 1861 | `https://tobaskus.github.io/wkb/?design=sg-weissig` |
-| Dresdner Sportclub 1898 | `https://tobaskus.github.io/wkb/?design=dsc` |
+| Standard | `https://tobaskus.github.io/la-live/?design=standard` |
+| KFVL Sächsische Schweiz-Osterzgebirge | `https://tobaskus.github.io/la-live/?design=kfvl-so` |
+| SG Freital-Weißig 1861 | `https://tobaskus.github.io/la-live/?design=sg-weissig` |
+| Dresdner Sportclub 1898 | `https://tobaskus.github.io/la-live/?design=dsc` |
 
 Auch mit Reiter, z. B. `?design=kfvl-so#beamer`.
 
