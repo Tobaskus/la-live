@@ -1,7 +1,7 @@
 // LA Live – Offline-Speicher (Service Worker)
 // Immer zuerst das Netz (die Daten sollen live sein); nur wenn das Netz weg ist, der zuletzt gespeicherte Stand.
 // CACHE hochzählen, wenn sich die Liste der Grunddateien ändert.
-const CACHE = 'la-live-v3';
+const CACHE = 'la-live-v4';
 const GRUND = ['./', 'index.html', 'manifest.webmanifest', 'vendor/qrcode.js',
                'icons/icon-192.png', 'icons/favicon-32.png', 'icons/apple-touch-icon.png'];
 const START = new URL('./', self.location).href;
