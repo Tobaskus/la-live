@@ -20,6 +20,15 @@
 }
 /* ===================== Design: KFVL Sächsische Schweiz-Osterzgebirge ===================== */
 /* immer weiß wie leichtathletik-so.de (auch bei Geräten im Dunkelmodus) */
+/* ===================== Design: Deutscher Leichtathletik-Verband ===================== */
+/* weiß, schwarz, mit roter Leiste und gelben Akzenten wie leichtathletik.de */
+html:root[data-design="dlv"]{
+  color-scheme:light;
+  --bg:#fff;--card:#fff;--text:#000;--muted:#5a5a5a;--line:#e5e5e5;--row:#f6f6f6;
+  --accent:#ff0032;--primaer:#000;
+  --b-bg:#fff;--b-karte:#fff;--b-linie:#e5e5e5;--b-text:#000;--b-muted:#5a5a5a;--b-titel:#000;--b-akzent:#ff0032;
+}
+:root[data-design="dlv"] body{font-family:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 /* ===================== Design: Dresdner Sportclub 1898 ===================== */
 /* weiß mit schwarzem Kopfbalken und roter Kante, Farben und Schrift von dsc1898.de */
 html:root[data-design="dsc"]{
@@ -56,6 +65,23 @@ h1{font-size:1.35rem;margin:0 0 2px;color:var(--primaer)}
 .kopf .sub{margin-bottom:0}
 .logo{flex:0 0 auto;display:block;background:#fff;border-radius:8px;padding:6px 8px;line-height:0}
 .logo img{height:60px;width:auto}
+:root[data-design="dlv"] .kopf{padding:6px 0 14px;border-bottom:6px solid var(--accent)}
+:root[data-design="dlv"] .logo{background:none;padding:0}
+:root[data-design="dlv"] .logo img{height:64px}
+:root[data-design="dlv"] .kopf h1{text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+:root[data-design="dlv"] .nav a{text-transform:uppercase;letter-spacing:.03em}
+:root[data-design="dlv"] .nav a.on{color:#000}
+:root[data-design="dlv"] .card{border-radius:0;border-color:#e5e5e5;box-shadow:none}
+:root[data-design="dlv"] .card-head h2{display:inline-block;background:#000;color:#fff;text-transform:uppercase;letter-spacing:.03em;font-weight:600;padding:3px 10px}
+:root[data-design="dlv"] .card th{color:#000;text-transform:uppercase;letter-spacing:.03em}
+:root[data-design="dlv"] .zp-tag{text-transform:uppercase;letter-spacing:.03em}
+:root[data-design="dlv"] .b-kopf{border-bottom:.25em solid var(--b-akzent);padding-bottom:1.2vh}
+:root[data-design="dlv"] .b-kopf h1{letter-spacing:.01em}
+:root[data-design="dlv"] .b-kopf .logo img{height:3.2em}
+:root[data-design="dlv"] .b-titel{text-transform:uppercase;letter-spacing:.04em;border-left-color:#ffe600}
+:root[data-design="dlv"] .b-karte{border-radius:0}
+:root[data-design="dlv"] .b-karte h2{text-transform:uppercase;letter-spacing:.02em}
+:root[data-design="dlv"] .b-tab th{color:#000;text-transform:uppercase}
 :root[data-design="dsc"] .kopf{background:var(--primaer);color:#fff;border-radius:10px;padding:12px 18px;border-bottom:5px solid var(--accent)}
 :root[data-design="dsc"] .kopf h1,:root[data-design="dsc"] .kopf .ort{color:#fff}
 :root[data-design="dsc"] .kopf .sub{color:#c9c6c2}
@@ -201,6 +227,7 @@ body.beamer .warnung{font-size:.8em}
   .nav{gap:0}.nav a{flex:1 1 auto;text-align:center;padding:8px 4px!important;font-size:.92rem}
   .kopf{flex-direction:column;align-items:flex-start;gap:8px}.logo img{height:44px}
   :root[data-design="sg-weissig"] .kopf{flex-direction:row;align-items:center}:root[data-design="sg-weissig"] .logo img{height:56px}
+  :root[data-design="dlv"] .logo img{height:46px}
   :root[data-design="dsc"] .kopf{flex-direction:row;align-items:center}:root[data-design="dsc"] .logo img{height:56px}.nav a{padding:8px 9px}th,td{padding:6px 5px}td.n,th.n{width:38px}.hide-sm{display:none}}
 /* sehr schmale Handys: vier Reiter passen trotzdem */
 @media (max-width:350px){.nav a{font-size:.78rem!important;padding:8px 1px!important}}
@@ -302,6 +329,13 @@ body.beamer .warnung{font-size:.8em}
   // Farben stehen oben im <style> unter :root[data-design="..."]; hier Logo, Name und Link.
   const DESIGNS = {
     'standard': {},
+    'dlv': {
+      farbe: '#ff0032',
+      logo: 'designs/dlv/logo.svg',
+      name: 'Deutscher Leichtathletik-Verband',
+      link: 'https://www.leichtathletik.de/',
+      schrift: 'https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&display=swap'
+    },
     'dsc': {
       farbe: '#181716',
       logo: 'designs/dsc/logo.png',

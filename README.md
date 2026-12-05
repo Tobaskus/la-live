@@ -10,7 +10,7 @@ In `.github/workflows/aktualisieren.yml` oben:
 
 ```yaml
 ERGEBNIS_URL: https://ergebnisse.leichtathletik.de/Competitions/Resultoverview/21235   # oder nur die ID
-DESIGN: standard        # standard, kfvl-so, sg-weissig, dsc
+DESIGN: standard        # standard, kfvl-so, sg-weissig, dsc, dlv
 ```
 
 ändern und speichern. **Das ist alles** – der Rest läuft automatisch, nach 1–2 Minuten ist die Seite aktualisiert.
@@ -99,6 +99,7 @@ Das Standard-Design legt `DESIGN` im Workflow fest (siehe oben). Über die Adres
 | KFVL Sächsische Schweiz-Osterzgebirge | `https://tobaskus.github.io/la-live/?design=kfvl-so` |
 | SG Freital-Weißig 1861 | `https://tobaskus.github.io/la-live/?design=sg-weissig` |
 | Dresdner Sportclub 1898 | `https://tobaskus.github.io/la-live/?design=dsc` |
+| Deutscher Leichtathletik-Verband | `https://tobaskus.github.io/la-live/?design=dlv` |
 
 Auch mit Reiter, z. B. `?design=kfvl-so#beamer`.
 
