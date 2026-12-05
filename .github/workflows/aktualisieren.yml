@@ -57,7 +57,7 @@ jobs:
         id: abholen
         run: |
           mkdir -p site/daten
-          cp -r index.html designs vendor site/
+          cp -r index.html designs vendor icons manifest.webmanifest sw.js site/
           # gewähltes Design als Standard in die Seite schreiben
           if [ "$DESIGN" != "standard" ] && [ ! -d "designs/$DESIGN" ]; then
             echo "::warning::Design '$DESIGN' gibt es nicht (vorhanden: standard $(ls designs | tr '\n' ' ')) – nehme 'standard'."
@@ -111,9 +111,13 @@ jobs:
               except Exception as e:
                   print(f"{pfad} online nicht lesbar ({e})")
                   return None
-          neu_html = open("site/index.html", "rb").read()
+          # Seite, App-Manifest und Offline-Speicher: jede Änderung daran soll veröffentlicht werden
+          dateien = ["index.html", "manifest.webmanifest", "sw.js"]
+          neu_html = b"".join(open("site/" + d, "rb").read() for d in dateien)
+          teile = [online(d) for d in dateien]
+          alt_html = None if any(t is None for t in teile) else b"".join(teile)
           neu_ver = json.load(open("site/daten/version.json"))
-          alt_html, alt_ver = online("index.html"), online("daten/version.json")
+          alt_ver = online("daten/version.json")
           try:
               alt_ver = json.loads(alt_ver) if alt_ver else None
           except ValueError:

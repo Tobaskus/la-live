@@ -78,6 +78,17 @@ angibt, gilt dort der Zeitpunkt, zu dem die Liste zum ersten Mal als offiziell a
   (Doppelklick = Vollbild, Esc = zurück)
 - Die Seite fragt jede Minute nur eine kleine Datei (`daten/version.json`) ab und lädt die Ergebnisse nur bei Änderungen.
 
+## Als App (PWA)
+
+Die Seite lässt sich als App installieren – ohne App-Store, auf Android und iPhone:
+
+- **Android (Chrome):** unten auf der Seite „📲 Als App installieren“ (oder Menü ⋮ → „App installieren“)
+- **iPhone (Safari):** „Teilen“ → „Zum Home-Bildschirm“
+
+Die App startet ohne Adressleiste mit eigenem Symbol („LA Live“). Ohne Netz zeigt sie den zuletzt geladenen Stand
+mit dem Hinweis „Offline“ und aktualisiert sich, sobald wieder Netz da ist.
+Dateien: `manifest.webmanifest`, `sw.js` (Offline-Speicher), `icons/`.
+
 ## Designs
 
 Das Standard-Design legt `DESIGN` im Workflow fest (siehe oben). Über die Adresse lässt sich trotzdem jedes Design aufrufen – praktisch zum Einbetten auf Vereins-/Verbandsseiten:
