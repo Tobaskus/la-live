@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Medaillenspiegel Live</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#c8102e">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LA Live">
 <style>
 :root{
   --bg:#f5f6f8;--card:#fff;--text:#1b1f24;--muted:#5d6670;--line:#e2e5ea;--row:#fafbfc;--accent:#c8102e;
@@ -257,7 +264,9 @@ body.beamer .warnung{font-size:.8em}
     <div id="bInhalt"></div>
     <div class="b-punkte" id="bPunkte"></div>
   </section>
-  <div class="fuss normal"><a href="#beamer">Beamer-Ansicht</a> · Vollbild: Doppelklick auf einen Reiter (im Beamer irgendwo), Beenden: Esc</div>
+  <div class="fuss normal"><a href="#beamer">Beamer-Ansicht</a> · Vollbild: Doppelklick auf einen Reiter (im Beamer irgendwo), Beenden: Esc
+    <span id="appInstallieren" hidden> · <button type="button" class="teilen" id="installKnopf">📲 Als App installieren</button></span>
+    <span id="iosHinweis" hidden> · 📲 Als App: unten auf „Teilen“ tippen, dann „Zum Home-Bildschirm“</span></div>
 </div>
 
 <script>
@@ -294,17 +303,20 @@ body.beamer .warnung{font-size:.8em}
   const DESIGNS = {
     'standard': {},
     'dsc': {
+      farbe: '#181716',
       logo: 'designs/dsc/logo.png',
       name: 'Dresdner Sportclub 1898 e.V.',
       link: 'https://www.dsc1898.de/',
       schrift: 'https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap'
     },
     'sg-weissig': {
+      farbe: '#0f5096',
       logo: 'designs/sg-weissig/logo.png',
       name: 'SG Freital-Weißig 1861 e.V.',
       link: 'https://www.sg-weissig.de/'
     },
     'kfvl-so': {
+      farbe: '#003f74',
       logo: 'designs/kfvl-so/logo.svg',
       name: 'Kreisfachverband Leichtathletik Sächsische Schweiz-Osterzgebirge e.V.',
       link: 'https://www.leichtathletik-so.de/'
@@ -709,6 +721,7 @@ body.beamer .warnung{font-size:.8em}
       let v = null;
       try {
         const rv = await fetch(CONFIG.versionQuelle + '?t=' + Date.now(), { cache: 'no-store' });
+        ausSpeicher = rv.headers.get('X-Aus-Speicher') === '1';   // kam vom Offline-Speicher, nicht aus dem Netz
         if (rv.ok) v = await rv.json();
       } catch (e) { /* ältere Veröffentlichung ohne version.json */ }
       if (!v || v.version !== geladeneVersion) {
@@ -729,9 +742,14 @@ body.beamer .warnung{font-size:.8em}
     }
   }
 
-  let geladeneVersion = null, versionInfo = null;
+  let geladeneVersion = null, versionInfo = null, ausSpeicher = false;
   // Hinweis, wenn am Wettkampftag länger nichts aktualisiert wurde (Schleife bei GitHub abgerissen?)
   function warnungPruefen() {
+    if (!navigator.onLine || ausSpeicher) {
+      $('warnung').hidden = false;
+      $('warnung').textContent = 'Offline – es wird der zuletzt geladene Stand angezeigt. Sobald wieder Netz da ist, aktualisiert sich die Seite.';
+      return;
+    }
     const v = versionInfo;
     const min = v && v.geprueft ? Math.floor((Date.now() - new Date(v.geprueft).getTime()) / 60000) : 0;
     const zeigen = !!v && v.modus === 'live' && min >= CONFIG.veraltetMinuten;
@@ -744,6 +762,7 @@ body.beamer .warnung{font-size:.8em}
     if (CONFIG.interval > 0 && !window.EINGEBETTETE_DATEN) setTimeout(loop, CONFIG.interval * 1000);
   }
 
+  if (DESIGN.farbe) document.querySelector('meta[name="theme-color"]').content = DESIGN.farbe;
   if (DESIGN.schrift) {
     const l = document.createElement('link');
     l.rel = 'stylesheet'; l.href = DESIGN.schrift;
@@ -810,6 +829,28 @@ body.beamer .warnung{font-size:.8em}
     const tr = e.target.closest('tr.main'); if (!tr) return;
     const k = tr.dataset.k; open.has(k) ? open.delete(k) : open.add(k); render();
   };
+
+  // ---------- App (PWA): Offline-Speicher und "Als App installieren" ----------
+  const alsApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if ('serviceWorker' in navigator && !window.EINGEBETTETE_DATEN &&
+      (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('sw.js').catch(e => console.warn('Offline-Speicher:', e));
+  }
+  let installAnfrage = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); installAnfrage = e;
+    if (!alsApp) $('appInstallieren').hidden = false;
+  });
+  $('installKnopf').onclick = async () => {
+    if (!installAnfrage) return;
+    installAnfrage.prompt();
+    await installAnfrage.userChoice.catch(() => {});
+    installAnfrage = null; $('appInstallieren').hidden = true;
+  };
+  window.addEventListener('appinstalled', () => { $('appInstallieren').hidden = true; });
+  if (!alsApp && /iphone|ipad|ipod/i.test(navigator.userAgent)) $('iosHinweis').hidden = false;
+  window.addEventListener('online', () => { warnungPruefen(); load(); });
+  window.addEventListener('offline', warnungPruefen);
 
   urlLesen();
   render();
