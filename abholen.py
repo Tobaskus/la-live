@@ -390,8 +390,11 @@ def info_nachrichten(titel, liste, modus, grund, zustand, zustand_neu, jetzt, ja
                             (" Erster Wettbewerb heute: %s Uhr." % heutige[0] if heutige else "")))
     frei = [w for w in liste if w["offiziell"] and any(w["klassen"].values())
             and jetzt - datetime.fromisoformat(w["offiziell"]).timestamp() >= 300]
-    if frei and zustand.get("erste_ergebnisse") != heute and vorher:
-        erste = min(frei, key=lambda w: w["offiziell"])
+    # nur Ergebnisse, die heute offiziell wurden – sonst meldet der stündliche Reserve-Start nach dem
+    # Wettkampf an jedem neuen Tag wieder "erste Ergebnisse" (mit den Ergebnissen von gestern)
+    frei_heute = [w for w in frei if datetime.fromisoformat(w["offiziell"]).astimezone(ZEITZONE).date().isoformat() == heute]
+    if frei_heute and modus != "fertig" and zustand.get("erste_ergebnisse") != heute and vorher:
+        erste = min(frei_heute, key=lambda w: w["offiziell"])
         nachrichten.append(("info", "%s: erste Ergebnisse online" % name,
                             "Als Erstes: %s." % erste["name"]))
         zustand_neu["erste_ergebnisse"] = heute
