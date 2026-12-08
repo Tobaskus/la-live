@@ -112,9 +112,19 @@ def staffel_vereine(liste):
             e["verein"] = next(iter(passend))
 
 
+ZUSATZ = re.compile(r"^(.*?)\s*\[([^\]]+)\]$")
+
+
 def person(name1, zweite, team_block):
-    """Name, Verein und Mannschaftsmitglieder eines Eintrags (Mitglieder durch ';' getrennt = Mannschaft)."""
+    """Name, Verein und Mannschaftsmitglieder eines Eintrags (Mitglieder durch ';' getrennt = Mannschaft).
+    Ein Zusatz in eckigen Klammern ("Schulte-Mäter Sonja [GK]") kommt in ein eigenes Feld – die Melde- und
+    Startlisten führen ihn nicht, sonst fände die Namenssuche die Person dort nicht."""
     team = team_block or ";" in zweite
+    m = ZUSATZ.match(name1 or "")
+    if m and m.group(1):
+        p = person(m.group(1), zweite, team_block)
+        p["zusatz"] = m.group(2).strip()
+        return p
     if team:
         verein = name1
         for _ in range(2):   # "StG Wetterau 2 - mJU18" -> "StG Wetterau 2" -> "StG Wetterau"
@@ -199,6 +209,11 @@ def leistung_zahl(s):
     return wert
 
 
+def platz_text(rang):
+    """Platz, der keine Zahl ist (aW = außer Wertung, DNS, DQ …), als Text behalten – sonst stünde nur "–" da"""
+    return {"platz": rang} if rang and not rang.isdigit() else {}
+
+
 # ---------------------------------------------------------------- Ergebnisliste
 def wind_der_laeufe(block):
     """'Wind: I:-1,5, II:+0,3, m/s' -> {'I': '-1,5', 'II': '+0,3'}; 'Wind: -2,7 m/s' -> {'': '-2,7'}"""
@@ -234,6 +249,8 @@ def parse_ergebnisse(seite, disziplin=""):
                 wind = blockwind.get(lauf) or blockwind.get("")
             eintraege.append({
                 "rang": int(rang) if rang.isdigit() else None,
+                **platz_text(rang),
+                **({"zusatz": p["zusatz"]} if p.get("zusatz") else {}),
                 "name": p["name"],
                 "verein": p["verein"],
                 "mitglieder": p["mitglieder"],
@@ -305,6 +322,7 @@ def parse_mehrkampf(seite):
         punkte = firstline(e, "col-4")
         eintraege.append({
             "rang": int(rang) if rang.isdigit() else None,
+            **platz_text(rang),
             "name": firstline(e, "col-2"),
             "verein": secondline(e, "col-2"),
             "mitglieder": "",
@@ -330,6 +348,7 @@ def parse_startliste(seite, disziplin):
         for e in block.split('<div class="entryline"')[1:]:
             p = person(firstline(e, "col-2"), secondline(e, "col-2"), team)
             liste.append({
+                **({"zusatz": p["zusatz"]} if p.get("zusatz") else {}),
                 "lauf": lauf,
                 "bahn": firstline(e, "col-1"),
                 "bib": secondline(e, "col-1"),
@@ -371,6 +390,7 @@ def parse_meldungen(seite, disziplin):
     for e in teil.split('<div class="entryline"')[1:]:
         p = person(firstline(e, "col-2"), secondline(e, "col-2"), team)
         liste.append({
+            **({"zusatz": p["zusatz"]} if p.get("zusatz") else {}),
             "bib": firstline(e, "col-1"),
             "name": p["name"],
             "verein": p["verein"],
@@ -492,8 +512,10 @@ def pruefung(liste):
     leer = [w for w in liste if w.get("status") == "Offiziell" and not any(w["klassen"].values())]
     if leer:
         warnungen.append("%d offizielle Liste(n) ohne erkannte Ergebnisse: %s" % (len(leer), namen(leer)))
+    # nur auffällig, wenn es Einträge ganz ohne Platz gibt – "aW" (außer Wertung), "DNS" usw. sind in Ordnung
     ohne_platz = [w for w in liste if w.get("status") == "Offiziell" and any(w["klassen"].values())
-                  and not any(e["rang"] for v in w["klassen"].values() for e in v)]
+                  and not any(e["rang"] for v in w["klassen"].values() for e in v)
+                  and not all(e.get("platz") for v in w["klassen"].values() for e in v)]
     if ohne_platz:
         warnungen.append("%d offizielle Liste(n) ohne Platzierungen: %s" % (len(ohne_platz), namen(ohne_platz)))
     ohne_name = sum(1 for w in liste for e in [x for v in w["klassen"].values() for x in v] + w["meldungen"] if not e["name"])
@@ -589,7 +611,7 @@ def betriebsart(liste, jetzt, jahr=None):
         return "fertig", "Wettkampf ist vorbei"
     if heute in tage:
         # nur ab 3 Std. vor dem ersten Wettbewerb des Tages, bis der Tag seit 1 Std. komplett erledigt ist
-        beginn, offen, letzte_heute = None, False, 0
+        beginn, offen, nur_freigabe, letzte_heute = None, False, True, 0
         for w in liste:
             tag, _ = termin(w.get("info"), jahr)
             if (tag.isoformat() if tag else w.get("datum")) != heute.isoformat():
@@ -601,10 +623,18 @@ def betriebsart(liste, jetzt, jahr=None):
                 letzte_heute = max(letzte_heute, datetime.fromisoformat(w["offiziell"]).timestamp())
             if not erledigt(w, jetzt, jahr, ruhig):
                 offen = True
+                # wartet nur noch auf "offiziell": Ergebnisse da, Start 3 Std. her, beim Wettkampf tut sich nichts mehr
+                if not (ruhig and start and jetzt >= start + HAENGT_NACH and any(w.get("klassen", {}).values())
+                        and w.get("status") != "Live!"):
+                    nur_freigabe = False
         if beginn is not None and jetzt < beginn - 3 * 3600:
             return "ruhe", "heute ab %s Uhr live" % datetime.fromtimestamp(beginn - 3 * 3600, ZEITZONE).strftime("%H:%M")
         if not offen and jetzt - letzte_heute > 3600:
             return "ruhe", "heute alles offiziell"
+        if offen and nur_freigabe:
+            # Listen haben Ergebnisse, sind aber nicht offiziell (z. B. abends gesammelt freigegeben): nicht mehr alle
+            # 45 s, sondern alle 30 Min. nachsehen – danach holt der stündliche Reserve-Start sie noch ab
+            return "ruhe", "wartet auf Freigabe"
         return "live", "heute ist Wettkampftag"
     return "ruhe", "nächster Wettkampftag: %s" % min(t for t in tage if t > heute).strftime("%d.%m.%Y")
 
@@ -632,9 +662,13 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"
     titel = text((re.search(r'<h1[^>]*>\s*<div style="flex: 1;">(.*?)</div>', zeitplan, re.S) or [None, ""])[1])
     # Mehrtägige Wettkämpfe: der Zeitplan hat je Tag einen Reiter (.../Details/<ID>/1, /2 …) und zeigt ohne Angabe
     # nur einen Tag – also alle Tagesseiten holen und zusammenführen
+    # (den Tag, den die Seite ohne Angabe zeigt – im Menü "selected" –, nicht doppelt holen)
     tage = sorted(set(re.findall(r'href="?/Competitions/Details/%s/(\d+)"?>' % wid, zeitplan)), key=int)
     if len(tage) > 1:
-        zeitplan = "\n".join(hole("%s/Competitions/Details/%s/%s" % (BASIS, wid, n)) for n in tage)
+        gezeigt = re.search(r'class="button selected"><a href="?/Competitions/Details/%s/(\d+)"?>' % wid, zeitplan)
+        gezeigt = gezeigt.group(1) if gezeigt else None
+        zeitplan = "\n".join(zeitplan if n == gezeigt else hole("%s/Competitions/Details/%s/%s" % (BASIS, wid, n))
+                              for n in tage)
     jahr = int((re.search(r"\b(20\d{2})\b", titel) or [None, datetime.now(ZEITZONE).year])[1])
 
     # Klassennamen aus der Ergebnisübersicht (falls schon vorhanden; höchstens stündlich neu)

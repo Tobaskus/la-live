@@ -80,8 +80,10 @@ class Betriebsart(unittest.TestCase):
     def test_beendet_mit_ergebnissen_bleibt_offen(self):
         # abends gesammelt freigegeben: die Liste darf nicht als ausgefallen gelten
         liste = [wb(1, "10:00", "10:30"), wb(2, "17:00", None, "Beendet", True)]
-        self.assertEqual(self.modus(liste, 8, 20, 1), "live")
-        self.assertEqual(self.modus(liste, 8, 23, 30), "live")
+        self.assertEqual(self.modus(liste, 8, 19, 59), "live")
+        # 3 Std. nach dem Start wird nur noch auf "offiziell" gewartet: alle 30 Min. statt alle 45 s
+        self.assertEqual(a.betriebsart(liste, zeit(8, 20, 1), 2026), ("ruhe", "wartet auf Freigabe"))
+        self.assertEqual(self.modus(liste, 8, 23, 30), "ruhe")
         self.assertEqual(self.modus(liste, 9, 0, 30), "fertig")             # Schleife endet nach dem Wettkampftag …
         self.assertFalse(a.komplett(liste, zeit(9, 0, 30), 2026))           # … der stündliche Start sieht aber nach
         self.assertFalse(a.komplett(liste, zeit(10, 23), 2026))
@@ -128,6 +130,20 @@ class Nachrichten(unittest.TestCase):
 
 
 class Personen(unittest.TestCase):
+    def test_zusatz_in_eckigen_klammern(self):
+        p = a.person("Schulte-Mäter Sonja [GK]", "Eintracht Frankfurt e.V.", False)
+        self.assertEqual((p["name"], p["zusatz"], p["verein"]), ("Schulte-Mäter Sonja", "GK", "Eintracht Frankfurt e.V."))
+        self.assertNotIn("zusatz", a.person("Wegner Till", "DSC", False))
+
+    def test_ausser_wertung(self):
+        self.assertEqual(a.platz_text("aW"), {"platz": "aW"})
+        self.assertEqual(a.platz_text("3"), {})
+        nur_aw = [{"name": "400m H", "status": "Offiziell", "klassen": {"M": [{"rang": None, "platz": "aW", "name": "X"}]}, "meldungen": []}]
+        self.assertEqual(a.pruefung(nur_aw), [])
+        kaputt = [{"name": "400m H", "status": "Offiziell", "klassen": {"M": [{"rang": None, "name": "X"}]}, "meldungen": []}]
+        self.assertEqual(len(a.pruefung(kaputt)), 1)
+
+
     def test_staffel_zusatz(self):
         verein = lambda n: a.person(n, "A; B; C; D", False)["verein"]
         self.assertEqual(verein("LSV Pirna II"), "LSV Pirna")
@@ -213,6 +229,19 @@ class MehrereTage(unittest.TestCase):
         finally:
             a.hole = echt
         self.assertEqual(sorted(w["name"] for w in d["wettbewerbe"]), ["100m M Finale", "200m W Finale"])
+        # der Tag, den die Seite ohne Angabe zeigt ("selected"), wird nicht doppelt geholt
+        seiten[B + "Details/77777"] = kopf + reiter.replace('<li><a href="/Competitions/Details/77777/1"',
+                                                            '<li class="button selected"><a href="/Competitions/Details/77777/1"') + runde("1", "10:00", "100m M")
+        geholt = []
+        a.hole = lambda url, versuche=3: geholt.append(url) or seiten.get(url, "")
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                a.main("77777", tmp)
+                d = json.loads(lesen(os.path.join(tmp, "ergebnisse.json")))
+        finally:
+            a.hole = echt
+        self.assertNotIn(B + "Details/77777/1", geholt)
+        self.assertEqual(len(d["wettbewerbe"]), 2)
 
 
 class LeererZeitplan(unittest.TestCase):

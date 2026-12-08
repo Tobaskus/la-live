@@ -166,6 +166,8 @@ jobs:
               grund = "Daten geändert"
           elif alt_ver.get("modus") != neu_ver["modus"]:
               grund = "Betriebsart geändert"
+          elif alt_ver.get("komplett") != neu_ver.get("komplett"):
+              grund = "Abschluss geändert"   # sonst bliebe online "komplett: false" stehen und "vorab" ließe ewig Läufe zu
           elif os.environ["MODUS"] == "live" and time.time() - datetime.fromisoformat(alt_ver["geprueft"]).timestamp() > int(os.environ["LEBENSZEICHEN"]):
               grund = "Lebenszeichen"
           else:
