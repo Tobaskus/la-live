@@ -147,6 +147,7 @@ td small,.muted{color:var(--muted)}
 tbody tr.main{cursor:pointer}
 tbody tr.main:hover{background:var(--row)}
 tbody tr.flash{animation:fl 2.5s}
+#medBody tr.main:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 @keyframes fl{0%{background:#ffe58a55}100%{background:transparent}}
 .m{display:inline-block;width:22px;height:22px;border-radius:50%;line-height:22px;text-align:center;font-size:.72rem;font-weight:700;color:#fff}
 .m.g{background:var(--gold)}.m.s{background:var(--silver)}.m.b{background:var(--bronze)}
@@ -190,6 +191,12 @@ tr.lauf td{background:var(--row);font-size:.8rem;font-weight:700;color:var(--pri
 .einzeln{display:inline-block;margin-top:2px;line-height:1.35}
 .zuruecksetzen{all:unset;cursor:pointer;font-size:.82rem;color:var(--accent);margin:-6px 0 12px;display:inline-block}
 .warnung{background:#fff4d6;color:#6b4e00;border:1px solid #f0d58a;border-radius:8px;padding:8px 12px;margin:0 0 12px;font-size:.9rem}
+@media (prefers-color-scheme: dark){
+  :root[data-design="standard"] .status.offiziell{background:#13301e;border-color:#245c38;color:#7fd99d}
+  :root[data-design="standard"] .status.live{background:#3a1416;border-color:#6e2428;color:#ff9a9a}
+  :root[data-design="standard"] .status.startliste{background:#152640;border-color:#28477a;color:#9cc2f5}
+  :root[data-design="standard"] body:not(.beamer) .warnung{background:#3a2f0f;color:#f3d98a;border-color:#6b5520}
+}
 .fuss{margin-top:18px;font-size:.82rem;color:var(--muted)}
 .fuss a{color:var(--muted)}
 /* Beamer */
@@ -334,14 +341,14 @@ body.beamer .warnung{font-size:.8em}
       logo: 'designs/dlv/logo.svg',
       name: 'Deutscher Leichtathletik-Verband',
       link: 'https://www.leichtathletik.de/',
-      schrift: 'https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&display=swap'
+      schrift: 'designs/dlv/schrift/schrift.css'
     },
     'dsc': {
       farbe: '#181716',
       logo: 'designs/dsc/logo.png',
       name: 'Dresdner Sportclub 1898 e.V.',
       link: 'https://www.dsc1898.de/',
-      schrift: 'https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap'
+      schrift: 'designs/dsc/schrift/schrift.css'
     },
     'sg-weissig': {
       farbe: '#0f5096',
@@ -434,7 +441,7 @@ body.beamer .warnung{font-size:.8em}
       const sig = `${r.g}/${r.s}/${r.b}`;
       totals[r.name] = sig;
       const changed = prevTotals && prevTotals[r.name] !== sig;
-      let h = `<tr class="main${changed ? ' flash' : ''}" data-k="${esc(r.name)}">
+      let h = `<tr class="main${changed ? ' flash' : ''}" data-k="${esc(r.name)}" tabindex="0" role="button" aria-expanded="${open.has(r.name)}" aria-label="${esc(r.name)}: ${r.g} Gold, ${r.s} Silber, ${r.b} Bronze – Einzelheiten ${open.has(r.name) ? 'zuklappen' : 'aufklappen'}">
         <td class="n">${r.pos}</td><td class="name">${esc(r.name)}</td>
         <td class="n g">${r.g}</td><td class="n">${r.s}</td><td class="n">${r.b}</td><td class="n"><b>${r.g + r.s + r.b}</b></td></tr>`;
       if (open.has(r.name)) {
@@ -559,7 +566,7 @@ body.beamer .warnung{font-size:.8em}
     }).join('');
     const tag = w.vorlauf ? '<span class="tag">Vorlauf – keine Medaillen</span>'
       : w.mehrkampf ? '<span class="tag">Mehrkampf</span>'
-      : w.teilVon ? '<span class="tag">Mehrkampf-Disziplin – keine Medaillen</span>' : '';
+      : w.teilVon ? `<span class="tag">Disziplin im ${esc(w.teilVonName || 'Mehrkampf')} – keine Medaillen</span>` : '';
     return kartenRahmen(titel, tag,
       [w.runde, w.zeit && w.zeit + ' Uhr'].filter(Boolean).join(' · '), kommentar,
       `<th class="n">Pl.</th><th>Name / Verein</th>${mitKlasse ? '<th class="hide-sm">Klasse</th>' : ''}<th class="r">Leistung</th>`, rows);
@@ -630,6 +637,8 @@ body.beamer .warnung{font-size:.8em}
 
   // ---------- Zeitplan: nach Tagen, mit Status und Sprung zu Ergebnissen/Meldungen ----------
   let zeitKlasse = store.get('zeitKlasse') || ALLE;
+  // '9:30' -> 570 (als Zahl sortieren, nicht als Text: sonst käme 9:30 nach 10:00); ohne Uhrzeit ans Ende
+  const minuten = z => { const m = /^(\d{1,2}):(\d{2})/.exec(z || ''); return m ? m[1] * 60 + +m[2] : 24 * 60; };
   const statusKlasse = st => ({ 'Offiziell': 'offiziell', 'Live!': 'live', 'Startliste': 'startliste' }[st] || '');
   function codesVon(w) {
     return sortCodes([...new Set([...klassenCodes(w), ...w.meldungen.map(e => e.klasse).filter(Boolean)])]);
@@ -642,7 +651,7 @@ body.beamer .warnung{font-size:.8em}
     optionen('selZeitKlasse', optK, kl);
     urlSchreiben({ klasse: kl });
     const liste = runden.filter(w => kl === ALLE || codesVon(w).includes(kl))
-      .sort((a, b) => (a.datum || '').localeCompare(b.datum || '') || (a.zeit || '').localeCompare(b.zeit || '') || a.name.localeCompare(b.name, 'de'));
+      .sort((a, b) => (a.datum || '').localeCompare(b.datum || '') || minuten(a.zeit) - minuten(b.zeit) || a.name.localeCompare(b.name, 'de'));
     const tage = [...new Set(liste.map(w => w.datum || ''))];
     const heute = new Date().toLocaleDateString('sv-SE');
     $('zeitListe').innerHTML = tage.map(tag => {
@@ -770,7 +779,10 @@ body.beamer .warnung{font-size:.8em}
       }
       versionInfo = v;
       warnungPruefen();
-      render();
+      // nur neu zeichnen, wenn sich etwas geändert hat (neue Daten oder ein Ergebnis hat seine Wartezeit hinter sich) –
+      // sonst springt z. B. eine gerade geöffnete Auswahlliste auf dem Handy jede Minute zu
+      const schluessel = (geladeneVersion || data.stand) + '|' + data.wettbewerbe.filter(freigegeben).length;
+      if (schluessel !== gezeichnet) { gezeichnet = schluessel; render(); }
       const t = new Date(data.stand);
       $('stand').textContent = 'Letzte Änderung: ' + t.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' Uhr';
     } catch (e) {
@@ -779,7 +791,7 @@ body.beamer .warnung{font-size:.8em}
     }
   }
 
-  let geladeneVersion = null, versionInfo = null, ausSpeicher = false;
+  let geladeneVersion = null, versionInfo = null, ausSpeicher = false, gezeichnet = null;
   // Hinweis, wenn am Wettkampftag länger nichts aktualisiert wurde (Schleife bei GitHub abgerissen?)
   function warnungPruefen() {
     if (!navigator.onLine || ausSpeicher) {
@@ -862,9 +874,16 @@ body.beamer .warnung{font-size:.8em}
     location.hash = b.dataset.art === 'erg' ? '#ergebnisse' : '#meldungen';
     window.scrollTo(0, 0);
   };
-  $('medBody').onclick = e => {
-    const tr = e.target.closest('tr.main'); if (!tr) return;
+  const zeileUmschalten = tr => {
     const k = tr.dataset.k; open.has(k) ? open.delete(k) : open.add(k); render();
+    // nach dem Neuzeichnen den Fokus auf dieselbe Zeile zurücksetzen (Tastaturbedienung)
+    const neu = [...$('medBody').querySelectorAll('tr.main')].find(x => x.dataset.k === k);
+    if (neu && document.activeElement === document.body) neu.focus();
+  };
+  $('medBody').onclick = e => { const tr = e.target.closest('tr.main'); if (tr) zeileUmschalten(tr); };
+  $('medBody').onkeydown = e => {
+    const tr = e.target.closest('tr.main');
+    if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); zeileUmschalten(tr); }
   };
 
   // ---------- App (PWA): Offline-Speicher und "Als App installieren" ----------

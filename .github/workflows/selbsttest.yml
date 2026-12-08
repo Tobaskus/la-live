@@ -1,9 +1,10 @@
 name: Selbsttest
 
-# Holt abgeschlossene Wettkämpfe ab und vergleicht sie mit gespeicherten Sollwerten (tests/erwartet.json).
-# Schlägt er fehl, hat sich vermutlich der Aufbau der DLV-Seiten geändert -> Nachricht an Discord.
+# 1. Einzeltests + Offline-Test (gespeicherte DLV-Seiten in tests/html/): schlagen sie fehl, steckt der Fehler im Abholskript.
+# 2. Live-Test (dieselben Wettkämpfe frisch vom DLV): schlägt nur er fehl, hat der DLV etwas geändert
+#    (Seitenaufbau umgebaut, Daten korrigiert oder alter Wettkampf archiviert) -> Frühwarnung vor dem nächsten Wettkampf.
 #   Läuft wöchentlich, bei jeder Änderung am Abholskript und von Hand (Actions -> Selbsttest -> Run workflow).
-#   Sollwerte nach einer bewussten Änderung neu erzeugen:  python tests/pruefen.py --neu
+#   Sollwerte nach einer bewussten Änderung neu erzeugen:  python tests/pruefen.py --offline --neu  (bzw. ohne --offline)
 on:
   push:
     branches: [main]
@@ -21,9 +22,6 @@ permissions:
   contents: read
   actions: read
 
-env:
-  DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
-
 jobs:
   pruefen:
     runs-on: ubuntu-latest
@@ -36,26 +34,54 @@ jobs:
 
       - name: Testnachricht an Discord
         if: inputs.testnachricht
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
         run: |
           if [ -z "$DISCORD_WEBHOOK" ]; then echo "::error::Secret DISCORD_WEBHOOK ist nicht hinterlegt."; exit 1; fi
           python melden.py info "Testnachricht" "Die Discord-Benachrichtigungen für den Medaillenspiegel sind eingerichtet. 👍"
 
-      - name: Abholskript gegen bekannte Wettkämpfe prüfen
+      - name: Einzeltests
+        id: einzel
+        if: ${{ !inputs.testnachricht }}
+        shell: bash   # mit pipefail: ein Fehler der Tests bleibt trotz "| tee" ein Fehler
+        run: python tests/einheiten.py 2>&1 | tee bericht-einzel.txt
+
+      - name: Offline-Test (gespeicherte DLV-Seiten)
+        id: offline
         if: ${{ !inputs.testnachricht }}
         env:
-          PRUEF_BERICHT: bericht.txt
+          PRUEF_BERICHT: bericht-offline.txt
+        run: python tests/pruefen.py --offline
+
+      - name: Live-Test (aktuelle DLV-Seiten)
+        id: live
+        if: ${{ !inputs.testnachricht && !cancelled() }}
+        env:
+          PRUEF_BERICHT: bericht-live.txt
         run: python tests/pruefen.py
 
       - name: Fehlschlag melden
         if: failure()
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          EINZEL: ${{ steps.einzel.outcome }}
+          OFFLINE: ${{ steps.offline.outcome }}
         run: |
-          python melden.py problem "Selbsttest fehlgeschlagen" \
-            "Bekannte Wettkämpfe werden anders gelesen als erwartet – vermutlich hat der DLV seine Seiten geändert. Bitte vor dem nächsten Wettkampf prüfen.
-          $(cat bericht.txt 2>/dev/null)"
+          if [ "$EINZEL" = failure ] || [ "$OFFLINE" = failure ]; then
+            python melden.py problem "Selbsttest fehlgeschlagen: Fehler im Abholskript" \
+              "Die gespeicherten DLV-Seiten werden anders gelesen als erwartet – das liegt am Skript, nicht am DLV. Bitte die letzte Änderung an abholen.py prüfen.
+          $(grep -E "FAIL|ERROR|Error" bericht-einzel.txt 2>/dev/null | head -5)
+          $(cat bericht-offline.txt 2>/dev/null)"
+          else
+            python melden.py problem "Selbsttest fehlgeschlagen: DLV-Seiten geändert" \
+              "Das Skript liest die gespeicherten Seiten richtig, die aktuellen DLV-Seiten aber anders – vermutlich hat der DLV seine Seiten umgebaut oder Daten korrigiert. Bitte vor dem nächsten Wettkampf prüfen.
+          $(cat bericht-live.txt 2>/dev/null)"
+          fi
 
       - name: Entwarnung melden
         if: success() && !inputs.testnachricht
         env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           GH_TOKEN: ${{ github.token }}
         run: |
           vorher=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow selbsttest.yml --status completed --limit 1 \
