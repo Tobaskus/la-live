@@ -227,6 +227,10 @@ class Hilfen(unittest.TestCase):
         self.assertEqual(a.leistung_zahl("6,22"), 6.22)
         self.assertEqual(a.leistung_zahl("2:03,93"), 123.93)
         self.assertIsNone(a.leistung_zahl("o.Z."))
+        self.assertEqual(a.leistung_zahl("2.337 Pkt."), 2337)
+        self.assertEqual(a.leistung_zahl("1162"), 1162)
+        self.assertEqual(a.leistung_zahl("6,22 m"), 6.22)
+        self.assertEqual(a.leistung_zahl("10,5 s"), 10.5)
 
     def test_status_text(self):
         self.assertEqual(a.status_text(" "), "Angesetzt")

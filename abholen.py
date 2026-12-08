@@ -192,8 +192,10 @@ def uhrzeit_minuten(z):
 
 
 def leistung_zahl(s):
-    """'2:03,93' -> 123.93, '6,22' -> 6.22, sonst None"""
-    s = re.sub(r"[^\d:,.]", "", s or "")
+    """'2:03,93' -> 123.93, '6,22' -> 6.22, '2.337 Pkt.' -> 2337, sonst None"""
+    # nur die erste Zahl (mit : , .) – Zusätze wie "Pkt." oder "m" samt ihrem Punkt stören dann nicht
+    m = re.search(r"\d[\d:,.]*\d|\d", s or "")
+    s = m.group(0) if m else ""
     if re.fullmatch(r"\d{1,3}(?:\.\d{3})+", s):   # Punkte mit Tausenderpunkt: '5.123' -> 5123
         s = s.replace(".", "")
     s = s.replace(",", ".")
