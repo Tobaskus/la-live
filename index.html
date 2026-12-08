@@ -147,7 +147,8 @@ td small,.muted{color:var(--muted)}
 tbody tr.main{cursor:pointer}
 tbody tr.main:hover{background:var(--row)}
 tbody tr.flash{animation:fl 2.5s}
-#medBody tr.main:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+button.aufklappen{all:unset;cursor:pointer}
+button.aufklappen:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
 @keyframes fl{0%{background:#ffe58a55}100%{background:transparent}}
 .m{display:inline-block;width:22px;height:22px;border-radius:50%;line-height:22px;text-align:center;font-size:.72rem;font-weight:700;color:#fff}
 .m.g{background:var(--gold)}.m.s{background:var(--silver)}.m.b{background:var(--bronze)}
@@ -441,8 +442,9 @@ body.beamer .warnung{font-size:.8em}
       const sig = `${r.g}/${r.s}/${r.b}`;
       totals[r.name] = sig;
       const changed = prevTotals && prevTotals[r.name] !== sig;
-      let h = `<tr class="main${changed ? ' flash' : ''}" data-k="${esc(r.name)}" tabindex="0" role="button" aria-expanded="${open.has(r.name)}" aria-label="${esc(r.name)}: ${r.g} Gold, ${r.s} Silber, ${r.b} Bronze – Einzelheiten ${open.has(r.name) ? 'zuklappen' : 'aufklappen'}">
-        <td class="n">${r.pos}</td><td class="name">${esc(r.name)}</td>
+      // Aufklappen per Klick auf die Zeile; für Tastatur und Screenreader ein echter Knopf in der Namenszelle
+      let h = `<tr class="main${changed ? ' flash' : ''}" data-k="${esc(r.name)}">
+        <td class="n">${r.pos}</td><td class="name"><button type="button" class="aufklappen" aria-expanded="${open.has(r.name)}" title="Einzelheiten ${open.has(r.name) ? 'zuklappen' : 'aufklappen'}">${esc(r.name)}</button></td>
         <td class="n g">${r.g}</td><td class="n">${r.s}</td><td class="n">${r.b}</td><td class="n"><b>${r.g + r.s + r.b}</b></td></tr>`;
       if (open.has(r.name)) {
         h += `<tr class="detail"><td></td><td colspan="5"><div class="det">${r.items.slice().sort((a, b) => a.r - b.r).map(it =>
@@ -874,17 +876,14 @@ body.beamer .warnung{font-size:.8em}
     location.hash = b.dataset.art === 'erg' ? '#ergebnisse' : '#meldungen';
     window.scrollTo(0, 0);
   };
-  const zeileUmschalten = tr => {
+  const zeileUmschalten = (tr, perKnopf) => {
     const k = tr.dataset.k; open.has(k) ? open.delete(k) : open.add(k); render();
-    // nach dem Neuzeichnen den Fokus auf dieselbe Zeile zurücksetzen (Tastaturbedienung)
+    // nach dem Neuzeichnen den Fokus auf denselben Knopf zurücksetzen (Tastaturbedienung)
     const neu = [...$('medBody').querySelectorAll('tr.main')].find(x => x.dataset.k === k);
-    if (neu && document.activeElement === document.body) neu.focus();
+    if (neu && perKnopf) neu.querySelector('button.aufklappen').focus();
   };
-  $('medBody').onclick = e => { const tr = e.target.closest('tr.main'); if (tr) zeileUmschalten(tr); };
-  $('medBody').onkeydown = e => {
-    const tr = e.target.closest('tr.main');
-    if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); zeileUmschalten(tr); }
-  };
+  // Enter/Leertaste auf dem Knopf lösen ebenfalls einen Klick aus
+  $('medBody').onclick = e => { const tr = e.target.closest('tr.main'); if (tr) zeileUmschalten(tr, !!e.target.closest('button.aufklappen')); };
 
   // ---------- App (PWA): Offline-Speicher und "Als App installieren" ----------
   const alsApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone;

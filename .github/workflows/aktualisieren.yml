@@ -32,7 +32,9 @@ permissions:
   contents: read
 
 jobs:
-  # Stündlicher Reserve-Start nach Wettkampfende: sofort aufhören, statt den DLV weiter abzufragen
+  # Stündlicher Reserve-Start nach Wettkampfende: sofort aufhören, statt den DLV weiter abzufragen – aber nur, wenn
+  # nichts mehr zu erwarten ist ("komplett"). Sind noch Listen mit Ergebnissen nicht offiziell, wird bis zu 2 Tage
+  # nach dem Wettkampf weiter stündlich nachgesehen, damit spät freigegebene Medaillen nicht verloren gehen.
   vorab:
     runs-on: ubuntu-latest
     permissions:
@@ -51,7 +53,8 @@ jobs:
         run: |
           wid=$(echo "$ERGEBNIS_URL" | grep -oE '[0-9]{4,}' | tail -1)
           online=$(curl -sf "$BASIS/daten/version.json?t=$(date +%s)" || echo '{}')
-          if [ "$(echo "$online" | jq -r .modus)" = fertig ] && [ "$(echo "$online" | jq -r .wid)" = "$wid" ]; then
+          if [ "$(echo "$online" | jq -r .modus)" = fertig ] && [ "$(echo "$online" | jq -r .komplett)" = true ] \
+             && [ "$(echo "$online" | jq -r .wid)" = "$wid" ]; then
             echo "Wettkampf $wid ist schon fertig – nichts zu tun." | tee -a "$GITHUB_STEP_SUMMARY"
             echo "fertig=true" >> "$GITHUB_OUTPUT"
           fi

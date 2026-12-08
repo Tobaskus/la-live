@@ -25,17 +25,20 @@ Der Workflow startet sich nach jedem Durchlauf selbst neu. Die Pause richtet sic
 | **live** | am Wettkampftag ab 3 Std. vor dem ersten Wettbewerb | etwa alle 1–2 Minuten |
 | **fertig** | alles seit einer Stunde offiziell oder Wettkampf vorbei (ab dem Tag danach) | Schleife endet |
 
+- Mehrtägige Wettkämpfe: Alle Tage des Zeitplans werden gelesen (Reiter „Tag 1“, „Tag 2“ … beim DLV).
 - Ausgefallene Wettbewerbe halten die Schleife nicht fest: Eine Liste, die 3 Stunden nach ihrer geplanten Startzeit
-  noch keine Ergebnisse hat (oder „Beendet“ ist, aber nie offiziell wird), zählt als erledigt – sobald beim Wettkampf
-  seit einer Stunde nichts mehr live ist oder neu offiziell wurde. Bei Verspätungen bleibt die Seite also live.
+  noch keine Ergebnisse hat, zählt als ausgefallen – sobald beim Wettkampf seit einer Stunde nichts mehr live ist oder
+  neu offiziell wurde. Bei Verspätungen bleibt die Seite also live.
+- Listen **mit** Ergebnissen, die noch nicht offiziell sind (z. B. abends gesammelt freigegeben), bleiben offen: Nach dem
+  Wettkampftag endet zwar die Schleife, der stündliche Start sieht aber noch bis zu 2 Tage lang nach und holt sie ab.
 - Ist beim DLV noch kein Zeitplan veröffentlicht, wartet die Seite in Ruhe (alle 30 Minuten) und meldet das einmal als Auffälligkeit.
 - Es werden nur Listen neu geholt, deren Status sich im Zeitplan geändert hat (z. B. „offiziell“);
   laufende Wettbewerbe zusätzlich alle 10 Minuten, fertige alle 30 Minuten.
 - Veröffentlicht wird nur bei Änderungen – am Wettkampftag zusätzlich alle 9 Minuten ein Lebenszeichen.
   Bleibt es länger als 15 Minuten aus, zeigt die Seite einen Hinweis.
 - Falls die Schleife doch abreißt: *Actions → Ergebnisse aktualisieren → Run workflow*
-  (stündlich versucht GitHub das auch selbst, leider unzuverlässig). Ist der eingestellte Wettkampf schon „fertig“,
-  endet dieser stündliche Start sofort, ohne den DLV abzufragen.
+  (stündlich versucht GitHub das auch selbst, leider unzuverlässig). Ist beim eingestellten Wettkampf nichts mehr zu
+  erwarten (alles offiziell), endet dieser stündliche Start sofort, ohne den DLV abzufragen.
 - Ganz anhalten: *Actions → Ergebnisse aktualisieren → ⋯ → Disable workflow*.
 - **Saisonpause:** GitHub schaltet zeitgesteuerte Workflows (den stündlichen Reserve-Start und den wöchentlichen
   Selbsttest) nach 60 Tagen ohne Änderung im Repository ab. Die Schleife selbst ist davon nicht betroffen. Vor dem
