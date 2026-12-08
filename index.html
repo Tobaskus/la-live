@@ -141,7 +141,8 @@ tbody tr:last-child td{border-bottom:none}
 th{font-size:.78rem;color:var(--muted);font-weight:600}
 td.n,th.n{text-align:center;width:56px}
 td.r,th.r{text-align:right}
-td.name{white-space:normal;min-width:150px}
+td.name{white-space:normal;min-width:150px;overflow-wrap:anywhere}   /* lange Namen ohne Trennstelle umbrechen */
+@media (max-width:560px){td.name{min-width:0}}
 td.wrap{white-space:normal}
 td small,.muted{color:var(--muted)}
 tbody tr.main{cursor:pointer}

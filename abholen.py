@@ -597,7 +597,7 @@ def komplett(liste, jetzt, jahr=None):
     return all(erledigt(w, jetzt, jahr, True) for w in liste)
 
 
-def betriebsart(liste, jetzt, jahr=None):
+def betriebsart(liste, jetzt, jahr=None, wartete=False):
     """live = heute ist Wettkampftag, ruhe = vorher / zwischen zwei Tagen, fertig = alles erledigt (seit 1 Std.) oder vorbei."""
     heute = datetime.fromtimestamp(jetzt, ZEITZONE).date()
     jahr = jahr or heute.year
@@ -614,9 +614,10 @@ def betriebsart(liste, jetzt, jahr=None):
     offiziell = [datetime.fromisoformat(w["offiziell"]).timestamp() for w in liste if w.get("offiziell")]
     letzte = max(offiziell, default=0)
     ruhig = jetzt - letzte > 3600 and not any(w.get("status") == "Live!" for w in liste)
-    # Nach dem letzten "offiziell" bleibt die Seite noch 1 Std. live (für Korrekturen) – aber nicht, wenn der letzte
-    # Wettbewerb schon über 3 Std. vorbei ist (späte Freigabe am Abend): dann gleich ruhe/fertig, kein erneutes "live"
-    spaet = lambda starts: bool(starts) and jetzt >= max(starts) + HAENGT_NACH
+    # Nach dem letzten "offiziell" bleibt die Seite noch 1 Std. live (für Korrekturen, z. B. Disqualifikation nach
+    # Protest). Ausnahme: Es wurde heute schon nur noch auf die Freigabe gewartet ("wartet auf Freigabe", siehe
+    # wartete) und der letzte Start ist über 3 Std. her – dann gleich ruhe/fertig statt noch einmal "live".
+    spaet = lambda starts: wartete and bool(starts) and jetzt >= max(starts) + HAENGT_NACH
     starts = [s for s in (startzeit(w, jahr) for w in liste) if s]
     if all(erledigt(w, jetzt, jahr, ruhig) for w in liste):
         if ((jetzt - letzte > 3600 or spaet(starts)) and heute >= letzter_tag) or heute > letzter_tag:
@@ -652,6 +653,15 @@ def betriebsart(liste, jetzt, jahr=None):
             return "ruhe", "wartet auf Freigabe"
         return "live", "heute ist Wettkampftag"
     return "ruhe", "nächster Wettkampftag: %s" % min(t for t in tage if t > heute).strftime("%d.%m.%Y")
+
+
+def betriebsart_mit_merker(liste, jetzt, jahr, merker):
+    """betriebsart() mit dem Merker aus dem Zwischenstand: an welchem Tag zuletzt "wartet auf Freigabe" galt.
+    Liefert (modus, grund, neuer Merker)."""
+    heute = datetime.fromtimestamp(jetzt, ZEITZONE).date().isoformat()
+    wartete = merker == heute
+    modus, grund = betriebsart(liste, jetzt, jahr, wartete)
+    return modus, grund, heute if (wartete or grund == "wartet auf Freigabe") else None
 
 
 def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"):
@@ -883,7 +893,9 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"
     daten["stand"] = zustand["stand"] if zustand.get("version") == version and zustand.get("stand") else jetzt_iso
     zustand_neu.update(version=version, stand=daten["stand"])
 
-    modus, grund = betriebsart(liste, jetzt, jahr)
+    # Merker "heute wurde nur noch auf die Freigabe gewartet" – bleibt für den ganzen Tag (nicht nur den nächsten Lauf),
+    # sonst wäre der übernächste Lauf wieder eine Stunde "live"
+    modus, grund, zustand_neu["wartete"] = betriebsart_mit_merker(liste, jetzt, jahr, zustand.get("wartete"))
     warnungen = pruefung(liste)
     # nur melden, wenn sich die Auffälligkeiten geändert haben (neu oder behoben)
     melden = sorted(warnungen) != sorted(zustand.get("warnungen", []))
