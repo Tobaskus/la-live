@@ -93,11 +93,28 @@ class Betriebsart(unittest.TestCase):
     def test_spaete_freigabe_kein_erneutes_live(self):
         # Start 17:00, Ergebnisse da, offiziell erst 23:30 -> danach nicht noch eine Stunde "live"
         vorher = [wb(1, "10:00", "10:30"), wb(2, "17:00", None, "Beendet", True)]
-        self.assertEqual(a.betriebsart(vorher, zeit(8, 20, 1), 2026), ("ruhe", "wartet auf Freigabe"))
         nachher = [wb(1, "10:00", "10:30"), wb(2, "17:00", "23:30")]
-        self.assertEqual(self.modus(nachher, 8, 23, 36), "fertig")
         zwei_tage = nachher + [wb(3, "10:00", None, "Meldeliste", False, tag=9)]
-        self.assertEqual(a.betriebsart(zwei_tage, zeit(8, 23, 36), 2026), ("ruhe", "heute alles offiziell"))
+        # Abfolge der Läufe wie im Betrieb, mit dem Merker aus dem Zwischenstand
+        merker = None
+        for liste, wann, soll in [(vorher, zeit(8, 20, 1), ("ruhe", "wartet auf Freigabe")),
+                                  (vorher, zeit(8, 22, 0), ("ruhe", "wartet auf Freigabe")),
+                                  (zwei_tage, zeit(8, 23, 36), ("ruhe", "heute alles offiziell")),
+                                  (zwei_tage, zeit(8, 23, 50), ("ruhe", "heute alles offiziell"))]:   # bleibt ruhe
+            modus, grund, merker = a.betriebsart_mit_merker(liste, wann, 2026, merker)
+            self.assertEqual((modus, grund), soll)
+        _, _, merker = a.betriebsart_mit_merker(vorher, zeit(8, 20, 1), 2026, None)
+        self.assertEqual(a.betriebsart_mit_merker(nachher, zeit(8, 23, 36), 2026, merker)[0], "fertig")
+        # am nächsten Tag gilt der Merker nicht mehr
+        self.assertEqual(a.betriebsart(zwei_tage, zeit(9, 8), 2026, wartete=False)[0], "live")
+
+    def test_verschobener_zeitplan_behaelt_korrekturstunde(self):
+        # letzter Start 15:00, letzte Freigabe 18:30 – ohne vorheriges Warten: noch 1 Std. live (Protest, Korrektur)
+        liste = [wb(1, "10:00", "10:30"), wb(2, "15:00", "18:30")]
+        modus, grund, merker = a.betriebsart_mit_merker(liste, zeit(8, 18, 31), 2026, None)
+        self.assertEqual((modus, merker), ("live", None))
+        self.assertFalse(a.komplett(liste, zeit(8, 18, 31), 2026) and modus == "fertig")
+        self.assertEqual(self.modus(liste, 8, 19, 31), "fertig")
         # normaler Tag: nach dem letzten "offiziell" (12:40) noch 1 Std. live für Korrekturen
         normal = [wb(1, "10:00", "10:30"), wb(2, "12:00", "12:40")]
         self.assertEqual(self.modus(normal, 8, 13, 30), "live")
