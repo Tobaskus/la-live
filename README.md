@@ -136,7 +136,8 @@ wie bei `dlv` und `dsc` als `.woff2` nach `designs/<name>/schrift/` legen (mit `
 
 ## Dateien
 
-- `abholen.py` – holt und bereitet die Daten auf (`python abholen.py <ID> <ordner> --zustand zustand.json --modus modus.json`)
+- `abholen.py` – holt und bereitet die Daten auf (`python abholen.py <ID> <ordner> --zustand zustand.json --modus modus.json`).
+  Nach einer Änderung am Datenformat dort `FORMAT` hochzählen – dann werden beim nächsten Lauf alle Listen sofort neu geholt.
 - `index.html` – die Seite
 - `designs/` – Logos und Schriften der Designs (Barlow und PT Sans, SIL Open Font License)
 - `.github/workflows/aktualisieren.yml` – der automatische Betrieb
