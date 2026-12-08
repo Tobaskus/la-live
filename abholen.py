@@ -17,6 +17,7 @@ import json
 import re
 import sys
 import time
+import unicodedata
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -76,9 +77,39 @@ def ist_team(block, disziplin=""):
     return bool(beschriftung) and "verein" not in beschriftung
 
 
-# "LSV Pirna II", "LSV Pirna 2", "Eintracht Frankfurt WU20 I" -> Verein (mehrere Staffeln eines Vereins zählen für den
-# Verein); nur eine einzelne Ziffer – "VfL Pirna-Copitz 07" bleibt, wie es ist
-TEAM_ZUSATZ = re.compile(r"\s+(?:(?i:[mw]j?u?\d{2})(?:\s+(?:[IVX]{1,4}|[1-9])\.?)?|(?:[IVX]{1,4}|[1-9])\.?)$")
+# "LSV Pirna II", "LSV Pirna 2", "StG Hünfeld-1", "Eintracht Frankfurt WU20 I" -> Verein (mehrere Staffeln eines
+# Vereins zählen für den Verein). Nur eine einzelne Ziffer – "VfL Pirna-Copitz 07" bleibt; "e. V." ist keine römische Fünf.
+TEAM_ZUSATZ = re.compile(r"(?:\s+(?i:[mw]j?u?\d{2})(?:\s+(?:[IVX]{1,4}|[1-9])\.?)?|(?<!\be\.)(?:\s+|-)(?:[IVX]{1,4}|[1-9])\.?)$")
+
+
+def deutsch(s):
+    """Sortierschlüssel wie localeCompare(…, 'de') auf der Seite: Groß/Klein egal, Ä wie A, ß wie ss"""
+    s = unicodedata.normalize("NFD", (s or "").casefold().replace("ß", "ss"))
+    return "".join(c for c in s if not unicodedata.combining(c)), s
+
+
+def vereins_schluessel(v):
+    """zum Vergleichen: Groß/Klein, Leerzeichen und "e.V." egal"""
+    return re.sub(r"\s+", " ", re.sub(r"\be\.\s?V\.?$", "", v or "").strip()).casefold()
+
+
+def staffel_vereine(liste):
+    """Mannschaften dem Verein der Einzelstarter zuordnen: "Eintracht Frankfurt" (Staffel, Zusatz abgeschnitten)
+    -> "Eintracht Frankfurt e.V.", wenn es im Wettkampf genau einen solchen Verein gibt – sonst zählen Staffel- und
+    Einzelmedaillen im Medaillenspiegel getrennt."""
+    eintraege = [e for w in liste for gruppe in (*w["klassen"].values(), w.get("gesamt") or [], w["meldungen"],
+                                                  w.get("startliste") or []) for e in gruppe]
+    vereine = {e["verein"] for e in eintraege if not e["team"] and e["verein"]}
+    nach_schluessel = {}
+    for v in vereine:
+        nach_schluessel.setdefault(vereins_schluessel(v), set()).add(v)
+    for e in eintraege:
+        if not e["team"] or e["verein"] in vereine:
+            continue
+        s = vereins_schluessel(e["verein"])
+        passend = nach_schluessel.get(s) or {v for k, vs in nach_schluessel.items() if k.startswith(s + " ") for v in vs}
+        if len(passend) == 1:
+            e["verein"] = next(iter(passend))
 
 
 def person(name1, zweite, team_block):
@@ -402,7 +433,7 @@ def medaillenspiegel(liste, jetzt, wertung="verein"):
                 if e["rang"] in (1, 2, 3):
                     z = tabelle.setdefault((e["lv"] if wertung == "lv" else e["verein"]) or "(unbekannt)", [0, 0, 0])
                     z[e["rang"] - 1] += 1
-    return sorted(((v, *z) for v, z in tabelle.items()), key=lambda x: (-x[1], -x[2], -x[3], x[0]))
+    return sorted(((v, *z) for v, z in tabelle.items()), key=lambda x: (-x[1], -x[2], -x[3], deutsch(x[0])))
 
 
 def info_nachrichten(titel, liste, modus, grund, zustand, zustand_neu, jetzt, wertung="verein"):
@@ -486,8 +517,9 @@ def termin(info, jahr):
     return tag.date(), start
 
 
-# Wettbewerbe, die so lange nach ihrer geplanten Startzeit noch keine Ergebnisse haben (oder "Beendet" sind, aber nie
-# offiziell werden), gelten als erledigt – z. B. ein ausgefallener Wettbewerb soll die Schleife nicht festhalten.
+# Wettbewerbe, die so lange nach ihrer geplanten Startzeit noch keine Ergebnisse haben, gelten als ausgefallen –
+# sie sollen die Schleife nicht festhalten. Listen MIT Ergebnissen bleiben offen, bis sie offiziell sind (manche
+# Wettkämpfe geben abends alles gesammelt frei; deren Medaillen sollen nicht verloren gehen).
 # Das gilt nur, solange sich beim Wettkampf nichts mehr tut (nichts live, seit 1 Std. nichts neu offiziell) –
 # bei großer Verspätung bleibt die Seite also live.
 HAENGT_NACH = 3 * 3600
@@ -503,7 +535,7 @@ def startzeit(w, jahr):
 
 
 def erledigt(w, jetzt, jahr, ruhig):
-    """offiziell – oder (wenn sich nichts mehr tut) seit HAENGT_NACH nach der Startzeit nicht mehr zu erwarten"""
+    """offiziell – oder (wenn sich nichts mehr tut) seit HAENGT_NACH nach der Startzeit ohne Ergebnisse (ausgefallen)"""
     if w.get("offiziell"):
         return True
     if not ruhig:
@@ -511,10 +543,26 @@ def erledigt(w, jetzt, jahr, ruhig):
     start = startzeit(w, jahr)
     if start is None or jetzt < start + HAENGT_NACH:
         return False
-    if w.get("status") == "Beendet":
-        return True
     ohne_ergebnis = not any(w.get("klassen", {}).values())
-    return ohne_ergebnis and w.get("status") in ("Angesetzt", "Meldeliste", "Startliste", None, "")
+    return ohne_ergebnis and w.get("status") in ("Angesetzt", "Meldeliste", "Startliste", "Beendet", None, "")
+
+
+# So lange nach dem letzten Wettkampftag schaut der stündliche Reserve-Start noch nach Listen, die noch nicht
+# offiziell sind (danach gibt er auf). Siehe komplett().
+NACHSEHEN_TAGE = 2
+
+
+def komplett(liste, jetzt, jahr=None):
+    """Ist nichts mehr zu erwarten? Alles offiziell oder ausgefallen (ohne Ergebnisse) – oder der Wettkampf ist
+    schon NACHSEHEN_TAGE vorbei. Nur dann endet auch der stündliche Reserve-Start sofort (Workflow, Job "vorab")."""
+    heute = datetime.fromtimestamp(jetzt, ZEITZONE).date()
+    jahr = jahr or heute.year
+    tage = [termin(w.get("info"), jahr)[0] or (datetime.fromisoformat(w["datum"]).date() if w.get("datum") else None)
+            for w in liste]
+    tage = [t for t in tage if t]
+    if tage and (heute - max(tage)).days > NACHSEHEN_TAGE:
+        return True
+    return all(erledigt(w, jetzt, jahr, True) for w in liste)
 
 
 def betriebsart(liste, jetzt, jahr=None):
@@ -582,6 +630,11 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"
 
     zeitplan = hole("%s/Competitions/Details/%s" % (BASIS, wid))
     titel = text((re.search(r'<h1[^>]*>\s*<div style="flex: 1;">(.*?)</div>', zeitplan, re.S) or [None, ""])[1])
+    # Mehrtägige Wettkämpfe: der Zeitplan hat je Tag einen Reiter (.../Details/<ID>/1, /2 …) und zeigt ohne Angabe
+    # nur einen Tag – also alle Tagesseiten holen und zusammenführen
+    tage = sorted(set(re.findall(r'href="?/Competitions/Details/%s/(\d+)"?>' % wid, zeitplan)), key=int)
+    if len(tage) > 1:
+        zeitplan = "\n".join(hole("%s/Competitions/Details/%s/%s" % (BASIS, wid, n)) for n in tage)
     jahr = int((re.search(r"\b(20\d{2})\b", titel) or [None, datetime.now(ZEITZONE).year])[1])
 
     # Klassennamen aus der Ergebnisübersicht (falls schon vorhanden; höchstens stündlich neu)
@@ -733,6 +786,7 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"
         zeiten = [x["zeit"] for x in einzel if x.get("teilVon") == w["id"] and x["zeit"]]
         w["zeit"] = min(zeiten, key=uhrzeit_minuten) if zeiten else ""
     liste = mk + einzel
+    staffel_vereine(liste)
 
     # Meldungen nur in der ersten Runde zeigen (das Finale nach Vorläufen enthält sonst dieselben Athleten nochmal)
     for w in liste:
@@ -799,7 +853,8 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"
     with open(os.path.join(ordner, "ergebnisse.json"), "w", encoding="utf-8") as f:
         json.dump(daten, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(ordner, "version.json"), "w", encoding="utf-8") as f:
-        json.dump({"version": version, "stand": daten["stand"], "geprueft": jetzt_iso, "modus": modus, "wid": wid}, f)
+        json.dump({"version": version, "stand": daten["stand"], "geprueft": jetzt_iso, "modus": modus, "wid": wid,
+                   "komplett": modus == "fertig" and komplett(liste, jetzt, jahr)}, f)
     if zustand_datei:
         with open(zustand_datei, "w", encoding="utf-8") as f:
             json.dump(zustand_neu, f, ensure_ascii=False, separators=(",", ":"))

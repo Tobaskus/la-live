@@ -77,6 +77,22 @@ class Betriebsart(unittest.TestCase):
     def test_ohne_zeitplan(self):
         self.assertEqual(a.betriebsart([], zeit(8, 12), 2026), ("ruhe", "noch kein Zeitplan"))
 
+    def test_beendet_mit_ergebnissen_bleibt_offen(self):
+        # abends gesammelt freigegeben: die Liste darf nicht als ausgefallen gelten
+        liste = [wb(1, "10:00", "10:30"), wb(2, "17:00", None, "Beendet", True)]
+        self.assertEqual(self.modus(liste, 8, 20, 1), "live")
+        self.assertEqual(self.modus(liste, 8, 23, 30), "live")
+        self.assertEqual(self.modus(liste, 9, 0, 30), "fertig")             # Schleife endet nach dem Wettkampftag …
+        self.assertFalse(a.komplett(liste, zeit(9, 0, 30), 2026))           # … der stündliche Start sieht aber nach
+        self.assertFalse(a.komplett(liste, zeit(10, 23), 2026))
+        self.assertTrue(a.komplett(liste, zeit(11, 0, 30), 2026))           # nach 2 Tagen gibt er auf
+        self.assertTrue(a.komplett([wb(1, "10:00", "10:30"), wb(2, "17:00", "23:30")], zeit(9, 0, 30), 2026))
+
+    def test_beendet_ohne_ergebnisse_gilt_als_ausgefallen(self):
+        liste = [wb(1, "10:00", "10:30"), wb(2, "12:00", None, "Beendet", False)]
+        self.assertEqual(self.modus(liste, 8, 15, 1), "fertig")
+        self.assertTrue(a.komplett(liste, zeit(8, 15, 1), 2026))
+
 
 class Nachrichten(unittest.TestCase):
     def nachrichten(self, liste, modus, vorher, erste, wann, grund=""):
@@ -121,6 +137,18 @@ class Personen(unittest.TestCase):
         self.assertEqual(verein("VfL Pirna-Copitz 07"), "VfL Pirna-Copitz 07")
         self.assertEqual(verein("Dresdner SC 1898"), "Dresdner SC 1898")
         self.assertEqual(verein("Post SV"), "Post SV")
+        self.assertEqual(verein("StG Hünfeld-Baunatal-Friedrichstein-1"), "StG Hünfeld-Baunatal-Friedrichstein")
+        self.assertEqual(verein("SV Fortschritt Pirna e. V."), "SV Fortschritt Pirna e. V.")
+        self.assertEqual(verein("SV Fortschritt Pirna e. V. II"), "SV Fortschritt Pirna e. V.")
+        self.assertEqual(verein("SG Blau-Weiß"), "SG Blau-Weiß")
+
+    def test_staffel_dem_verein_der_einzelstarter_zuordnen(self):
+        e = lambda n, v, team: {"name": n, "verein": v, "team": team}
+        eintraege = [e("A", "Eintracht Frankfurt e.V.", False), e("Eintracht Frankfurt WU20 I", "Eintracht Frankfurt", True),
+                     e("B", "SC Hessen Dreieich", False), e("C", "SC Neubrandenburg", False), e("SC", "SC", True),
+                     e("D", "LSV Pirna", False), e("LSV Pirna II", "LSV Pirna", True)]
+        a.staffel_vereine([{"klassen": {"M": eintraege}, "meldungen": []}])
+        self.assertEqual([x["verein"] for x in eintraege if x["team"]], ["Eintracht Frankfurt e.V.", "SC", "LSV Pirna"])
 
     def test_einzelstarter_und_team_je_eintrag(self):
         self.assertEqual(a.person("Wegner Till", "Dresdner SC 1898", False),
@@ -147,6 +175,11 @@ class Hilfen(unittest.TestCase):
         self.assertEqual(a.status_text("rd-CertificatePrinted"), "Offiziell")
         self.assertEqual(a.status_text("rd-MultiOfficial"), "Offiziell")
 
+    def test_deutsche_sortierung_bei_gleichstand(self):
+        liste = [{"vorlauf": False, "offiziell": "2026-03-08T10:00:00+01:00",
+                  "klassen": {"M": [{"rang": 1, "verein": v, "lv": ""}]}} for v in ("Zwickau", "aachen", "Ölwerk", "Oberhausen")]
+        self.assertEqual([x[0] for x in a.medaillenspiegel(liste, zeit(8, 12))], ["aachen", "Oberhausen", "Ölwerk", "Zwickau"])
+
     def test_uhrzeit_minuten(self):
         self.assertLess(a.uhrzeit_minuten("9:30"), a.uhrzeit_minuten("10:00"))
         self.assertEqual(a.uhrzeit_minuten(""), 24 * 60)
@@ -158,6 +191,28 @@ class Hilfen(unittest.TestCase):
         self.assertEqual([e["klasse"] for e in a.klassen_ergaenzen(start, meld)], ["M13", "W13", ""])
         einzig = [{"bib": "1", "name": "D", "verein": "Y", "klasse": ""}]
         self.assertEqual(a.klassen_ergaenzen(einzig, [{"bib": "", "name": "E", "verein": "Z", "klasse": "M"}])[0]["klasse"], "M")
+
+
+class MehrereTage(unittest.TestCase):
+    """Der DLV-Zeitplan hat je Tag einen Reiter – alle Tage müssen gelesen werden."""
+    def test_alle_tage(self):
+        B = a.BASIS + "/Competitions/"
+        kopf = '<h1><div style="flex: 1;">06. - 07. Jun 2026 Testfest - Ort</div></h1>'
+        reiter = '<li><a href="/Competitions/Details/77777/1">Tag 1</a></li><li><a href="/Competitions/Details/77777/2">Tag 2</a></li>'
+        runde = lambda lid, uhr, name: ('<a href=/Competitions/CurrentList/%s/77777> <div class="blockround"> <div class="roundtime"> %s </div>'
+                                         ' <div class="mainname">%s</div> <div class="typename">Finale</div> </div></a>') % (lid, uhr, name)
+        seiten = {B + "Details/77777": kopf + reiter + runde("1", "10:00", "100m M"),
+                  B + "Details/77777/1": kopf + reiter + runde("1", "10:00", "100m M"),
+                  B + "Details/77777/2": kopf + reiter + runde("2", "11:00", "200m W")}
+        echt = a.hole
+        a.hole = lambda url, versuche=3: seiten.get(url, "")
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                a.main("77777", tmp)
+                d = json.loads(lesen(os.path.join(tmp, "ergebnisse.json")))
+        finally:
+            a.hole = echt
+        self.assertEqual(sorted(w["name"] for w in d["wettbewerbe"]), ["100m M Finale", "200m W Finale"])
 
 
 class LeererZeitplan(unittest.TestCase):

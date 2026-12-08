@@ -3557,8 +3557,8 @@
  },
  "19600": {
   "wettkampf": "06. - 07. Jun 2026 Hessische Meisterschaften der Jugend U20/U18 + Bahngehen - Fulda",
-  "startlisten": 38,
-  "startlisten_eintraege": 451,
+  "startlisten": 72,
+  "startlisten_eintraege": 780,
   "startlisten_ohne_klasse": 0,
   "erste_startliste": {
    "3000m Männliche Jugend U20 Zeitläufe": [
@@ -3657,7 +3657,7 @@
     "4",
     "",
     "Eintracht Frankfurt M18",
-    "Eintracht Frankfurt",
+    "Eintracht Frankfurt e.V.",
     "MJU18"
    ],
    "4x100m Männliche Jugend U20 Zeitläufe": [
@@ -3902,9 +3902,315 @@
     "Bischof Edda",
     "Hünfelder SV",
     "WJU20"
+   ],
+   "200m Männliche Jugend U18 Zeitläufe": [
+    "Bahn",
+    "11:40 Zeitlauf 1",
+    "2",
+    "467",
+    "Bernhard Jonathan",
+    "Leichtathletik Club Bingen e.V.",
+    "MJU18"
+   ],
+   "200m Männliche Jugend U20 Vorläufe": [
+    "Bahn",
+    "12:05 Vorlauf 1",
+    "1",
+    "331",
+    "Li John",
+    "TV 1861 Neu-Isenburg",
+    "MJU20"
+   ],
+   "110m Hürden Männliche Jugend U18 Finale": [
+    "Bahn",
+    "12:55 Finallauf",
+    "2",
+    "227",
+    "Waskow Philipp",
+    "TV Gelnhausen",
+    "MJU18"
+   ],
+   "110m Hürden Männliche Jugend U20 Finale": [
+    "Bahn",
+    "13:05 Finallauf",
+    "2",
+    "219",
+    "Kreß Moritz",
+    "TV Gelnhausen",
+    "MJU20"
+   ],
+   "200m Männliche Jugend U18 AB-Finale": [
+    "Bahn",
+    "13:32 A Finale",
+    "1",
+    "126",
+    "Schwarz Arne",
+    "TSV Hessen Frankenberg",
+    "MJU18"
+   ],
+   "200m Männliche Jugend U20 Finale": [
+    "Bahn",
+    "13:50 Finallauf",
+    "1",
+    "499",
+    "Arnold Felix",
+    "LG Dornburg",
+    "MJU20"
+   ],
+   "110m Hürden Einlagelauf Männliche Jugend U20 Zeitläufe": [
+    "Bahn",
+    "14:10 Zeitlauf",
+    "3",
+    "219",
+    "Kreß Moritz",
+    "TV Gelnhausen",
+    "MJU20"
+   ],
+   "110m Hürden Einlagelauf Männliche Jugend U18 Zeitläufe": [
+    "Bahn",
+    "14:15 Zeitlauf",
+    "3",
+    "227",
+    "Waskow Philipp",
+    "TV Gelnhausen",
+    "MJU18"
+   ],
+   "800m Männliche Jugend U18 Zeitläufe": [
+    "Bahn",
+    "15:05 Zeitlauf 1",
+    "3",
+    "168",
+    "Nießen Jonathan",
+    "Eintracht Frankfurt e.V.",
+    "MJU18"
+   ],
+   "800m Männliche Jugend U20 Zeitläufe": [
+    "Bahn",
+    "15:30 Zeitlauf",
+    "2",
+    "182",
+    "Joost Lior",
+    "Frankfurt Athletics",
+    "MJU20"
+   ],
+   "400m Hürden Männliche Jugend U18 Zeitläufe": [
+    "Bahn",
+    "16:05 Zeitlauf",
+    "3",
+    "99",
+    "Orlich Jannik",
+    "SG Egelsbach 1874 e.V.",
+    "MJU18"
+   ],
+   "400m Hürden Männliche Jugend U20 Zeitläufe": [
+    "Bahn",
+    "16:15 Zeitlauf",
+    "4",
+    "474",
+    "Schmerler Erik",
+    "Eintracht Frankfurt e.V.",
+    "MJU20"
+   ],
+   "200m Weibliche Jugend U18 Zeitläufe": [
+    "Bahn",
+    "11:20 Zeitlauf 1",
+    "1",
+    "185",
+    "Friedrich Josephine",
+    "DJK SG Concordia Freigericht-Neuses",
+    "WJU18"
+   ],
+   "200m Weibliche Jugend U20 Finale": [
+    "Bahn",
+    "11:55 Finallauf",
+    "1",
+    "399",
+    "Patricelli Matilda",
+    "TG Traisa",
+    "WJU20"
+   ],
+   "100m Hürden Weibliche Jugend U18 Vorläufe": [
+    "Bahn",
+    "12:30 Vorlauf 1",
+    "2",
+    "197",
+    "Zülch Naima",
+    "TV Friedrichstein",
+    "WJU18"
+   ],
+   "100m Hürden Weibliche Jugend U20 Vorläufe": [
+    "Bahn",
+    "12:45 Vorlauf 1",
+    "3",
+    "110",
+    "Vitze Paula",
+    "LG Eppstein-Kelkheim",
+    "WJU20"
+   ],
+   "200m Weibliche Jugend U18 AB-Finale": [
+    "Bahn",
+    "13:22 A Finale",
+    "1",
+    "35",
+    "Boukhoutta Laya",
+    "GSV Eintracht Baunatal",
+    "WJU18"
+   ],
+   "100m Hürden Weibliche Jugend U20 Finale": [
+    "Bahn",
+    "14:20 Finallauf",
+    "2",
+    "431",
+    "Schleiter Sophie Marie",
+    "TV Wetzlar",
+    "WJU20"
+   ],
+   "100m Hürden Weibliche Jugend U18 Finale": [
+    "Bahn",
+    "14:25 Finallauf",
+    "1",
+    "84",
+    "Simon Marleen",
+    "LG Dornburg",
+    "WJU18"
+   ],
+   "800m Weibliche Jugend U18 Zeitläufe": [
+    "Bahn",
+    "14:50 Zeitlauf 1",
+    "3",
+    "412",
+    "Sonnleitner Anika Marie",
+    "SSC Vellmar von 1973 e.V.",
+    "WJU18"
+   ],
+   "800m Weibliche Jugend U20 Zeitläufe": [
+    "Bahn",
+    "15:20 Zeitlauf",
+    "3",
+    "234",
+    "Eichhorn Luisa",
+    "TV Groß-Gerau",
+    "WJU20"
+   ],
+   "400m Hürden Weibliche Jugend U18 Zeitläufe": [
+    "Bahn",
+    "15:45 Zeitlauf 1",
+    "4",
+    "121",
+    "Nolte Filiz",
+    "TSV Hessen Frankenberg",
+    "WJU18"
+   ],
+   "400m Hürden Weibliche Jugend U20 Zeitläufe": [
+    "Bahn",
+    "15:55 Zeitlauf",
+    "3",
+    "27",
+    "Höhn Emma",
+    "LG Bad Soden/Neuenhain",
+    "WJU20"
+   ],
+   "5000m Bahngehen M, W, MJU20, WJU20, MJU18, M30, M3... Zeitläufe": [
+    "Bahn",
+    "10:00 Zeitlauf",
+    "1",
+    "172",
+    "Artus Pascal",
+    "Eintracht Frankfurt e.V.",
+    "M35"
+   ],
+   "3000m Bahngehen WJU18, M15, M14, W15, W14 Zeitläufe": [
+    "Bahn",
+    "10:50 Zeitlauf",
+    "1",
+    "31",
+    "Heinzl Clara",
+    "SSC Bad Sooden-Allendorf",
+    "WJU18"
+   ],
+   "2000m Bahngehen M13, M12, W13, W12 Zeitläufe": [
+    "Bahn",
+    "10:50 Zeitlauf",
+    "1",
+    "11",
+    "Dornieden Lia-Ivy",
+    "VfL Altenstadt",
+    "W12"
+   ],
+   "Hochsprung Männliche Jugend U20 Finale": [
+    "Pos.",
+    "12:45 Finale",
+    "1",
+    "397",
+    "Welcker Philipp",
+    "LSG Goldener Grund Selters/Ts.",
+    "MJU20"
+   ],
+   "Speerwurf Männliche Jugend U20 Vor/Endkampf": [
+    "Pos.",
+    "13:30 Finale",
+    "1",
+    "407",
+    "Schweighöfer Eric",
+    "TG Traisa",
+    "MJU20"
+   ],
+   "Speerwurf Männliche Jugend U18 Vor/Endkampf": [
+    "Pos.",
+    "15:00 Finale",
+    "1",
+    "356",
+    "Evert Maximilian",
+    "TV Petersberg",
+    "MJU18"
+   ],
+   "Speerwurf Weibliche Jugend U18 Vor/Endkampf": [
+    "Pos.",
+    "10:30 Finale",
+    "1",
+    "49",
+    "Harjes Lina",
+    "LG VfL/SSG Bensheim",
+    "WJU18"
+   ],
+   "Speerwurf Weibliche Jugend U20 Vor/Endkampf": [
+    "Pos.",
+    "13:30 Finale",
+    "1",
+    "57",
+    "Wehlus Elena",
+    "TG Camberg",
+    "WJU20"
+   ],
+   "Dreisprung Weibliche Jugend U18 Vor/Endkampf": [
+    "Pos.",
+    "14:00 Finale",
+    "1",
+    "113",
+    "Orak Eylem",
+    "LG Eppstein-Kelkheim",
+    "WJU18"
+   ],
+   "Hochsprung Weibliche Jugend U20 Finale": [
+    "Pos.",
+    "14:45 Finale",
+    "1",
+    "212",
+    "Waskow Pauline",
+    "TV Gelnhausen",
+    "WJU20"
+   ],
+   "Dreisprung MJU20, WJU20, MJU18 Vor/Endkampf": [
+    "Pos.",
+    "12:15 Finale",
+    "1",
+    "345",
+    "Rösner Jannik",
+    "TV Oberstedten",
+    "MJU18"
    ]
   },
-  "wind_eintraege": 275,
+  "wind_eintraege": 469,
   "wind": {
    "100m Männliche Jugend U18 Vorläufe MJU18": [
     "Fliedner Adrian",
@@ -3961,35 +4267,139 @@
    "Weitsprung Weibliche Jugend U18 Vor/Endkampf WJU18": [
     "Rutz Michelle",
     "-0,8"
+   ],
+   "200m Männliche Jugend U18 Zeitläufe MJU18": [
+    "Fliedner Adrian",
+    "0,0"
+   ],
+   "200m Männliche Jugend U20 Vorläufe MJU20": [
+    "Sterkenburg Neal",
+    "-1,2"
+   ],
+   "110m Hürden Männliche Jugend U18 Finale MJU18": [
+    "Hinkel Elias Gabriel",
+    "-2,6"
+   ],
+   "110m Hürden Männliche Jugend U20 Finale MJU20": [
+    "Stadie Timon",
+    "-0,5"
+   ],
+   "200m Männliche Jugend U18 AB-Finale MJU18": [
+    "Fliedner Adrian",
+    "-1,2"
+   ],
+   "200m Männliche Jugend U20 Finale MJU20": [
+    "Jähne Tom",
+    "+0,4"
+   ],
+   "110m Hürden Einlagelauf Männliche Jugend U20 Zeitläufe MJU20": [
+    "Apostel Ricardo",
+    "-2,0"
+   ],
+   "110m Hürden Einlagelauf Männliche Jugend U18 Zeitläufe MJU18": [
+    "Blankenburg Rufus",
+    "-0,6"
+   ],
+   "200m Weibliche Jugend U18 Zeitläufe WJU18": [
+    "Held Katharina",
+    "-1,9"
+   ],
+   "200m Weibliche Jugend U20 Finale WJU20": [
+    "Bennewitz Jelena",
+    "-3,4"
+   ],
+   "100m Hürden Weibliche Jugend U18 Vorläufe WJU18": [
+    "Schulte-Mäter Sonja [GK]",
+    "-2,5"
+   ],
+   "100m Hürden Weibliche Jugend U20 Vorläufe WJU20": [
+    "Köchling Fara",
+    "-2,1"
+   ],
+   "200m Weibliche Jugend U18 AB-Finale WJU18": [
+    "Cisse Maimouna",
+    "+1,0"
+   ],
+   "100m Hürden Weibliche Jugend U20 Finale WJU20": [
+    "Köchling Fara",
+    "-2,1"
+   ],
+   "100m Hürden Weibliche Jugend U18 Finale WJU18": [
+    "Schulte-Mäter Sonja [GK]",
+    "-0,5"
+   ],
+   "Dreisprung Weibliche Jugend U18 Vor/Endkampf WJU18": [
+    "Schneider Marielena",
+    "+0,3"
+   ],
+   "Dreisprung MJU20, WJU20, MJU18 Vor/Endkampf MJU18": [
+    "Remmele Felix",
+    "-1,0"
+   ],
+   "Dreisprung MJU20, WJU20, MJU18 Vor/Endkampf MJU20": [
+    "Judt Henning",
+    "-0,2"
+   ],
+   "Dreisprung MJU20, WJU20, MJU18 Vor/Endkampf WJU20": [
+    "Engel Josephina",
+    "+0,7"
    ]
   },
-  "wettbewerbe": 40,
+  "wettbewerbe": 74,
   "mehrkaempfe": 0,
   "teile_von_mehrkaempfen": 0,
-  "vorlaeufe": 6,
-  "gemeinsame": 1,
+  "vorlaeufe": 9,
+  "gemeinsame": 5,
   "klassen": [
    "W",
+   "M35",
    "W40",
+   "W45",
+   "M50",
+   "W50",
+   "M55",
+   "W60",
+   "W65",
+   "M70",
+   "M75",
+   "W75",
    "MJU20",
    "WJU20",
    "MJU18",
-   "WJU18"
+   "WJU18",
+   "M15",
+   "M14",
+   "W14",
+   "M13",
+   "W13",
+   "M12",
+   "W12"
   ],
-  "ergebniszeilen": 451,
-  "meldungen": 494,
+  "ergebniszeilen": 780,
+  "meldungen": 862,
   "staffeln": 24,
-  "offiziell": 38,
+  "offiziell": 72,
   "disziplinen": [
    "100m",
+   "100m Hürden",
+   "110m Hürden",
+   "110m Hürden Einlagelauf",
    "1500m",
+   "2000m Bahngehen",
+   "200m",
    "3000m",
+   "3000m Bahngehen",
    "400m",
+   "400m Hürden",
    "4x100m",
    "4x400m",
+   "5000m Bahngehen",
+   "800m",
    "Diskuswurf",
+   "Dreisprung",
    "Hochsprung",
    "Kugelstoß",
+   "Speerwurf",
    "Weitsprung"
   ],
   "sieger": {
@@ -4127,13 +4537,13 @@
    ],
    "4x100m Weibliche Jugend U18 Zeitläufe WJU18": [
     "StG Hünfeld-Baunatal-Friedrichstein-1",
-    "StG Hünfeld-Baunatal-Friedrichstein-1",
+    "StG Hünfeld-Baunatal-Friedrichstein",
     "48,21",
     []
    ],
    "4x100m Weibliche Jugend U20 Zeitläufe WJU20": [
     "Eintracht Frankfurt WU20 I",
-    "Eintracht Frankfurt",
+    "Eintracht Frankfurt e.V.",
     "47,76",
     []
    ],
@@ -4226,6 +4636,300 @@
     "TV Haiger",
     "43,42",
     []
+   ],
+   "200m Männliche Jugend U18 Zeitläufe MJU18": [
+    "Fliedner Adrian",
+    "VfL Altenstadt",
+    "22,11",
+    []
+   ],
+   "200m Männliche Jugend U20 Vorläufe MJU20": [
+    "Sterkenburg Neal",
+    "TV 1844 Idstein j. P.",
+    "22,79",
+    []
+   ],
+   "110m Hürden Männliche Jugend U18 Finale MJU18": [
+    "Hinkel Elias Gabriel",
+    "TV Groß-Gerau",
+    "15,50",
+    []
+   ],
+   "110m Hürden Männliche Jugend U20 Finale MJU20": [
+    "Stadie Timon",
+    "SG Egelsbach 1874 e.V.",
+    "15,23",
+    []
+   ],
+   "200m Männliche Jugend U18 AB-Finale MJU18": [
+    "Fliedner Adrian",
+    "VfL Altenstadt",
+    "21,80",
+    []
+   ],
+   "200m Männliche Jugend U20 Finale MJU20": [
+    "Jähne Tom",
+    "Eintracht Frankfurt e.V.",
+    "22,53",
+    []
+   ],
+   "110m Hürden Einlagelauf Männliche Jugend U20 Zeitläufe MJU20": [
+    "Apostel Ricardo",
+    "LAV Kassel",
+    "16,61",
+    []
+   ],
+   "110m Hürden Einlagelauf Männliche Jugend U18 Zeitläufe MJU18": [
+    "Blankenburg Rufus",
+    "SSC Bad Sooden-Allendorf",
+    "15,53",
+    []
+   ],
+   "800m Männliche Jugend U18 Zeitläufe MJU18": [
+    "Sinitsyn Bogdan",
+    "TV Waldstraße Wiesbaden",
+    "1:58,07",
+    []
+   ],
+   "800m Männliche Jugend U20 Zeitläufe MJU20": [
+    "Becker Noah",
+    "LAV Kassel",
+    "1:57,44",
+    []
+   ],
+   "400m Hürden Männliche Jugend U18 Zeitläufe MJU18": [
+    "Hinkel Elias Gabriel",
+    "TV Groß-Gerau",
+    "59,04",
+    []
+   ],
+   "200m Weibliche Jugend U18 Zeitläufe WJU18": [
+    "Held Katharina",
+    "Frankfurt Athletics",
+    "25,61",
+    []
+   ],
+   "200m Weibliche Jugend U20 Finale WJU20": [
+    "Bennewitz Jelena",
+    "Eintracht Frankfurt e.V.",
+    "25,04",
+    []
+   ],
+   "100m Hürden Weibliche Jugend U18 Vorläufe WJU18": [
+    "Schulte-Mäter Sonja [GK]",
+    "Eintracht Frankfurt e.V.",
+    "14,38",
+    []
+   ],
+   "100m Hürden Weibliche Jugend U20 Vorläufe WJU20": [
+    "Köchling Fara",
+    "Eintracht Frankfurt e.V.",
+    "14,47",
+    []
+   ],
+   "200m Weibliche Jugend U18 AB-Finale WJU18": [
+    "Cisse Maimouna",
+    "TuS Griesheim",
+    "25,23",
+    []
+   ],
+   "100m Hürden Weibliche Jugend U20 Finale WJU20": [
+    "Köchling Fara",
+    "Eintracht Frankfurt e.V.",
+    "14,41",
+    []
+   ],
+   "100m Hürden Weibliche Jugend U18 Finale WJU18": [
+    "Schulte-Mäter Sonja [GK]",
+    "Eintracht Frankfurt e.V.",
+    "14,00",
+    []
+   ],
+   "800m Weibliche Jugend U18 Zeitläufe WJU18": [
+    "Stein Lara",
+    "TSV Hessen Frankenberg",
+    "2:18,85",
+    []
+   ],
+   "800m Weibliche Jugend U20 Zeitläufe WJU20": [
+    "Griesar Kathrin Isabel",
+    "ASC Darmstadt",
+    "2:24,14",
+    []
+   ],
+   "400m Hürden Weibliche Jugend U18 Zeitläufe WJU18": [
+    "Hartmann Mia",
+    "TV Dornholzhausen/Taunus",
+    "63,43",
+    []
+   ],
+   "400m Hürden Weibliche Jugend U20 Zeitläufe WJU20": [
+    "Kottwitz Leonie",
+    "TSG Wehrheim",
+    "65,92",
+    []
+   ],
+   "5000m Bahngehen M, W, MJU20, WJU20, MJU18, M30, M3... Zeitläufe M35": [
+    "Artus Pascal",
+    "Eintracht Frankfurt e.V.",
+    "25:45,97",
+    []
+   ],
+   "5000m Bahngehen M, W, MJU20, WJU20, MJU18, M30, M3... Zeitläufe M50": [
+    "Nadler Markus",
+    "TV Groß-Gerau",
+    "31:48,70",
+    []
+   ],
+   "5000m Bahngehen M, W, MJU20, WJU20, MJU18, M30, M3... Zeitläufe M55": [
+    "Malsch Dirk",
+    "Hünfelder SV",
+    "34:53,31",
+    []
+   ],
+   "5000m Bahngehen M, W, MJU20, WJU20, MJU18, M30, M3... Zeitläufe M70": [
+    "Biedermann Andreas",
+    "TV Groß-Gerau",
+    "36:01,40",
+    []
+   ],
+   "5000m Bahngehen M, W, MJU20, WJU20, MJU18, M30, M3... Zeitläufe W45": [
+    "Betto Linda",
+    "TuS Kelsterbach",
+    "29:07,55",
+    []
+   ],
+   "5000m Bahngehen M, W, MJU20, WJU20, MJU18, M30, M3... Zeitläufe W50": [
+    "Ozolina Ruta",
+    "VfL 1860 Marburg",
+    "28:57,61",
+    []
+   ],
+   "5000m Bahngehen M, W, MJU20, WJU20, MJU18, M30, M3... Zeitläufe W60": [
+    "Müller Monika",
+    "TuS Kelsterbach",
+    "35:58,85",
+    []
+   ],
+   "5000m Bahngehen M, W, MJU20, WJU20, MJU18, M30, M3... Zeitläufe W65": [
+    "Patrzalek Brigitte",
+    "TuS Kelsterbach",
+    "34:06,55",
+    []
+   ],
+   "5000m Bahngehen M, W, MJU20, WJU20, MJU18, M30, M3... Zeitläufe W75": [
+    "Neidel Heidrun",
+    "TSG 1893 Leihgestern",
+    "42:04,23",
+    []
+   ],
+   "3000m Bahngehen WJU18, M15, M14, W15, W14 Zeitläufe M14": [
+    "Kollmeyer Coelho Lino",
+    "TV 1880 Preungesheim",
+    "13:58,93",
+    []
+   ],
+   "3000m Bahngehen WJU18, M15, M14, W15, W14 Zeitläufe M15": [
+    "Bauer Felix Jonathan",
+    "VfL 1860 Marburg",
+    "13:57,24",
+    []
+   ],
+   "3000m Bahngehen WJU18, M15, M14, W15, W14 Zeitläufe W14": [
+    "Frank Nelly",
+    "SSC Hanau-Rodenbach",
+    "17:46,65",
+    []
+   ],
+   "3000m Bahngehen WJU18, M15, M14, W15, W14 Zeitläufe WJU18": [
+    "Heinzl Clara",
+    "SSC Bad Sooden-Allendorf",
+    "15:09,45",
+    []
+   ],
+   "2000m Bahngehen M13, M12, W13, W12 Zeitläufe M12": [
+    "Bauer Simon",
+    "VfL 1860 Marburg",
+    "10:40,25",
+    []
+   ],
+   "2000m Bahngehen M13, M12, W13, W12 Zeitläufe M13": [
+    "Lesch Felix",
+    "SKG 1888 Rodgau e.V.",
+    "14:19,23",
+    []
+   ],
+   "2000m Bahngehen M13, M12, W13, W12 Zeitläufe W12": [
+    "Dornieden Lia-Ivy",
+    "VfL Altenstadt",
+    "12:38,57",
+    []
+   ],
+   "2000m Bahngehen M13, M12, W13, W12 Zeitläufe W13": [
+    "Krause Frieda",
+    "VfL 1860 Marburg",
+    "12:31,16",
+    []
+   ],
+   "Hochsprung Männliche Jugend U20 Finale MJU20": [
+    "Thomä Jacob",
+    "Eintracht Frankfurt e.V.",
+    "2,10",
+    []
+   ],
+   "Speerwurf Männliche Jugend U20 Vor/Endkampf MJU20": [
+    "Dillemuth Nils",
+    "TV Assenheim",
+    "58,55",
+    []
+   ],
+   "Speerwurf Männliche Jugend U18 Vor/Endkampf MJU18": [
+    "Peters Finn",
+    "TSF Heuchelheim 1888",
+    "56,38",
+    []
+   ],
+   "Speerwurf Weibliche Jugend U18 Vor/Endkampf WJU18": [
+    "Schubert Ella",
+    "TV Windecken",
+    "42,69",
+    []
+   ],
+   "Speerwurf Weibliche Jugend U20 Vor/Endkampf WJU20": [
+    "Trittel Maja",
+    "SSC Vellmar von 1973 e.V.",
+    "42,56",
+    []
+   ],
+   "Dreisprung Weibliche Jugend U18 Vor/Endkampf WJU18": [
+    "Schneider Marielena",
+    "Frankfurt Athletics",
+    "11,58",
+    []
+   ],
+   "Hochsprung Weibliche Jugend U20 Finale WJU20": [
+    "Vitze Paula",
+    "LG Eppstein-Kelkheim",
+    "1,59",
+    []
+   ],
+   "Dreisprung MJU20, WJU20, MJU18 Vor/Endkampf MJU18": [
+    "Remmele Felix",
+    "TV 1891 Bürstadt",
+    "14,26",
+    []
+   ],
+   "Dreisprung MJU20, WJU20, MJU18 Vor/Endkampf MJU20": [
+    "Judt Henning",
+    "Wiesbadener LV",
+    "14,02",
+    []
+   ],
+   "Dreisprung MJU20, WJU20, MJU18 Vor/Endkampf WJU20": [
+    "Engel Josephina",
+    "ASC Darmstadt",
+    "11,58",
+    []
    ]
   },
   "erste_meldung": {
@@ -4304,7 +5008,7 @@
    "4x100m Männliche Jugend U20 Zeitläufe": [
     "",
     "Eintracht Frankfurt MU20",
-    "Eintracht Frankfurt",
+    "Eintracht Frankfurt e.V.",
     "42,32",
     "MJU20",
     true
@@ -4368,7 +5072,7 @@
    "4x100m Weibliche Jugend U18 Zeitläufe": [
     "",
     "StG Hünfeld-Baunatal-Friedrichstein-1",
-    "StG Hünfeld-Baunatal-Friedrichstein-1",
+    "StG Hünfeld-Baunatal-Friedrichstein",
     "48,53",
     "WJU18",
     true
@@ -4376,7 +5080,7 @@
    "4x100m Weibliche Jugend U20 Zeitläufe": [
     "",
     "Eintracht Frankfurt WU20 I",
-    "Eintracht Frankfurt",
+    "Eintracht Frankfurt e.V.",
     "47,48",
     "WJU20",
     true
@@ -4516,9 +5220,259 @@
     "41,79",
     "WJU20",
     false
+   ],
+   "200m Männliche Jugend U18 Zeitläufe": [
+    "101",
+    "Stadie Fabian",
+    "SG Egelsbach 1874 e.V.",
+    "11,82",
+    "MJU18",
+    false
+   ],
+   "200m Männliche Jugend U20 Vorläufe": [
+    "153",
+    "Krauss Oskar",
+    "Eintracht Frankfurt e.V.",
+    "22,15",
+    "MJU20",
+    false
+   ],
+   "110m Hürden Männliche Jugend U18 Finale": [
+    "245",
+    "Hadzic Adin",
+    "TV Groß-Gerau",
+    "14,56",
+    "MJU18",
+    false
+   ],
+   "110m Hürden Männliche Jugend U20 Finale": [
+    "98",
+    "Stadie Timon",
+    "SG Egelsbach 1874 e.V.",
+    "14,84",
+    "MJU20",
+    false
+   ],
+   "200m Männliche Jugend U18 AB-Finale": [
+    "12",
+    "Fliedner Adrian",
+    "VfL Altenstadt",
+    "22,11",
+    "MJU18",
+    false
+   ],
+   "110m Hürden Einlagelauf Männliche Jugend U20 Zeitläufe": [
+    "219",
+    "Kreß Moritz",
+    "TV Gelnhausen",
+    "",
+    "MJU20",
+    false
+   ],
+   "110m Hürden Einlagelauf Männliche Jugend U18 Zeitläufe": [
+    "33",
+    "Blankenburg Rufus",
+    "SSC Bad Sooden-Allendorf",
+    "",
+    "MJU18",
+    false
+   ],
+   "800m Männliche Jugend U18 Zeitläufe": [
+    "446",
+    "Sinitsyn Bogdan",
+    "TV Waldstraße Wiesbaden",
+    "1:58,01",
+    "MJU18",
+    false
+   ],
+   "800m Männliche Jugend U20 Zeitläufe": [
+    "43",
+    "Schmidt-Weigand Jakob",
+    "KSV Baunatal",
+    "1:54,18",
+    "MJU20",
+    false
+   ],
+   "400m Hürden Männliche Jugend U18 Zeitläufe": [
+    "162",
+    "Berger Leonard",
+    "Eintracht Frankfurt e.V.",
+    "42,92",
+    "MJU18",
+    false
+   ],
+   "400m Hürden Männliche Jugend U20 Zeitläufe": [
+    "474",
+    "Schmerler Erik",
+    "Eintracht Frankfurt e.V.",
+    "55,17",
+    "MJU20",
+    false
+   ],
+   "200m Weibliche Jugend U18 Zeitläufe": [
+    "47",
+    "Blesing Anne Charlotte",
+    "LG VfL/SSG Bensheim",
+    "24,84",
+    "WJU18",
+    false
+   ],
+   "200m Weibliche Jugend U20 Finale": [
+    "208",
+    "Grauel Louisa",
+    "TV Gelnhausen",
+    "24,49",
+    "WJU20",
+    false
+   ],
+   "100m Hürden Weibliche Jugend U18 Vorläufe": [
+    "143",
+    "Schulte-Mäter Sonja",
+    "Eintracht Frankfurt e.V.",
+    "13,64",
+    "WJU18",
+    false
+   ],
+   "100m Hürden Weibliche Jugend U20 Vorläufe": [
+    "134",
+    "Köchling Fara",
+    "Eintracht Frankfurt e.V.",
+    "14,18",
+    "WJU20",
+    false
+   ],
+   "200m Weibliche Jugend U18 AB-Finale": [
+    "178",
+    "Held Katharina",
+    "Frankfurt Athletics",
+    "25,61",
+    "WJU18",
+    false
+   ],
+   "800m Weibliche Jugend U18 Zeitläufe": [
+    "287",
+    "Becker Ella",
+    "LAV Kassel",
+    "2:17,74",
+    "WJU18",
+    false
+   ],
+   "800m Weibliche Jugend U20 Zeitläufe": [
+    "18",
+    "Wischer Emilia",
+    "LG Alheimer/Rotenburg-Bebra",
+    "2:18,52",
+    "WJU20",
+    false
+   ],
+   "400m Hürden Weibliche Jugend U18 Zeitläufe": [
+    "88",
+    "Hartmann Mia",
+    "TV Dornholzhausen/Taunus",
+    "62,72",
+    "WJU18",
+    false
+   ],
+   "400m Hürden Weibliche Jugend U20 Zeitläufe": [
+    "473",
+    "Harr Eva",
+    "Eintracht Frankfurt e.V.",
+    "63,19",
+    "WJU20",
+    false
+   ],
+   "5000m Bahngehen M, W, MJU20, WJU20, MJU18, M30, M3... Zeitläufe": [
+    "172",
+    "Artus Pascal",
+    "Eintracht Frankfurt e.V.",
+    "25:22,95",
+    "M35",
+    false
+   ],
+   "3000m Bahngehen WJU18, M15, M14, W15, W14 Zeitläufe": [
+    "321",
+    "Bauer Felix Jonathan",
+    "VfL 1860 Marburg",
+    "13:55,04",
+    "M15",
+    false
+   ],
+   "2000m Bahngehen M13, M12, W13, W12 Zeitläufe": [
+    "323",
+    "Bauer Simon",
+    "VfL 1860 Marburg",
+    "11:02,89",
+    "M12",
+    false
+   ],
+   "Hochsprung Männliche Jugend U20 Finale": [
+    "157",
+    "Thomä Jacob",
+    "Eintracht Frankfurt e.V.",
+    "2,15",
+    "MJU20",
+    false
+   ],
+   "Speerwurf Männliche Jugend U20 Vor/Endkampf": [
+    "19",
+    "Dillemuth Nils",
+    "TV Assenheim",
+    "62,10",
+    "MJU20",
+    false
+   ],
+   "Speerwurf Männliche Jugend U18 Vor/Endkampf": [
+    "265",
+    "Peters Finn",
+    "TSF Heuchelheim 1888",
+    "54,71",
+    "MJU18",
+    false
+   ],
+   "Speerwurf Weibliche Jugend U18 Vor/Endkampf": [
+    "365",
+    "Hennemann Stine",
+    "LG Reinhardswald",
+    "40,67",
+    "WJU18",
+    false
+   ],
+   "Speerwurf Weibliche Jugend U20 Vor/Endkampf": [
+    "410",
+    "Trittel Maja",
+    "SSC Vellmar von 1973 e.V.",
+    "41,22",
+    "WJU20",
+    false
+   ],
+   "Dreisprung Weibliche Jugend U18 Vor/Endkampf": [
+    "180",
+    "Schneider Marielena",
+    "Frankfurt Athletics",
+    "11,58",
+    "WJU18",
+    false
+   ],
+   "Hochsprung Weibliche Jugend U20 Finale": [
+    "1",
+    "Granich Anne",
+    "TSV Oberthulba",
+    "1,78",
+    "WJU20",
+    false
+   ],
+   "Dreisprung MJU20, WJU20, MJU18 Vor/Endkampf": [
+    "450",
+    "Judt Henning",
+    "Wiesbadener LV",
+    "15,03",
+    "MJU20",
+    false
    ]
   },
   "modus": "fertig",
-  "warnungen": []
+  "warnungen": [
+   "1 offizielle Liste(n) ohne Platzierungen: 400m Hürden Männliche Jugend U20 Zeitläufe"
+  ]
  }
 }
