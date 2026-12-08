@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Medaillenspiegel Live</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#c8102e">
+<meta name="theme-color" content="#1d4e9e">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,8 +18,6 @@
   /* Beamer */
   --b-bg:#0f1215;--b-karte:#181d22;--b-linie:#2a3038;--b-text:#f1f3f5;--b-muted:#8f99a3;--b-titel:#ffd75e;--b-akzent:#ffd75e;
 }
-/* ===================== Design: KFVL Sächsische Schweiz-Osterzgebirge ===================== */
-/* immer weiß wie leichtathletik-so.de (auch bei Geräten im Dunkelmodus) */
 /* ===================== Design: Deutscher Leichtathletik-Verband ===================== */
 /* weiß, schwarz, mit roter Leiste und gelben Akzenten wie leichtathletik.de */
 html:root[data-design="dlv"]{
@@ -46,6 +44,8 @@ html:root[data-design="sg-weissig"]{
   --accent:#d22323;--primaer:#0f5096;
   --b-bg:#fff;--b-karte:#fff;--b-linie:#dee5ee;--b-text:#14243a;--b-muted:#5a6a7e;--b-titel:#0f5096;--b-akzent:#d22323;
 }
+/* ===================== Design: KFVL Sächsische Schweiz-Osterzgebirge ===================== */
+/* immer weiß wie leichtathletik-so.de (auch bei Geräten im Dunkelmodus) */
 html:root[data-design="kfvl-so"]{
   color-scheme:light;
   --bg:#fff;--card:#fff;--text:#13233a;--muted:#56677c;--line:#dfe6ee;--row:#f5f8fc;
@@ -53,9 +53,8 @@ html:root[data-design="kfvl-so"]{
   --b-bg:#fff;--b-karte:#fff;--b-linie:#dfe6ee;--b-text:#13233a;--b-muted:#56677c;--b-titel:#003f74;--b-akzent:#b32917;
 }
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){--bg:#121417;--card:#1b1e22;--text:#e8eaed;--muted:#9aa2ab;--line:#2c3036;--row:#202429;--accent:#ff4d5e;}
+  :root{--bg:#121417;--card:#1b1e22;--text:#e8eaed;--muted:#9aa2ab;--line:#2c3036;--row:#202429;--accent:#ff4d5e;}
 }
-:root[data-theme="dark"]{--bg:#121417;--card:#1b1e22;--text:#e8eaed;--muted:#9aa2ab;--line:#2c3036;--row:#202429;--accent:#ff4d5e;}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -370,6 +369,8 @@ body.beamer .warnung{font-size:.8em}
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const medal = r => `<span class="m ${r === 1 ? 'g' : r === 2 ? 's' : 'b'}">${r}</span>`;
+  // Vorläufe und Einzeldisziplinen eines Mehrkampfs vergeben keine Medaillen (beim Mehrkampf zählt die Gesamtwertung)
+  const mitMedaillen = w => !w.vorlauf && !w.teilVon;
   const store = { get(k){ try { return localStorage.getItem('msp_' + k); } catch (e) { return null; } },
                   set(k, v){ try { localStorage.setItem('msp_' + k, v); } catch (e) {} } };
 
@@ -385,16 +386,13 @@ body.beamer .warnung{font-size:.8em}
     const text = norm(e.name + ' ' + (e.mitglieder || ''));
     return woerter.every(w => text.includes(w));
   };
-  const klassenName = code => (data.klassen.find(k => k.code === code) || {}).name || code;
-  // Kurzform für Titel: MJU18, W, M13, X …
-  const kurz = code => code;
   // Klassen immer in der Reihenfolge von data.klassen (M, W, MJU20, …)
   const sortCodes = codes => codes.slice().sort((a, b) => {
     const i = c => { const x = data.klassen.findIndex(k => k.code === c); return x < 0 ? 999 : x; };
     return i(a) - i(b);
   });
   const klassenCodes = w => sortCodes(Object.keys(w.klassen).filter(c => w.klassen[c].length));
-  const titelKlasse = (w, code) => `${w.disziplin} ${kurz(code)}`;
+  const titelKlasse = (w, code) => `${w.disziplin} ${code}`;
   // nur Ergebnisse, die seit mindestens CONFIG.wartezeitMinuten offiziell sind
   const freigegeben = w => !!w.offiziell && Date.now() - new Date(w.offiziell).getTime() >= CONFIG.wartezeitMinuten * 60000;
 
@@ -442,7 +440,7 @@ body.beamer .warnung{font-size:.8em}
       if (open.has(r.name)) {
         h += `<tr class="detail"><td></td><td colspan="5"><div class="det">${r.items.slice().sort((a, b) => a.r - b.r).map(it =>
           `<div>${medal(it.r)} <span>${esc(it.titel)}</span>
-           <small>${esc(it.en.team ? 'Staffel' : it.en.name)}${CONFIG.mode === 'lv' && !it.en.team ? ' (' + esc(it.en.verein) + ')' : ''} · ${esc(it.en.ergebnis)}${it.en.wind ? ' (' + esc(it.en.wind) + ')' : ''}</small></div>`).join('')}</div></td></tr>`;
+           <small>${esc(it.en.team ? (it.en.name && it.en.name !== it.en.verein ? it.en.name : 'Staffel') : it.en.name)}${CONFIG.mode === 'lv' && !it.en.team ? ' (' + esc(it.en.verein) + ')' : ''} · ${esc(it.en.ergebnis)}${it.en.wind ? ' (' + esc(it.en.wind) + ')' : ''}</small></div>`).join('')}</div></td></tr>`;
       }
       return h;
     }).join('') || `<tr><td colspan="6" class="empty">Noch keine Medaillen vergeben.</td></tr>`;
@@ -526,9 +524,9 @@ body.beamer .warnung{font-size:.8em}
 
     $('ergListe').innerHTML = karten.map(({ w, code, eintraege }) => {
       const gemeinsam = code === GESAMT;
-      const titel = gemeinsam ? `${w.disziplin} ${A.codes(w).map(kurz).join(', ')}` : titelKlasse(w, code);
+      const titel = gemeinsam ? `${w.disziplin} ${A.codes(w).join(', ')}` : titelKlasse(w, code);
       const andere = A.codes(w).filter(c => c !== code);
-      const kommentar = gemeinsam ? A.gesamtKommentar : (andere.length ? 'aus gemeinsamem Wettbewerb mit ' + andere.map(kurz).join(', ') : '');
+      const kommentar = gemeinsam ? A.gesamtKommentar : (andere.length ? 'aus gemeinsamem Wettbewerb mit ' + andere.join(', ') : '');
       const gesamtzahl = gemeinsam ? null : A.proKlasse(w, code).length;
       return art === 'erg' ? ergebnisKarte(w, titel, eintraege, kommentar, gemeinsam)
                            : meldeKarte(w, titel, eintraege, kommentar, gemeinsam, gesamtzahl);
@@ -539,7 +537,7 @@ body.beamer .warnung{font-size:.8em}
   }
 
   const personZelle = e => e.team
-    ? `${esc(e.verein)}${e.mitglieder ? `<br><small>${esc(e.mitglieder)}</small>` : ''}`
+    ? `${esc(e.name || e.verein)}${e.mitglieder ? `<br><small>${esc(e.mitglieder)}</small>` : ''}`
     : `<button type="button" class="person" data-name="${esc(e.name)}" data-verein="${esc(e.verein)}" title="Alle Ergebnisse von ${esc(e.name)}">${esc(e.name)}</button>${e.jg ? ` <small>(${esc(e.jg)})</small>` : ''}<br><small>${esc(e.verein)}</small>`;
 
   function kartenRahmen(titel, tag, meta, kommentar, kopf, rows) {
@@ -552,15 +550,16 @@ body.beamer .warnung{font-size:.8em}
   function ergebnisKarte(w, titel, eintraege, kommentar, mitKlasse) {
     const rows = eintraege.map(e => {
       // Medaillen-Symbol nur in der Klassenwertung (Gesamtwertung, Vorläufe und Mehrkampf-Einzeldisziplinen ohne Medaillen)
-      const platz = e.rang ? (!w.vorlauf && !mitKlasse && e.rang <= 3 ? medal(e.rang) : e.rang) : '–';
+      const platz = e.rang ? (mitMedaillen(w) && !mitKlasse && e.rang <= 3 ? medal(e.rang) : e.rang) : '–';
       const einzeln = w.mehrkampf && e.einzeln && e.einzeln.length
         ? `<br><small class="einzeln">${e.einzeln.map((x, i) => `${esc((w.teile || [])[i] || '')} ${esc(x)}`).join(' · ')}</small>` : '';
       return `<tr><td class="n">${platz}</td><td class="name">${personZelle(e)}${einzeln}</td>
-        ${mitKlasse ? `<td class="hide-sm">${esc(kurz(e.klasse))}</td>` : ''}
+        ${mitKlasse ? `<td class="hide-sm">${esc(e.klasse)}</td>` : ''}
         <td class="r"><b>${esc(e.ergebnis)}</b>${e.wind ? `<br><small class="wind">Wind ${esc(e.wind)}</small>` : ''}</td></tr>`;
     }).join('');
     const tag = w.vorlauf ? '<span class="tag">Vorlauf – keine Medaillen</span>'
-      : w.mehrkampf ? '<span class="tag">Mehrkampf</span>' : '';
+      : w.mehrkampf ? '<span class="tag">Mehrkampf</span>'
+      : w.teilVon ? '<span class="tag">Mehrkampf-Disziplin – keine Medaillen</span>' : '';
     return kartenRahmen(titel, tag,
       [w.runde, w.zeit && w.zeit + ' Uhr'].filter(Boolean).join(' · '), kommentar,
       `<th class="n">Pl.</th><th>Name / Verein</th>${mitKlasse ? '<th class="hide-sm">Klasse</th>' : ''}<th class="r">Leistung</th>`, rows);
@@ -575,11 +574,11 @@ body.beamer .warnung{font-size:.8em}
       const kopfzeile = start && e.lauf !== lauf ? `<tr class="lauf"><td colspan="${spalten}">${esc(e.lauf || '')}</td></tr>` : '';
       lauf = e.lauf;
       return `${kopfzeile}<tr>${start ? `<td class="n">${esc(e.bahn || '–')}</td>` : ''}<td class="n">${esc(e.bib || '–')}</td><td class="name">${personZelle(e)}</td>
-        ${mitKlasse ? `<td class="hide-sm">${esc(kurz(e.klasse))}</td>` : ''}
+        ${mitKlasse ? `<td class="hide-sm">${esc(e.klasse)}</td>` : ''}
         <td class="r"><b>${esc(e.meldewert || '–')}</b></td></tr>`;
     }).join('');
     const n = anzahl ?? eintraege.length;
-    const wort = start ? (n === 1 ? ' Starter' : ' Starter') : (n === 1 ? ' Meldung' : ' Meldungen');
+    const wort = start ? ' Starter' : (n === 1 ? ' Meldung' : ' Meldungen');
     return kartenRahmen(titel, start ? '<span class="tag">Startliste</span>' : '',
       [n + wort, w.zeit && w.zeit + ' Uhr'].filter(Boolean).join(' · '), kommentar,
       `${start ? `<th class="n">${esc(w.startlisteKopf || 'Bahn')}</th>` : ''}<th class="n">Nr.</th><th>Name / Verein</th>${mitKlasse ? '<th class="hide-sm">Klasse</th>' : ''}<th class="r">Meldewert</th>`, rows);
@@ -623,7 +622,10 @@ body.beamer .warnung{font-size:.8em}
       if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title: document.title, url }); return; }
       await navigator.clipboard.writeText(url);
       const alt = knopf.textContent; knopf.textContent = '✓ Link kopiert'; setTimeout(() => { knopf.textContent = alt; }, 2000);
-    } catch (e) { prompt('Link zum Kopieren:', url); }
+    } catch (e) {
+      if (e.name === 'AbortError') return;   // Teilen-Menü geschlossen
+      prompt('Link zum Kopieren:', url);
+    }
   }
 
   // ---------- Zeitplan: nach Tagen, mit Status und Sprung zu Ergebnissen/Meldungen ----------
@@ -695,8 +697,8 @@ body.beamer .warnung{font-size:.8em}
     return `<div class="b-titel">Neueste Ergebnisse</div>` + (neu.length ? `<div class="b-raster">${neu.map(({ w, c }) => {
       const zeilen = w.klassen[c].filter(e => e.rang && e.rang <= 3).slice(0, 4);
       const uhr = new Date(w.offiziell).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-      return `<div class="b-karte"><h2>${esc(titelKlasse(w, c))} <small>· offiziell ${uhr} Uhr</small></h2><table>${
-        zeilen.map(e => `<tr><td style="width:2em">${medal(e.rang)}</td><td>${esc(e.team ? e.verein : e.name)}${e.team ? '' : ` <small>· ${esc(e.verein)}</small>`}</td><td class="r">${esc(e.ergebnis)}${e.wind ? ` <small>(${esc(e.wind)})</small>` : ''}</td></tr>`).join('')
+      return `<div class="b-karte"><h2>${esc(titelKlasse(w, c))} <small>· ${w.teilVon ? esc(w.teilVonName || 'Mehrkampf') + ' · ' : ''}offiziell ${uhr} Uhr</small></h2><table>${
+        zeilen.map(e => `<tr><td style="width:2em">${mitMedaillen(w) ? medal(e.rang) : e.rang + '.'}</td><td>${esc(e.name || e.verein)}${e.team ? '' : ` <small>· ${esc(e.verein)}</small>`}</td><td class="r">${esc(e.ergebnis)}${e.wind ? ` <small>(${esc(e.wind)})</small>` : ''}</td></tr>`).join('')
       }</table></div>`;
     }).join('')}</div>` : '<div class="empty">Noch keine Ergebnisse.</div>');
   }
