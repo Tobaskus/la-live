@@ -547,7 +547,7 @@ body.beamer .warnung{font-size:.8em}
 
   const personZelle = e => e.team
     ? `${esc(e.name || e.verein)}${e.mitglieder ? `<br><small>${esc(e.mitglieder)}</small>` : ''}`
-    : `<button type="button" class="person" data-name="${esc(e.name)}" data-verein="${esc(e.verein)}" title="Alle Ergebnisse von ${esc(e.name)}">${esc(e.name)}</button>${e.jg ? ` <small>(${esc(e.jg)})</small>` : ''}<br><small>${esc(e.verein)}</small>`;
+    : `<button type="button" class="person" data-name="${esc(e.name)}" data-verein="${esc(e.verein)}" title="Alle Ergebnisse von ${esc(e.name)}">${esc(e.name)}</button>${e.zusatz ? ` <small class="zusatz">[${esc(e.zusatz)}]</small>` : ''}${e.jg ? ` <small>(${esc(e.jg)})</small>` : ''}<br><small>${esc(e.verein)}</small>`;
 
   function kartenRahmen(titel, tag, meta, kommentar, kopf, rows) {
     return `<div class="card">
@@ -559,7 +559,9 @@ body.beamer .warnung{font-size:.8em}
   function ergebnisKarte(w, titel, eintraege, kommentar, mitKlasse) {
     const rows = eintraege.map(e => {
       // Medaillen-Symbol nur in der Klassenwertung (Gesamtwertung, Vorläufe und Mehrkampf-Einzeldisziplinen ohne Medaillen)
-      const platz = e.rang ? (mitMedaillen(w) && !mitKlasse && e.rang <= 3 ? medal(e.rang) : e.rang) : '–';
+      // Platz ohne Zahl (aW = außer Wertung, DNS …) als Text
+      const platz = e.rang ? (mitMedaillen(w) && !mitKlasse && e.rang <= 3 ? medal(e.rang) : e.rang)
+        : e.platz ? `<small title="${e.platz === 'aW' ? 'außer Wertung' : ''}">${esc(e.platz)}</small>` : '–';
       const einzeln = w.mehrkampf && e.einzeln && e.einzeln.length
         ? `<br><small class="einzeln">${e.einzeln.map((x, i) => `${esc((w.teile || [])[i] || '')} ${esc(x)}`).join(' · ')}</small>` : '';
       return `<tr><td class="n">${platz}</td><td class="name">${personZelle(e)}${einzeln}</td>

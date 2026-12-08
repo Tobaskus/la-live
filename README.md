@@ -90,7 +90,8 @@ angibt, gilt dort der Zeitpunkt, zu dem die Liste zum ersten Mal als offiziell a
 - Teilbare Links: die Filter stehen in der Adresse, z. B. `#ergebnisse?klasse=M11&verein=…`;
   „Link zu dieser Ansicht teilen“ kopiert ihn (auf dem Handy: Teilen-Menü)
 - Beamer: QR-Code zur Seite („Ergebnisse aufs Handy“); abschaltbar mit `beamerQr: false`
-- Klick auf einen Namen zeigt alle Ergebnisse bzw. Meldungen dieser Person
+- Klick auf einen Namen zeigt alle Ergebnisse bzw. Meldungen dieser Person (Zusätze wie „[GK]“ stehen klein dahinter
+  und stören die Suche nicht); Plätze ohne Zahl wie „aW“ (außer Wertung) werden so angezeigt
 - Staffeln: Mehrere Staffeln eines Vereins („LSV Pirna I“, „LSV Pirna II“) zählen im Medaillenspiegel für den Verein
 - `#beamer` – Vollbild-Ansicht für die Halle: Medaillenspiegel und neueste Ergebnisse im Wechsel
   (Doppelklick = Vollbild, Esc = zurück)
