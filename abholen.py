@@ -19,7 +19,7 @@ import sys
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime
 from zoneinfo import ZoneInfo
 
 ZEITZONE = ZoneInfo("Europe/Berlin")  # Zeitangaben auf ergebnisse.leichtathletik.de
@@ -142,6 +142,12 @@ def offiziell_seit(info):
     t = datetime(int(d.group(3)), int(d.group(2)), int(d.group(1)),
                  int(m.group(1)), int(m.group(2)), int(m.group(3) or 0), tzinfo=ZEITZONE)
     return t.isoformat()
+
+
+def uhrzeit_minuten(z):
+    """'9:30' -> 570 – Uhrzeiten als Zahl vergleichen, nicht als Text ('9:30' < '10:00'); ohne Uhrzeit ans Ende"""
+    m = re.match(r"(\d{1,2}):(\d{2})", z or "")
+    return int(m.group(1)) * 60 + int(m.group(2)) if m else 24 * 60
 
 
 def leistung_zahl(s):
@@ -419,7 +425,7 @@ def info_nachrichten(titel, liste, modus, grund, zustand, zustand_neu, jetzt, we
         return "\n".join(zeilen)
 
     if modus == "live" and vorher and vorher != "live":
-        heutige = sorted(w["zeit"] for w in liste if w.get("datum") == heute and w.get("zeit"))
+        heutige = sorted((w["zeit"] for w in liste if w.get("datum") == heute and w.get("zeit")), key=uhrzeit_minuten)
         nachrichten.append(("info", "%s: jetzt live" % name,
                             "Die Seite wird ab jetzt etwa alle 1–2 Minuten aktualisiert." +
                             (" Erster Wettbewerb heute: %s Uhr." % heutige[0] if heutige else "")))
@@ -624,7 +630,7 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"
         + ["%s%d" % (g, n) for g in "MW" for n in range(6, 16)]
     alle_namen = sorted(set(namen.values()) | {klassen_name(c) for c in beispiel_codes}
                         | {"Kinder %s%d" % (g, n) for g in "MW" for n in range(6, 16)}, key=len, reverse=True)
-    jetzt_iso = datetime.fromtimestamp(int(jetzt), timezone.utc).isoformat(timespec="seconds")
+    jetzt_iso = datetime.fromtimestamp(int(jetzt), ZEITZONE).isoformat(timespec="seconds")   # wie die DLV-Zeiten: Berlin
 
     def offiziell(w, a):
         """Offiziell-Zeit aus der Kopfzeile; fehlt sie (z. B. Mehrkampf), zählt der erste Lauf, der 'Offiziell' sieht."""
@@ -725,7 +731,7 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"
                 w["klassen"] = {code: [dict(e, klasse=code) for e in w["klassen"]["?"]]}
     for w in mk:
         zeiten = [x["zeit"] for x in einzel if x.get("teilVon") == w["id"] and x["zeit"]]
-        w["zeit"] = min(zeiten) if zeiten else ""
+        w["zeit"] = min(zeiten, key=uhrzeit_minuten) if zeiten else ""
     liste = mk + einzel
 
     # Meldungen nur in der ersten Runde zeigen (das Finale nach Vorläufen enthält sonst dieselben Athleten nochmal)
@@ -793,7 +799,7 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"
     with open(os.path.join(ordner, "ergebnisse.json"), "w", encoding="utf-8") as f:
         json.dump(daten, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(ordner, "version.json"), "w", encoding="utf-8") as f:
-        json.dump({"version": version, "stand": daten["stand"], "geprueft": jetzt_iso, "modus": modus}, f)
+        json.dump({"version": version, "stand": daten["stand"], "geprueft": jetzt_iso, "modus": modus, "wid": wid}, f)
     if zustand_datei:
         with open(zustand_datei, "w", encoding="utf-8") as f:
             json.dump(zustand_neu, f, ensure_ascii=False, separators=(",", ":"))

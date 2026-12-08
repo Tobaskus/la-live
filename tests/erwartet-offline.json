@@ -1,0 +1,4524 @@
+{
+ "18429": {
+  "wettkampf": "08. Mrz 2026 Volksbank-Hallenkreismeisterschaft 2026 - Dresden",
+  "startlisten": 48,
+  "startlisten_eintraege": 572,
+  "startlisten_ohne_klasse": 0,
+  "erste_startliste": {
+   "60m Hürden Männliche Kinder U12 Zeitläufe": [
+    "Bahn",
+    "10:08 Zeitlauf 1",
+    "2",
+    "165",
+    "Adler Franz",
+    "LSV Pirna",
+    "MKU12"
+   ],
+   "60m Hürden Jugend M12 Zeitläufe": [
+    "Bahn",
+    "10:16 Zeitlauf",
+    "2",
+    "239",
+    "Dübler Florian",
+    "Sportclub Freital",
+    "M12"
+   ],
+   "60m Hürden Jugend M13 Zeitläufe": [
+    "Bahn",
+    "10:34 Zeitlauf",
+    "3",
+    "184",
+    "Wegner Ole",
+    "LSV Pirna",
+    "M13"
+   ],
+   "60m Hürden Männliche Jugend U16 Zeitläufe": [
+    "Bahn",
+    "10:40 Zeitlauf",
+    "5",
+    "187",
+    "Döbel Arien",
+    "LSV Pirna",
+    "MJU16"
+   ],
+   "50m Männliche Kinder U12 Vorläufe": [
+    "Bahn",
+    "12:00 Vorlauf 1",
+    "2",
+    "166",
+    "Vincent H",
+    "LSV Pirna",
+    "MKU12"
+   ],
+   "60m Männliche Jugend U16 Vorläufe": [
+    "Bahn",
+    "12:20 Vorlauf 1",
+    "3",
+    "63",
+    "Weigert Carl Johann",
+    "SG Lok. Hainsberg",
+    "MJU16"
+   ],
+   "50m Männliche Kinder U12 Finale": [
+    "Bahn",
+    "13:22 Finallauf",
+    "1",
+    "207",
+    "Leonas H",
+    "ESV Lok. Pirna",
+    "MKU12"
+   ],
+   "60m Männliche Jugend U14 Vorläufe": [
+    "Bahn",
+    "13:50 Vorlauf 1",
+    "2",
+    "55",
+    "Schindler Niklas",
+    "SG Lok. Hainsberg",
+    "MJU14"
+   ],
+   "60m Männliche Jugend U18 Vorläufe": [
+    "Bahn",
+    "14:00 Vorlauf 1",
+    "2",
+    "34",
+    "Schöffel Benedikt",
+    "Sportclub Freital",
+    "MJU18"
+   ],
+   "60m M, MJU20 Finale": [
+    "Bahn",
+    "14:10 Finallauf",
+    "2",
+    "77",
+    "Brückner Robert",
+    "SG Lok. Hainsberg",
+    "M"
+   ],
+   "800m Männliche Kinder U12 Zeitläufe": [
+    "Bahn",
+    "14:50 Zeitlauf 1",
+    "1",
+    "162",
+    "Moritz M",
+    "LSV Pirna",
+    "MKU12"
+   ],
+   "60m Männliche Jugend U16 Finale": [
+    "Bahn",
+    "15:10 Finallauf",
+    "1",
+    "60",
+    "Becerra Diener Mateo",
+    "SG Lok. Hainsberg",
+    "MJU16"
+   ],
+   "60m Männliche Jugend U14 Finale": [
+    "Bahn",
+    "15:20 Finallauf",
+    "1",
+    "179",
+    "Urbanczyk Casimir",
+    "LSV Pirna",
+    "MJU14"
+   ],
+   "60m Männliche Jugend U18 Finale": [
+    "Bahn",
+    "15:30 Finallauf",
+    "1",
+    "69",
+    "Jacob Leo",
+    "SG Lok. Hainsberg",
+    "MJU18"
+   ],
+   "800m Männliche Jugend U14 Zeitläufe": [
+    "Bahn",
+    "16:40 Zeitlauf 1",
+    "1",
+    "53",
+    "Kaul Anton",
+    "SG Lok. Hainsberg",
+    "MJU14"
+   ],
+   "800m Männliche Jugend U16 Zeitläufe": [
+    "Bahn",
+    "16:45 Zeitlauf",
+    "1",
+    "28",
+    "Gläß Maro",
+    "Sportclub Freital",
+    "MJU16"
+   ],
+   "800m M, MJU20, MJU18 Zeitläufe": [
+    "Bahn",
+    "16:50 Zeitlauf",
+    "1",
+    "70",
+    "Sicker Georg",
+    "SG Lok. Hainsberg",
+    "MJU18"
+   ],
+   "60m Hürden Weibliche Kinder U12 Zeitläufe": [
+    "Bahn",
+    "10:00 Zeitlauf 1",
+    "2",
+    "171",
+    "Emma H",
+    "LSV Pirna",
+    "WKU12"
+   ],
+   "60m Hürden Jugend W12 Zeitläufe": [
+    "Bahn",
+    "10:14 Zeitlauf",
+    "1",
+    "94",
+    "Kretzschmar Aurelia-Amelie",
+    "SG Freital-Weißig 1861",
+    "W12"
+   ],
+   "60m Hürden Weibliche Jugend U16 Zeitläufe": [
+    "Bahn",
+    "10:20 Zeitlauf",
+    "2",
+    "229",
+    "Schelzig Emma",
+    "SG Motor Wilsdruff",
+    "WJU16"
+   ],
+   "60m Hürden Jugend W13 Zeitläufe": [
+    "Bahn",
+    "10:30 Zeitlauf 1",
+    "2",
+    "212",
+    "Däubel Meira",
+    "ESV Lok. Pirna",
+    "W13"
+   ],
+   "60m Weibliche Jugend U20 Finale": [
+    "Bahn",
+    "11:12 Finallauf",
+    "2",
+    "115",
+    "Pohl Johanna",
+    "SG Freital-Weißig 1861",
+    "WJU20"
+   ],
+   "60m Weibliche Jugend U18 Finale": [
+    "Bahn",
+    "11:10 Finallauf",
+    "2",
+    "154",
+    "Anton Melissa",
+    "VfL Pirna-Copitz 07",
+    "WJU18"
+   ],
+   "60m Frauen Finale": [
+    "Bahn",
+    "11:10 Finallauf",
+    "1",
+    "76",
+    "Maul Kerstin",
+    "SG Lok. Hainsberg",
+    "W"
+   ],
+   "60m Weibliche Jugend U14 Vorläufe": [
+    "Bahn",
+    "11:20 Vorlauf 1",
+    "2",
+    "25",
+    "Kathner Miriam",
+    "Sportclub Freital",
+    "WJU14"
+   ],
+   "50m Weibliche Kinder U12 Vorläufe": [
+    "Bahn",
+    "11:40 Vorlauf 1",
+    "2",
+    "220",
+    "Emelie U",
+    "SG Motor Wilsdruff",
+    "WKU12"
+   ],
+   "60m Weibliche Jugend U16 Vorläufe": [
+    "Bahn",
+    "12:30 Vorlauf 1",
+    "2",
+    "218",
+    "Wüstefeld Aljena",
+    "ESV Lok. Pirna",
+    "WJU16"
+   ],
+   "50m Weibliche Kinder U12 Finale": [
+    "Bahn",
+    "13:20 Finallauf",
+    "1",
+    "219",
+    "Runa B",
+    "SG Motor Wilsdruff",
+    "WKU12"
+   ],
+   "60m Weibliche Jugend U16 Finale": [
+    "Bahn",
+    "13:40 Finallauf",
+    "1",
+    "31",
+    "Mönch Sina",
+    "Sportclub Freital",
+    "WJU16"
+   ],
+   "60m Weibliche Jugend U14 Finale": [
+    "Bahn",
+    "13:40 Finallauf",
+    "1",
+    "101",
+    "Reiche Zoey",
+    "SG Freital-Weißig 1861",
+    "WJU14"
+   ],
+   "800m Weibliche Kinder U12 Zeitläufe": [
+    "Bahn",
+    "16:20 Zeitlauf",
+    "1",
+    "175",
+    "Wächtler Julia",
+    "LSV Pirna",
+    "WKU12"
+   ],
+   "800m Weibliche Jugend U14 Zeitläufe": [
+    "Bahn",
+    "16:30 Zeitlauf 1",
+    "1",
+    "56",
+    "Becerra Diener Lina",
+    "SG Lok. Hainsberg",
+    "WJU14"
+   ],
+   "800m W, WJU20, WJU18, WJU16 Zeitläufe": [
+    "Bahn",
+    "16:55 Zeitlauf",
+    "1",
+    "68",
+    "Maul Charlotte",
+    "SG Lok. Hainsberg",
+    "WJU16"
+   ],
+   "12x200m Vereinsstaffel Männer & Frauen Finale": [
+    "Bahn",
+    "16:00 Finallauf",
+    "1",
+    "",
+    "LSV Pirna",
+    "LSV Pirna",
+    "X"
+   ],
+   "Weitsprung M, MJU20, MJU18 Vor/Endkampf": [
+    "Pos.",
+    "10:00 Finale",
+    "1",
+    "35",
+    "Scholtis Nathaniel",
+    "Sportclub Freital",
+    "MJU18"
+   ],
+   "Weitsprung Männliche Kinder U12 Vor/Endkampf": [
+    "Pos.",
+    "10:30 Finale",
+    "1",
+    "118",
+    "Richard U",
+    "SSV Heidenau",
+    "MKU12"
+   ],
+   "Hochsprung MJU16, MJU14 Finale": [
+    "Pos.",
+    "11:20 Finale",
+    "1",
+    "89",
+    "Fels Valentin",
+    "SG Freital-Weißig 1861",
+    "MJU14"
+   ],
+   "Hochsprung M, MJU20, MJU18 Finale": [
+    "Pos.",
+    "12:00 Finale",
+    "1",
+    "33",
+    "Kretzschmann Tim",
+    "Sportclub Freital",
+    "MJU18"
+   ],
+   "Weitsprung Männliche Jugend U14 Vor/Endkampf": [
+    "Pos.",
+    "12:20 Finale",
+    "1",
+    "21",
+    "Reuter Lennard",
+    "Sportclub Freital",
+    "MJU14"
+   ],
+   "Weitsprung Männliche Jugend U16 Vor/Endkampf": [
+    "Pos.",
+    "13:30 Finale",
+    "1",
+    "228",
+    "Zimmermann Lucas",
+    "SG Motor Wilsdruff",
+    "MJU16"
+   ],
+   "Hochsprung Männliche Kinder U12 Finale": [
+    "Pos.",
+    "13:30 Finale",
+    "1",
+    "167",
+    "Manuel M",
+    "LSV Pirna",
+    "MKU12"
+   ],
+   "Hochsprung W, WJU20, WJU18 Finale": [
+    "Pos.",
+    "10:00 Finale",
+    "1",
+    "195",
+    "Sihombing Lilli",
+    "LSV Pirna",
+    "WJU18"
+   ],
+   "Hochsprung Weibliche Kinder U12 Finale": [
+    "Pos.",
+    "10:30 Finale",
+    "1",
+    "80",
+    "Mareike H",
+    "SG Freital-Weißig 1861",
+    "WKU12"
+   ],
+   "Weitsprung Weibliche Jugend U16 Vor/Endkampf": [
+    "Pos.",
+    "11:10 Finale",
+    "1",
+    "143",
+    "Günther Emma",
+    "VfL Pirna-Copitz 07",
+    "WJU16"
+   ],
+   "Weitsprung Weibliche Jugend U14 Vor/Endkampf": [
+    "Pos.",
+    "11:50 Finale",
+    "1",
+    "58",
+    "Kaiser Luise",
+    "SG Lok. Hainsberg",
+    "WJU14"
+   ],
+   "Weitsprung Weibliche Kinder U12 Vor/Endkampf": [
+    "Pos.",
+    "13:50 Finale",
+    "1",
+    "80",
+    "Mareike H",
+    "SG Freital-Weißig 1861",
+    "WKU12"
+   ],
+   "Hochsprung WJU16, WJU14 Finale": [
+    "Pos.",
+    "14:20 Finale",
+    "1",
+    "66",
+    "Tolksdorf Xenia",
+    "SG Lok. Hainsberg",
+    "WJU16"
+   ],
+   "Weitsprung W, WJU20, WJU18 Vor/Endkampf": [
+    "Pos.",
+    "14:30 Finale",
+    "1",
+    "155",
+    "David Elisabeth Maria",
+    "VfL Pirna-Copitz 07",
+    "WJU18"
+   ]
+  },
+  "wind_eintraege": 0,
+  "wind": {},
+  "wettbewerbe": 48,
+  "mehrkaempfe": 0,
+  "teile_von_mehrkaempfen": 0,
+  "vorlaeufe": 7,
+  "gemeinsame": 8,
+  "klassen": [
+   "M",
+   "W",
+   "MJU20",
+   "WJU20",
+   "MJU18",
+   "WJU18",
+   "MJU16",
+   "WJU16",
+   "MJU14",
+   "WJU14",
+   "M13",
+   "W13",
+   "M12",
+   "W12",
+   "MKU12",
+   "WKU12",
+   "X"
+  ],
+  "ergebniszeilen": 572,
+  "meldungen": 530,
+  "staffeln": 5,
+  "offiziell": 48,
+  "disziplinen": [
+   "12x200m Vereinsstaffel",
+   "50m",
+   "60m",
+   "60m Hürden",
+   "800m",
+   "Hochsprung",
+   "Weitsprung"
+  ],
+  "sieger": {
+   "60m Hürden Männliche Kinder U12 Zeitläufe MKU12": [
+    "Leonas H",
+    "ESV Lok. Pirna",
+    "11,37",
+    []
+   ],
+   "60m Hürden Jugend M12 Zeitläufe M12": [
+    "Karsch Linus",
+    "LSV Pirna",
+    "10,48",
+    []
+   ],
+   "60m Hürden Jugend M13 Zeitläufe M13": [
+    "Wegner Ole",
+    "LSV Pirna",
+    "10,49",
+    []
+   ],
+   "60m Hürden Männliche Jugend U16 Zeitläufe MJU16": [
+    "Döbel Arien",
+    "LSV Pirna",
+    "11,46",
+    []
+   ],
+   "50m Männliche Kinder U12 Vorläufe MKU12": [
+    "Domschke Theo",
+    "SG Motor Wilsdruff",
+    "7,78",
+    []
+   ],
+   "60m Männliche Jugend U16 Vorläufe MJU16": [
+    "Ulbricht Erik",
+    "SG Lok. Hainsberg",
+    "7,97",
+    []
+   ],
+   "50m Männliche Kinder U12 Finale MKU12": [
+    "Domschke Theo",
+    "SG Motor Wilsdruff",
+    "7,74",
+    []
+   ],
+   "60m Männliche Jugend U14 Vorläufe MJU14": [
+    "König Ben",
+    "SSV Heidenau",
+    "9,11",
+    []
+   ],
+   "60m Männliche Jugend U18 Vorläufe MJU18": [
+    "Grützner Benno",
+    "VfL Pirna-Copitz 07",
+    "7,61",
+    []
+   ],
+   "60m M, MJU20 Finale M": [
+    "Brückner Robert",
+    "SG Lok. Hainsberg",
+    "7,66",
+    []
+   ],
+   "60m M, MJU20 Finale MJU20": [
+    "Höhne Constantin",
+    "SG Lok. Hainsberg",
+    "7,42",
+    []
+   ],
+   "800m Männliche Kinder U12 Zeitläufe MKU12": [
+    "Fabian Z",
+    "Sportclub Freital",
+    "2:50,97",
+    []
+   ],
+   "60m Männliche Jugend U16 Finale MJU16": [
+    "Schwaar Michael",
+    "SSV Heidenau",
+    "8,05",
+    []
+   ],
+   "60m Männliche Jugend U14 Finale MJU14": [
+    "König Ben",
+    "SSV Heidenau",
+    "8,99",
+    []
+   ],
+   "60m Männliche Jugend U18 Finale MJU18": [
+    "Grützner Benno",
+    "VfL Pirna-Copitz 07",
+    "7,60",
+    []
+   ],
+   "800m Männliche Jugend U14 Zeitläufe MJU14": [
+    "Wegner Ole",
+    "LSV Pirna",
+    "2:34,17",
+    []
+   ],
+   "800m Männliche Jugend U16 Zeitläufe MJU16": [
+    "Gläß Maro",
+    "Sportclub Freital",
+    "2:34,72",
+    []
+   ],
+   "800m M, MJU20, MJU18 Zeitläufe M": [
+    "Bernstein Ronald",
+    "VfL Pirna-Copitz 07",
+    "2:11,32",
+    []
+   ],
+   "800m M, MJU20, MJU18 Zeitläufe MJU18": [
+    "Sicker Georg",
+    "SG Lok. Hainsberg",
+    "2:09,58",
+    []
+   ],
+   "800m M, MJU20, MJU18 Zeitläufe MJU20": [
+    "Wegner Jonas",
+    "LSV Pirna",
+    "2:06,25",
+    []
+   ],
+   "60m Hürden Weibliche Kinder U12 Zeitläufe WKU12": [
+    "Wächtler Julia",
+    "LSV Pirna",
+    "11,45",
+    []
+   ],
+   "60m Hürden Jugend W12 Zeitläufe W12": [
+    "Böhme Jessica",
+    "SG Freital-Weißig 1861",
+    "10,42",
+    []
+   ],
+   "60m Hürden Weibliche Jugend U16 Zeitläufe WJU16": [
+    "Heft Mathilda",
+    "SG Freital-Weißig 1861",
+    "10,29",
+    []
+   ],
+   "60m Hürden Jugend W13 Zeitläufe W13": [
+    "Gerisch Heidi",
+    "SG Freital-Weißig 1861",
+    "9,92",
+    []
+   ],
+   "60m Weibliche Jugend U20 Finale WJU20": [
+    "Rätze Tessa",
+    "LSV Pirna",
+    "8,47",
+    []
+   ],
+   "60m Weibliche Jugend U18 Finale WJU18": [
+    "Kühne Lilli",
+    "Sportclub Freital",
+    "8,65",
+    []
+   ],
+   "60m Frauen Finale W": [
+    "Pospelow Margarita",
+    "Sportclub Freital",
+    "8,49",
+    []
+   ],
+   "60m Weibliche Jugend U14 Vorläufe WJU14": [
+    "Gerisch Heidi",
+    "SG Freital-Weißig 1861",
+    "8,59",
+    []
+   ],
+   "50m Weibliche Kinder U12 Vorläufe WKU12": [
+    "Richter Ella",
+    "SG Freital-Weißig 1861",
+    "8,22",
+    []
+   ],
+   "60m Weibliche Jugend U16 Vorläufe WJU16": [
+    "Richter Annika",
+    "SG Lok. Hainsberg",
+    "8,74",
+    []
+   ],
+   "50m Weibliche Kinder U12 Finale WKU12": [
+    "Richter Ella",
+    "SG Freital-Weißig 1861",
+    "8,09",
+    []
+   ],
+   "60m Weibliche Jugend U16 Finale WJU16": [
+    "Richter Annika",
+    "SG Lok. Hainsberg",
+    "8,83",
+    []
+   ],
+   "60m Weibliche Jugend U14 Finale WJU14": [
+    "Gerisch Heidi",
+    "SG Freital-Weißig 1861",
+    "8,41",
+    []
+   ],
+   "800m Weibliche Kinder U12 Zeitläufe WKU12": [
+    "Wächtler Julia",
+    "LSV Pirna",
+    "3:06,92",
+    []
+   ],
+   "800m Weibliche Jugend U14 Zeitläufe WJU14": [
+    "Gerisch Heidi",
+    "SG Freital-Weißig 1861",
+    "2:56,60",
+    []
+   ],
+   "800m W, WJU20, WJU18, WJU16 Zeitläufe W": [
+    "Schmiedchen Simone",
+    "VfL Pirna-Copitz 07",
+    "2:44,63",
+    []
+   ],
+   "800m W, WJU20, WJU18, WJU16 Zeitläufe WJU16": [
+    "Maul Charlotte",
+    "SG Lok. Hainsberg",
+    "2:43,95",
+    []
+   ],
+   "800m W, WJU20, WJU18, WJU16 Zeitläufe WJU18": [
+    "Sihombing Lilli",
+    "LSV Pirna",
+    "2:49,46",
+    []
+   ],
+   "800m W, WJU20, WJU18, WJU16 Zeitläufe WJU20": [
+    "Bandt Kaya",
+    "LSV Pirna",
+    "2:51,21",
+    []
+   ],
+   "12x200m Vereinsstaffel Männer & Frauen Finale X": [
+    "LSV Pirna",
+    "LSV Pirna",
+    "5:44,09",
+    []
+   ],
+   "Weitsprung M, MJU20, MJU18 Vor/Endkampf M": [
+    "Schneider Aron",
+    "VfL Pirna-Copitz 07",
+    "5,81",
+    []
+   ],
+   "Weitsprung M, MJU20, MJU18 Vor/Endkampf MJU18": [
+    "Alabd Yassin Hassoun",
+    "SSV Heidenau",
+    "5,86",
+    []
+   ],
+   "Weitsprung M, MJU20, MJU18 Vor/Endkampf MJU20": [
+    "Heyde Colin",
+    "SG Freital-Weißig 1861",
+    "5,34",
+    []
+   ],
+   "Weitsprung Männliche Kinder U12 Vor/Endkampf MKU12": [
+    "Domschke Theo",
+    "SG Motor Wilsdruff",
+    "4,05",
+    []
+   ],
+   "Hochsprung MJU16, MJU14 Finale MJU14": [
+    "Wegner Ole",
+    "LSV Pirna",
+    "1,35",
+    []
+   ],
+   "Hochsprung MJU16, MJU14 Finale MJU16": [
+    "Kempe Johannes",
+    "LSV Pirna",
+    "1,63",
+    []
+   ],
+   "Hochsprung M, MJU20, MJU18 Finale MJU18": [
+    "Müller Leon",
+    "LSV Pirna",
+    "1,60",
+    []
+   ],
+   "Hochsprung M, MJU20, MJU18 Finale MJU20": [
+    "Rüdrich Aaron",
+    "Sportclub Freital",
+    "1,90",
+    []
+   ],
+   "Weitsprung Männliche Jugend U14 Vor/Endkampf MJU14": [
+    "Schindler Niklas",
+    "SG Lok. Hainsberg",
+    "4,14",
+    []
+   ],
+   "Weitsprung Männliche Jugend U16 Vor/Endkampf MJU16": [
+    "Kempe Johannes",
+    "LSV Pirna",
+    "5,07",
+    []
+   ],
+   "Hochsprung Männliche Kinder U12 Finale MKU12": [
+    "Wurzler Baldur",
+    "SG Freital-Weißig 1861",
+    "1,29",
+    []
+   ],
+   "Hochsprung W, WJU20, WJU18 Finale WJU18": [
+    "Tolksdorf Helena",
+    "SG Lok. Hainsberg",
+    "1,40",
+    []
+   ],
+   "Hochsprung Weibliche Kinder U12 Finale WKU12": [
+    "Petrich Hannah",
+    "LSV Pirna",
+    "1,25",
+    []
+   ],
+   "Weitsprung Weibliche Jugend U16 Vor/Endkampf WJU16": [
+    "Richter Annika",
+    "SG Lok. Hainsberg",
+    "4,42",
+    []
+   ],
+   "Weitsprung Weibliche Jugend U14 Vor/Endkampf WJU14": [
+    "Gerisch Heidi",
+    "SG Freital-Weißig 1861",
+    "4,66",
+    []
+   ],
+   "Weitsprung Weibliche Kinder U12 Vor/Endkampf WKU12": [
+    "Wächtler Julia",
+    "LSV Pirna",
+    "4,10",
+    []
+   ],
+   "Hochsprung WJU16, WJU14 Finale WJU14": [
+    "Gerisch Heidi",
+    "SG Freital-Weißig 1861",
+    "1,45",
+    []
+   ],
+   "Hochsprung WJU16, WJU14 Finale WJU16": [
+    "Badeda Emma",
+    "LSV Pirna",
+    "1,51",
+    []
+   ],
+   "Weitsprung W, WJU20, WJU18 Vor/Endkampf W": [
+    "Schneider-Ehlers Mandy",
+    "VfL Pirna-Copitz 07",
+    "4,70",
+    []
+   ],
+   "Weitsprung W, WJU20, WJU18 Vor/Endkampf WJU18": [
+    "Kühne Lilli",
+    "Sportclub Freital",
+    "4,86",
+    []
+   ],
+   "Weitsprung W, WJU20, WJU18 Vor/Endkampf WJU20": [
+    "Thiel Carlotta",
+    "LSV Pirna",
+    "4,49",
+    []
+   ]
+  },
+  "erste_meldung": {
+   "60m Hürden Männliche Kinder U12 Zeitläufe": [
+    "83",
+    "Piening Niklas",
+    "SG Freital-Weißig 1861",
+    "11,93",
+    "MKU12",
+    false
+   ],
+   "60m Hürden Jugend M12 Zeitläufe": [
+    "176",
+    "Karsch Linus",
+    "LSV Pirna",
+    "10,41",
+    "M12",
+    false
+   ],
+   "60m Hürden Jugend M13 Zeitläufe": [
+    "184",
+    "Wegner Ole",
+    "LSV Pirna",
+    "10,20",
+    "M13",
+    false
+   ],
+   "60m Hürden Männliche Jugend U16 Zeitläufe": [
+    "187",
+    "Döbel Arien",
+    "LSV Pirna",
+    "",
+    "MJU16",
+    false
+   ],
+   "50m Männliche Kinder U12 Vorläufe": [
+    "222",
+    "Domschke Theo",
+    "SG Motor Wilsdruff",
+    "7,89",
+    "MKU12",
+    false
+   ],
+   "60m Männliche Jugend U16 Vorläufe": [
+    "128",
+    "Schwaar Michael",
+    "SSV Heidenau",
+    "8,19",
+    "MJU16",
+    false
+   ],
+   "60m Männliche Jugend U14 Vorläufe": [
+    "239",
+    "Dübler Florian",
+    "Sportclub Freital",
+    "9,56",
+    "MJU14",
+    false
+   ],
+   "60m Männliche Jugend U18 Vorläufe": [
+    "152",
+    "Grützner Benno",
+    "VfL Pirna-Copitz 07",
+    "7,63",
+    "MJU18",
+    false
+   ],
+   "60m M, MJU20 Finale": [
+    "74",
+    "Höhne Constantin",
+    "SG Lok. Hainsberg",
+    "7,31",
+    "MJU20",
+    false
+   ],
+   "800m Männliche Kinder U12 Zeitläufe": [
+    "222",
+    "Domschke Theo",
+    "SG Motor Wilsdruff",
+    "2:50,17",
+    "MKU12",
+    false
+   ],
+   "800m Männliche Jugend U14 Zeitläufe": [
+    "184",
+    "Wegner Ole",
+    "LSV Pirna",
+    "2:31,10",
+    "MJU14",
+    false
+   ],
+   "800m Männliche Jugend U16 Zeitläufe": [
+    "28",
+    "Gläß Maro",
+    "Sportclub Freital",
+    "2:31,15",
+    "MJU16",
+    false
+   ],
+   "800m M, MJU20, MJU18 Zeitläufe": [
+    "70",
+    "Sicker Georg",
+    "SG Lok. Hainsberg",
+    "2:03,93",
+    "MJU18",
+    false
+   ],
+   "60m Hürden Weibliche Kinder U12 Zeitläufe": [
+    "88",
+    "Schöpal Celina",
+    "SG Freital-Weißig 1861",
+    "11,08",
+    "WKU12",
+    false
+   ],
+   "60m Hürden Jugend W12 Zeitläufe": [
+    "92",
+    "Böhme Jessica",
+    "SG Freital-Weißig 1861",
+    "10,26",
+    "W12",
+    false
+   ],
+   "60m Hürden Weibliche Jugend U16 Zeitläufe": [
+    "106",
+    "Heft Mathilda",
+    "SG Freital-Weißig 1861",
+    "10,73",
+    "WJU16",
+    false
+   ],
+   "60m Hürden Jugend W13 Zeitläufe": [
+    "100",
+    "Gerisch Heidi",
+    "SG Freital-Weißig 1861",
+    "9,76",
+    "W13",
+    false
+   ],
+   "60m Weibliche Jugend U20 Finale": [
+    "200",
+    "Rätze Tessa",
+    "LSV Pirna",
+    "8,53",
+    "WJU20",
+    false
+   ],
+   "60m Weibliche Jugend U18 Finale": [
+    "37",
+    "Kühne Lilli",
+    "Sportclub Freital",
+    "8,48",
+    "WJU18",
+    false
+   ],
+   "60m Frauen Finale": [
+    "39",
+    "Pospelow Margarita",
+    "Sportclub Freital",
+    "8,43",
+    "W",
+    false
+   ],
+   "60m Weibliche Jugend U14 Vorläufe": [
+    "100",
+    "Gerisch Heidi",
+    "SG Freital-Weißig 1861",
+    "8,15",
+    "WJU14",
+    false
+   ],
+   "50m Weibliche Kinder U12 Vorläufe": [
+    "88",
+    "Schöpal Celina",
+    "SG Freital-Weißig 1861",
+    "7,89",
+    "WKU12",
+    false
+   ],
+   "60m Weibliche Jugend U16 Vorläufe": [
+    "65",
+    "Richter Annika",
+    "SG Lok. Hainsberg",
+    "8,82",
+    "WJU16",
+    false
+   ],
+   "800m Weibliche Kinder U12 Zeitläufe": [
+    "175",
+    "Wächtler Julia",
+    "LSV Pirna",
+    "2:49,52",
+    "WKU12",
+    false
+   ],
+   "800m Weibliche Jugend U14 Zeitläufe": [
+    "100",
+    "Gerisch Heidi",
+    "SG Freital-Weißig 1861",
+    "2:47,21",
+    "WJU14",
+    false
+   ],
+   "800m W, WJU20, WJU18, WJU16 Zeitläufe": [
+    "68",
+    "Maul Charlotte",
+    "SG Lok. Hainsberg",
+    "2:33,88",
+    "WJU16",
+    false
+   ],
+   "12x200m Vereinsstaffel Männer & Frauen Finale": [
+    "",
+    "LSV Pirna",
+    "LSV Pirna",
+    "",
+    "X",
+    true
+   ],
+   "Weitsprung M, MJU20, MJU18 Vor/Endkampf": [
+    "156",
+    "Schneider Aron",
+    "VfL Pirna-Copitz 07",
+    "6,22",
+    "M",
+    false
+   ],
+   "Weitsprung Männliche Kinder U12 Vor/Endkampf": [
+    "222",
+    "Domschke Theo",
+    "SG Motor Wilsdruff",
+    "4,06",
+    "MKU12",
+    false
+   ],
+   "Hochsprung MJU16, MJU14 Finale": [
+    "192",
+    "Kempe Johannes",
+    "LSV Pirna",
+    "1,60",
+    "MJU16",
+    false
+   ],
+   "Hochsprung M, MJU20, MJU18 Finale": [
+    "38",
+    "Rüdrich Aaron",
+    "Sportclub Freital",
+    "1,94",
+    "MJU20",
+    false
+   ],
+   "Weitsprung Männliche Jugend U14 Vor/Endkampf": [
+    "177",
+    "Langhammer Karl Richard",
+    "LSV Pirna",
+    "4,27",
+    "MJU14",
+    false
+   ],
+   "Weitsprung Männliche Jugend U16 Vor/Endkampf": [
+    "192",
+    "Kempe Johannes",
+    "LSV Pirna",
+    "5,39",
+    "MJU16",
+    false
+   ],
+   "Hochsprung Männliche Kinder U12 Finale": [
+    "164",
+    "Schönau Daniel",
+    "LSV Pirna",
+    "1,19",
+    "MKU12",
+    false
+   ],
+   "Hochsprung W, WJU20, WJU18 Finale": [
+    "72",
+    "Tolksdorf Helena",
+    "SG Lok. Hainsberg",
+    "1,50",
+    "WJU18",
+    false
+   ],
+   "Hochsprung Weibliche Kinder U12 Finale": [
+    "170",
+    "Blankenhagen Lene",
+    "LSV Pirna",
+    "1,10",
+    "WKU12",
+    false
+   ],
+   "Weitsprung Weibliche Jugend U16 Vor/Endkampf": [
+    "107",
+    "Pohontsch Lotta",
+    "SG Freital-Weißig 1861",
+    "4,43",
+    "WJU16",
+    false
+   ],
+   "Weitsprung Weibliche Jugend U14 Vor/Endkampf": [
+    "100",
+    "Gerisch Heidi",
+    "SG Freital-Weißig 1861",
+    "5,32",
+    "WJU14",
+    false
+   ],
+   "Weitsprung Weibliche Kinder U12 Vor/Endkampf": [
+    "223",
+    "Petersen Anna",
+    "SG Motor Wilsdruff",
+    "4,05",
+    "WKU12",
+    false
+   ],
+   "Hochsprung WJU16, WJU14 Finale": [
+    "193",
+    "Badeda Emma",
+    "LSV Pirna",
+    "1,48",
+    "WJU16",
+    false
+   ],
+   "Weitsprung W, WJU20, WJU18 Vor/Endkampf": [
+    "37",
+    "Kühne Lilli",
+    "Sportclub Freital",
+    "5,18",
+    "WJU18",
+    false
+   ]
+  },
+  "modus": "fertig",
+  "warnungen": []
+ },
+ "21235": {
+  "wettkampf": "25. Nov 2026 DSC Sprintabend - Dresden",
+  "startlisten": 33,
+  "startlisten_eintraege": 502,
+  "startlisten_ohne_klasse": 0,
+  "erste_startliste": {
+   "30 m fliegend Männliche Jugend U16 Zeitläufe": [
+    "Bahn",
+    "17:00 Zeitlauf",
+    "1",
+    "978",
+    "Klaeck Ludvig",
+    "TSV Cossebaude",
+    "MJU16"
+   ],
+   "30 m fliegend Männer Zeitläufe": [
+    "Bahn",
+    "17:25 Zeitlauf",
+    "1",
+    "954",
+    "Günther Thomas",
+    "SSV Planeta Radebeul",
+    "M"
+   ],
+   "30 m fliegend Männliche Jugend U20 Zeitläufe": [
+    "Bahn",
+    "17:25 Zeitlauf",
+    "1",
+    "883",
+    "Pürschel Max",
+    "LG Neiße",
+    "MJU20"
+   ],
+   "30 m fliegend Männliche Jugend U18 Zeitläufe": [
+    "Bahn",
+    "17:25 Zeitlauf",
+    "1",
+    "67",
+    "Garcia Heine Georg",
+    "Dresdner SC 1898",
+    "MJU18"
+   ],
+   "60 m Männliche Jugend U16 Zeitläufe": [
+    "Bahn",
+    "17:55 Zeitlauf 1",
+    "1",
+    "902",
+    "Helmich Ben",
+    "Post SV Dresden",
+    "MJU16"
+   ],
+   "60 m Männliche Jugend U20 Zeitläufe": [
+    "Bahn",
+    "18:20 Zeitlauf 1",
+    "1",
+    "988",
+    "Preißler Orson",
+    "TV 1848 Bischofswerda",
+    "MJU20"
+   ],
+   "60 m Männer Zeitläufe": [
+    "Bahn",
+    "18:20 Zeitlauf 1",
+    "2",
+    "749",
+    "Miske Steve",
+    "Dresdner SC 1898",
+    "M"
+   ],
+   "60 m Männliche Jugend U18 Zeitläufe": [
+    "Bahn",
+    "18:20 Zeitlauf 1",
+    "1",
+    "931",
+    "Wiedemann Maxim",
+    "SG Weißig",
+    "MJU18"
+   ],
+   "60 m Hürden Männliche Jugend U16 Zeitläufe": [
+    "Bahn",
+    "18:55 Zeitlauf 1",
+    "2",
+    "792",
+    "Liebau Vincent",
+    "Dresdner SC 1898",
+    "MJU16"
+   ],
+   "150 m Männliche Jugend U20 Zeitläufe": [
+    "Bahn",
+    "19:00 Zeitlauf 1",
+    "2",
+    "884",
+    "Seifert Timo",
+    "LG Neiße",
+    "MJU20"
+   ],
+   "150 m Männer Zeitläufe": [
+    "Bahn",
+    "19:00 Zeitlauf 1",
+    "1",
+    "784",
+    "Schade Michael",
+    "Dresdner SC 1898",
+    "M"
+   ],
+   "150 m Männliche Jugend U18 Zeitläufe": [
+    "Bahn",
+    "19:00 Zeitlauf 1",
+    "2",
+    "882",
+    "Heinrich Simon",
+    "LG Neiße",
+    "MJU18"
+   ],
+   "150 m Männliche Jugend U16 Zeitläufe": [
+    "Bahn",
+    "19:40 Zeitlauf 1",
+    "1",
+    "902",
+    "Helmich Ben",
+    "Post SV Dresden",
+    "MJU16"
+   ],
+   "300 m Männliche Jugend U18 Zeitläufe": [
+    "Bahn",
+    "20:05 Zeitlauf 1",
+    "2",
+    "921",
+    "Jacob Leo",
+    "SG Lok. Hainsberg",
+    "MJU18"
+   ],
+   "300 m Männliche Jugend U20 Zeitläufe": [
+    "Bahn",
+    "20:05 Zeitlauf",
+    "2",
+    "883",
+    "Pürschel Max",
+    "LG Neiße",
+    "MJU20"
+   ],
+   "300 m Männer Zeitläufe": [
+    "Bahn",
+    "20:05 Zeitlauf 1",
+    "1",
+    "924",
+    "Ketzmerick Erik",
+    "SG Weißig",
+    "M"
+   ],
+   "300 m Männliche Jugend U16 Zeitläufe": [
+    "Bahn",
+    "20:25 Zeitlauf 1",
+    "2",
+    "802",
+    "Zdziarski Kordian",
+    "Dresdner SC 1898",
+    "MJU16"
+   ],
+   "30 m fliegend Weibliche Jugend U16 Zeitläufe": [
+    "Bahn",
+    "17:10 Zeitlauf",
+    "1",
+    "982",
+    "Güttel Luisa",
+    "TSV Cossebaude",
+    "WJU16"
+   ],
+   "30 m fliegend Weibliche Jugend U20 Zeitläufe": [
+    "Bahn",
+    "17:35 Zeitlauf",
+    "1",
+    "859",
+    "Richter Emma",
+    "Dresdner SC 1898",
+    "WJU20"
+   ],
+   "30 m fliegend Frauen Zeitläufe": [
+    "Bahn",
+    "17:35 Zeitlauf",
+    "1",
+    "989",
+    "Stößer Alissa",
+    "TV 1848 Bischofswerda",
+    "W"
+   ],
+   "30 m fliegend Weibliche Jugend U18 Zeitläufe": [
+    "Bahn",
+    "17:35 Zeitlauf",
+    "1",
+    "939",
+    "Dronigke Alya",
+    "SG Weixdorf",
+    "WJU18"
+   ],
+   "60 m Weibliche Jugend U16 Zeitläufe": [
+    "Bahn",
+    "18:05 Zeitlauf 1",
+    "2",
+    "832",
+    "Klotz Leonie",
+    "Dresdner SC 1898",
+    "WJU16"
+   ],
+   "60 m Weibliche Jugend U20 Zeitläufe": [
+    "Bahn",
+    "18:35 Zeitlauf",
+    "2",
+    "974",
+    "Gericke Jasmin",
+    "SV Turbine 1948 Frankenberg",
+    "WJU20"
+   ],
+   "60 m Frauen Zeitläufe": [
+    "Bahn",
+    "18:35 Zeitlauf 1",
+    "1",
+    "898",
+    "Kleiner Johanna",
+    "OSLV Bautzen",
+    "W"
+   ],
+   "60 m Weibliche Jugend U18 Zeitläufe": [
+    "Bahn",
+    "18:35 Zeitlauf 1",
+    "1",
+    "880",
+    "Voigt Finja",
+    "LC Cottbus",
+    "WJU18"
+   ],
+   "60 m Hürden Weibliche Jugend U16 Zeitläufe": [
+    "Bahn",
+    "19:00 Zeitlauf 1",
+    "1",
+    "863",
+    "Wittig Paula",
+    "Europamarathon Görlitz-Zgorzelec",
+    "WJU16"
+   ],
+   "150 m Weibliche Jugend U20 Zeitläufe": [
+    "Bahn",
+    "19:20 Zeitlauf 1",
+    "2",
+    "860",
+    "Skyba Helene",
+    "Dresdner SC 1898",
+    "WJU20"
+   ],
+   "150 m Frauen Zeitläufe": [
+    "Bahn",
+    "19:20 Zeitlauf 1",
+    "2",
+    "909",
+    "Thiele Rebekka",
+    "SC DHfK Leipzig",
+    "W"
+   ],
+   "150 m Weibliche Jugend U18 Zeitläufe": [
+    "Bahn",
+    "19:20 Zeitlauf 1",
+    "2",
+    "984",
+    "Schneider Helene",
+    "TSV Cossebaude",
+    "WJU18"
+   ],
+   "150 m Weibliche Jugend U16 Zeitläufe": [
+    "Bahn",
+    "19:50 Zeitlauf 1",
+    "1",
+    "983",
+    "Müller Lean",
+    "TSV Cossebaude",
+    "WJU16"
+   ],
+   "300 m Weibliche Jugend U18 Zeitläufe": [
+    "Bahn",
+    "20:20 Zeitlauf",
+    "1",
+    "963",
+    "Jovanovic Magdalena",
+    "SSV Planeta Radebeul",
+    "WJU18"
+   ],
+   "300 m Weibliche Jugend U20 Zeitläufe": [
+    "Bahn",
+    "20:20 Zeitlauf",
+    "3",
+    "855",
+    "Böhme Lilly",
+    "Dresdner SC 1898",
+    "WJU20"
+   ],
+   "300 m Weibliche Jugend U16 Zeitläufe": [
+    "Bahn",
+    "20:40 Zeitlauf 1",
+    "1",
+    "878",
+    "Schneider Ellen",
+    "LC Cottbus",
+    "WJU16"
+   ]
+  },
+  "wind_eintraege": 0,
+  "wind": {},
+  "wettbewerbe": 33,
+  "mehrkaempfe": 0,
+  "teile_von_mehrkaempfen": 0,
+  "vorlaeufe": 0,
+  "gemeinsame": 0,
+  "klassen": [
+   "M",
+   "W",
+   "MJU20",
+   "WJU20",
+   "MJU18",
+   "WJU18",
+   "MJU16",
+   "WJU16"
+  ],
+  "ergebniszeilen": 502,
+  "meldungen": 576,
+  "staffeln": 0,
+  "offiziell": 33,
+  "disziplinen": [
+   "150 m",
+   "30 m fliegend",
+   "300 m",
+   "60 m",
+   "60 m Hürden"
+  ],
+  "sieger": {
+   "30 m fliegend Männliche Jugend U16 Zeitläufe MJU16": [
+    "Jackisch Johannes",
+    "SV Olympia Cottbus",
+    "3,22",
+    []
+   ],
+   "30 m fliegend Männer Zeitläufe M": [
+    "Kehl Leonhard",
+    "Dresdner SC 1898",
+    "2,84",
+    []
+   ],
+   "30 m fliegend Männliche Jugend U20 Zeitläufe MJU20": [
+    "Hildebrand Marc Leonard",
+    "Dresdner SC 1898",
+    "2,80",
+    []
+   ],
+   "30 m fliegend Männliche Jugend U18 Zeitläufe MJU18": [
+    "Arnold Bastian",
+    "Dresdner SC 1898",
+    "2,93",
+    []
+   ],
+   "60 m Männliche Jugend U16 Zeitläufe MJU16": [
+    "Bär Emil",
+    "Europamarathon Görlitz-Zgorzelec",
+    "7,47",
+    []
+   ],
+   "60 m Männliche Jugend U20 Zeitläufe MJU20": [
+    "Hildebrand Marc Leonard",
+    "Dresdner SC 1898",
+    "6,95",
+    []
+   ],
+   "60 m Männer Zeitläufe M": [
+    "Kehl Leonhard",
+    "Dresdner SC 1898",
+    "7,02",
+    []
+   ],
+   "60 m Männliche Jugend U18 Zeitläufe MJU18": [
+    "Hagen Felix",
+    "SSV 91 Brand-Erbisdorf",
+    "7,04",
+    []
+   ],
+   "60 m Hürden Männliche Jugend U16 Zeitläufe MJU16": [
+    "Götze Ben Vincent",
+    "LC Cottbus",
+    "8,83",
+    []
+   ],
+   "150 m Männliche Jugend U20 Zeitläufe MJU20": [
+    "Hildebrand Marc Leonard",
+    "Dresdner SC 1898",
+    "16,13",
+    []
+   ],
+   "150 m Männer Zeitläufe M": [
+    "Kehl Leonhard",
+    "Dresdner SC 1898",
+    "16,71",
+    []
+   ],
+   "150 m Männliche Jugend U18 Zeitläufe MJU18": [
+    "Grützner Benno",
+    "VfL Pirna-Copitz 07",
+    "17,11",
+    []
+   ],
+   "150 m Männliche Jugend U16 Zeitläufe MJU16": [
+    "Kaden Dominik Tim",
+    "TSV Cossebaude",
+    "18,31",
+    []
+   ],
+   "300 m Männliche Jugend U18 Zeitläufe MJU18": [
+    "Steinbach Ole",
+    "Dresdner SC 1898",
+    "36,00",
+    []
+   ],
+   "300 m Männliche Jugend U20 Zeitläufe MJU20": [
+    "Schön Max",
+    "LAC BERLIN",
+    "38,97",
+    []
+   ],
+   "300 m Männer Zeitläufe M": [
+    "Haller Maik",
+    "LG Nord Berlin",
+    "35,85",
+    []
+   ],
+   "300 m Männliche Jugend U16 Zeitläufe MJU16": [
+    "Henke Lukas",
+    "Dresdner SC 1898",
+    "40,52",
+    []
+   ],
+   "30 m fliegend Weibliche Jugend U16 Zeitläufe WJU16": [
+    "Gerisch Heidi",
+    "SG Freital-Weißig 1861",
+    "3,46",
+    []
+   ],
+   "30 m fliegend Weibliche Jugend U20 Zeitläufe WJU20": [
+    "Sander Marit",
+    "VfL Spremberg",
+    "3,50",
+    []
+   ],
+   "30 m fliegend Frauen Zeitläufe W": [
+    "Winkler Pauline",
+    "Dresdner SC 1898",
+    "3,20",
+    []
+   ],
+   "30 m fliegend Weibliche Jugend U18 Zeitläufe WJU18": [
+    "Paschold Emilia",
+    "TSV Dresden",
+    "3,32",
+    []
+   ],
+   "60 m Weibliche Jugend U16 Zeitläufe WJU16": [
+    "Gerisch Heidi",
+    "SG Freital-Weißig 1861",
+    "8,19",
+    []
+   ],
+   "60 m Weibliche Jugend U20 Zeitläufe WJU20": [
+    "Sander Marit",
+    "VfL Spremberg",
+    "8,34",
+    []
+   ],
+   "60 m Frauen Zeitläufe W": [
+    "Winkler Pauline",
+    "Dresdner SC 1898",
+    "7,60",
+    []
+   ],
+   "60 m Weibliche Jugend U18 Zeitläufe WJU18": [
+    "Paschold Emilia",
+    "TSV Dresden",
+    "7,87",
+    []
+   ],
+   "60 m Hürden Weibliche Jugend U16 Zeitläufe WJU16": [
+    "Busch Magdalena",
+    "Dresdner SC 1898",
+    "9,14",
+    []
+   ],
+   "150 m Weibliche Jugend U20 Zeitläufe WJU20": [
+    "Kunze Julienne",
+    "SV Turbine 1948 Frankenberg",
+    "20,55",
+    []
+   ],
+   "150 m Frauen Zeitläufe W": [
+    "Weichler Emmy",
+    "Dresdner SC 1898",
+    "18,81",
+    []
+   ],
+   "150 m Weibliche Jugend U18 Zeitläufe WJU18": [
+    "Paschold Emilia",
+    "TSV Dresden",
+    "18,96",
+    []
+   ],
+   "150 m Weibliche Jugend U16 Zeitläufe WJU16": [
+    "Gerisch Heidi",
+    "SG Freital-Weißig 1861",
+    "19,84",
+    []
+   ],
+   "300 m Weibliche Jugend U18 Zeitläufe WJU18": [
+    "Schaefer Sonja",
+    "SSV Planeta Radebeul",
+    "47,79",
+    []
+   ],
+   "300 m Weibliche Jugend U20 Zeitläufe WJU20": [
+    "Böhme Lilly",
+    "Dresdner SC 1898",
+    "45,93",
+    []
+   ],
+   "300 m Weibliche Jugend U16 Zeitläufe WJU16": [
+    "Schneider Ellen",
+    "LC Cottbus",
+    "45,52",
+    []
+   ]
+  },
+  "erste_meldung": {
+   "30 m fliegend Männliche Jugend U16 Zeitläufe": [
+    "973",
+    "Jackisch Johannes",
+    "SV Olympia Cottbus",
+    "3,32",
+    "MJU16",
+    false
+   ],
+   "30 m fliegend Männer Zeitläufe": [
+    "742",
+    "Buß Maris",
+    "Dresdner SC 1898",
+    "2,97",
+    "M",
+    false
+   ],
+   "30 m fliegend Männliche Jugend U20 Zeitläufe": [
+    "816",
+    "Hildebrand Marc Leonard",
+    "Dresdner SC 1898",
+    "2,81",
+    "MJU20",
+    false
+   ],
+   "30 m fliegend Männliche Jugend U18 Zeitläufe": [
+    "867",
+    "Koch Luca",
+    "LAC Erdgas Chemnitz",
+    "3,01",
+    "MJU18",
+    false
+   ],
+   "60 m Männliche Jugend U16 Zeitläufe": [
+    "973",
+    "Jackisch Johannes",
+    "SV Olympia Cottbus",
+    "7,70",
+    "MJU16",
+    false
+   ],
+   "60 m Männliche Jugend U20 Zeitläufe": [
+    "816",
+    "Hildebrand Marc Leonard",
+    "Dresdner SC 1898",
+    "6,81",
+    "MJU20",
+    false
+   ],
+   "60 m Männer Zeitläufe": [
+    "742",
+    "Buß Maris",
+    "Dresdner SC 1898",
+    "7,11",
+    "M",
+    false
+   ],
+   "60 m Männliche Jugend U18 Zeitläufe": [
+    "945",
+    "Hagen Felix",
+    "SSV 91 Brand-Erbisdorf",
+    "7,09",
+    "MJU18",
+    false
+   ],
+   "60 m Hürden Männliche Jugend U16 Zeitläufe": [
+    "869",
+    "Götze Ben Vincent",
+    "LC Cottbus",
+    "9,38",
+    "MJU16",
+    false
+   ],
+   "150 m Männliche Jugend U20 Zeitläufe": [
+    "816",
+    "Hildebrand Marc Leonard",
+    "Dresdner SC 1898",
+    "16,44",
+    "MJU20",
+    false
+   ],
+   "150 m Männer Zeitläufe": [
+    "890",
+    "Haller Maik",
+    "LG Nord Berlin",
+    "16,62",
+    "M",
+    false
+   ],
+   "150 m Männliche Jugend U18 Zeitläufe": [
+    "867",
+    "Koch Luca",
+    "LAC Erdgas Chemnitz",
+    "17,21",
+    "MJU18",
+    false
+   ],
+   "150 m Männliche Jugend U16 Zeitläufe": [
+    "957",
+    "Huth Erwin",
+    "SSV Planeta Radebeul",
+    "16,18",
+    "MJU16",
+    false
+   ],
+   "300 m Männliche Jugend U18 Zeitläufe": [
+    "811",
+    "Steinbach Ole",
+    "Dresdner SC 1898",
+    "36,55",
+    "MJU18",
+    false
+   ],
+   "300 m Männliche Jugend U20 Zeitläufe": [
+    "865",
+    "Schön Max",
+    "LAC BERLIN",
+    "39,19",
+    "MJU20",
+    false
+   ],
+   "300 m Männer Zeitläufe": [
+    "890",
+    "Haller Maik",
+    "LG Nord Berlin",
+    "34,84",
+    "M",
+    false
+   ],
+   "300 m Männliche Jugend U16 Zeitläufe": [
+    "869",
+    "Götze Ben Vincent",
+    "LC Cottbus",
+    "41,39",
+    "MJU16",
+    false
+   ],
+   "30 m fliegend Weibliche Jugend U16 Zeitläufe": [
+    "962",
+    "Protz Hannah",
+    "SSV Planeta Radebeul",
+    "3,17",
+    "WJU16",
+    false
+   ],
+   "30 m fliegend Weibliche Jugend U20 Zeitläufe": [
+    "858",
+    "Reck Sonja",
+    "Dresdner SC 1898",
+    "3,53",
+    "WJU20",
+    false
+   ],
+   "30 m fliegend Frauen Zeitläufe": [
+    "823",
+    "Winkler Pauline",
+    "Dresdner SC 1898",
+    "3,17",
+    "W",
+    false
+   ],
+   "30 m fliegend Weibliche Jugend U18 Zeitläufe": [
+    "850",
+    "Reisky Carlotta",
+    "Dresdner SC 1898",
+    "3,42",
+    "WJU18",
+    false
+   ],
+   "60 m Weibliche Jugend U16 Zeitläufe": [
+    "918",
+    "Gerisch Heidi",
+    "SG Freital-Weißig 1861",
+    "8,15",
+    "WJU16",
+    false
+   ],
+   "60 m Weibliche Jugend U20 Zeitläufe": [
+    "997",
+    "Sander Marit",
+    "VfL Spremberg",
+    "8,26",
+    "WJU20",
+    false
+   ],
+   "60 m Frauen Zeitläufe": [
+    "823",
+    "Winkler Pauline",
+    "Dresdner SC 1898",
+    "7,43",
+    "W",
+    false
+   ],
+   "60 m Weibliche Jugend U18 Zeitläufe": [
+    "853",
+    "Tschirch Amelie",
+    "Dresdner SC 1898",
+    "8,05",
+    "WJU18",
+    false
+   ],
+   "60 m Hürden Weibliche Jugend U16 Zeitläufe": [
+    "826",
+    "Busch Magdalena",
+    "Dresdner SC 1898",
+    "9,35",
+    "WJU16",
+    false
+   ],
+   "150 m Weibliche Jugend U20 Zeitläufe": [
+    "975",
+    "Kunze Julienne",
+    "SV Turbine 1948 Frankenberg",
+    "20,84",
+    "WJU20",
+    false
+   ],
+   "150 m Frauen Zeitläufe": [
+    "821",
+    "Weichler Emmy",
+    "Dresdner SC 1898",
+    "18,84",
+    "W",
+    false
+   ],
+   "150 m Weibliche Jugend U18 Zeitläufe": [
+    "965",
+    "Schirmer Frida Johanna",
+    "SSV Planeta Radebeul",
+    "17,23",
+    "WJU18",
+    false
+   ],
+   "150 m Weibliche Jugend U16 Zeitläufe": [
+    "829",
+    "Jakob Minna",
+    "Dresdner SC 1898",
+    "17,37",
+    "WJU16",
+    false
+   ],
+   "300 m Weibliche Jugend U18 Zeitläufe": [
+    "964",
+    "Schaefer Sonja",
+    "SSV Planeta Radebeul",
+    "47,01",
+    "WJU18",
+    false
+   ],
+   "300 m Weibliche Jugend U20 Zeitläufe": [
+    "855",
+    "Böhme Lilly",
+    "Dresdner SC 1898",
+    "46,59",
+    "WJU20",
+    false
+   ],
+   "300 m Weibliche Jugend U16 Zeitläufe": [
+    "828",
+    "Fröbel Eewi",
+    "Dresdner SC 1898",
+    "42,96",
+    "WJU16",
+    false
+   ]
+  },
+  "modus": "fertig",
+  "warnungen": []
+ },
+ "21185": {
+  "wettkampf": "29. Nov 2026 Ostsächsische Meisterschaft im Hallenmehrkampf 2027 - Senftenberg",
+  "startlisten": 56,
+  "startlisten_eintraege": 929,
+  "startlisten_ohne_klasse": 0,
+  "erste_startliste": {
+   "50m Kinder M10 Hallenvierkampf": [
+    "Bahn",
+    "10:25 Finallauf 1 (Riege 3)",
+    "2",
+    "17",
+    "Herzer Arthur",
+    "Dresdner SC 1898",
+    "M10"
+   ],
+   "50m Kinder M11 Hallenvierkampf": [
+    "Bahn",
+    "10:35 Finallauf 1 (Riege 4)",
+    "2",
+    "113",
+    "Lehnert Emil",
+    "OSLV Bautzen",
+    "M11"
+   ],
+   "60m Jugend M14 Hallenfünfkampf": [
+    "Bahn",
+    "11:15 Finallauf (Riege 11)",
+    "2",
+    "128",
+    "Timmer Okke",
+    "Post SV Dresden",
+    "M14"
+   ],
+   "60m Jugend M15 Hallenfünfkampf": [
+    "Bahn",
+    "11:25 Finallauf 1 (Riege 11)",
+    "2",
+    "134",
+    "Gawron Jonas",
+    "SC Hoyerswerda",
+    "M15"
+   ],
+   "60m Jugend M12 Hallenfünfkampf": [
+    "Bahn",
+    "11:55 Finallauf 1 (Riege 7)",
+    "1",
+    "81",
+    "Hauck Frederik",
+    "HSG Turbine Zittau",
+    "M12"
+   ],
+   "60m Jugend M13 Hallenfünfkampf": [
+    "Bahn",
+    "12:10 Finallauf 1 (Riege 8)",
+    "1",
+    "208",
+    "Wonneberger Leo",
+    "TV 1848 Bischofswerda",
+    "M13"
+   ],
+   "60m Hürden Kinder M11 Hallenvierkampf": [
+    "Bahn",
+    "12:25 Finallauf 1 (Riege 4)",
+    "2",
+    "185",
+    "Nebel Helge",
+    "SV Einheit Kamenz",
+    "M11"
+   ],
+   "60m Hürden Kinder M10 Hallenvierkampf": [
+    "Bahn",
+    "13:00 Finallauf 1 (Riege 3)",
+    "2",
+    "27",
+    "Kulke Jonah",
+    "Dresdner SC 1898",
+    "M10"
+   ],
+   "60m Hürden Jugend M12 Hallenfünfkampf": [
+    "Bahn",
+    "13:25 Finallauf 1 (Riege 7)",
+    "2",
+    "50",
+    "Schurig Paul",
+    "Dresdner SC 1898",
+    "M12"
+   ],
+   "60m Hürden Jugend M13 Hallenfünfkampf": [
+    "Bahn",
+    "13:50 Finallauf 1 (Riege 8)",
+    "2",
+    "140",
+    "Lyssy Oskar",
+    "SC Hoyerswerda",
+    "M13"
+   ],
+   "60m Hürden Jugend M14 Hallenfünfkampf": [
+    "Bahn",
+    "14:20 Finallauf 1 (Riege 11)",
+    "3",
+    "128",
+    "Timmer Okke",
+    "Post SV Dresden",
+    "M14"
+   ],
+   "60m Hürden Jugend M15 Hallenfünfkampf": [
+    "Bahn",
+    "14:30 Finallauf 1 (Riege 11)",
+    "2",
+    "134",
+    "Gawron Jonas",
+    "SC Hoyerswerda",
+    "M15"
+   ],
+   "800m Kinder M10 Hallenvierkampf": [
+    "Bahn",
+    "15:15 Finallauf (Riege 3)",
+    "1",
+    "17",
+    "Herzer Arthur",
+    "Dresdner SC 1898",
+    "M10"
+   ],
+   "800m Kinder M11 Hallenvierkampf": [
+    "Bahn",
+    "15:25 Finallauf 1 (Riege 4)",
+    "1",
+    "30",
+    "Lange Mattis",
+    "Dresdner SC 1898",
+    "M11"
+   ],
+   "800m Jugend M12 Hallenfünfkampf": [
+    "Bahn",
+    "16:25 Finallauf 1 (Riege 7)",
+    "1",
+    "131",
+    "Besser Felix",
+    "SC Hoyerswerda",
+    "M12"
+   ],
+   "800m Jugend M13 Hallenfünfkampf": [
+    "Bahn",
+    "16:40 Finallauf 1 (Riege 8)",
+    "1",
+    "140",
+    "Lyssy Oskar",
+    "SC Hoyerswerda",
+    "M13"
+   ],
+   "800m Jugend M15 Hallenfünfkampf": [
+    "Bahn",
+    "16:50 Finallauf (Riege 11)",
+    "1",
+    "69",
+    "Bär Emil",
+    "Europamarathon Görlitz-Zgorzelec",
+    "M15"
+   ],
+   "800m Jugend M14 Hallenfünfkampf": [
+    "Bahn",
+    "16:50 Finallauf (Riege 11)",
+    "1",
+    "95",
+    "Prescher Manuel",
+    "HSV 1923 Pulsnitz",
+    "M14"
+   ],
+   "50m Kinder W10 Hallenvierkampf": [
+    "Bahn",
+    "10:00 Finallauf 1 (Riege 1)",
+    "1",
+    "36",
+    "Mickan Darleen",
+    "Dresdner SC 1898",
+    "W10"
+   ],
+   "50m Kinder W11 Hallenvierkampf": [
+    "Bahn",
+    "10:15 Finallauf 1 (Riege 2)",
+    "1",
+    "111",
+    "Hänisch Maike",
+    "OSLV Bautzen",
+    "W11"
+   ],
+   "60m Jugend W13 Hallenfünfkampf": [
+    "Bahn",
+    "10:45 Finallauf 1 (Riege 6)",
+    "1",
+    "156",
+    "Kretzschmar Aurelia-Amelie",
+    "SG Freital-Weißig 1861",
+    "W13"
+   ],
+   "60m Jugend W12 Hallenfünfkampf": [
+    "Bahn",
+    "11:00 Finallauf 1 (Riege 5)",
+    "1",
+    "194",
+    "Schebiella Emilia",
+    "TSV Cossebaude",
+    "W12"
+   ],
+   "60m Jugend W14 Hallenfünfkampf": [
+    "Bahn",
+    "11:35 Finallauf 1 (Riege 9)",
+    "1",
+    "126",
+    "Rößiger Klara",
+    "Post SV Dresden",
+    "W14"
+   ],
+   "60m Jugend W15 Hallenfünfkampf": [
+    "Bahn",
+    "11:45 Finallauf 1 (Riege 10)",
+    "1",
+    "75",
+    "Wittig Paula",
+    "Europamarathon Görlitz-Zgorzelec",
+    "W15"
+   ],
+   "60m Hürden Kinder W10 Hallenvierkampf": [
+    "Bahn",
+    "12:35 Finallauf 1 (Riege 1)",
+    "2",
+    "76",
+    "Dreja Lina",
+    "HSG Turbine Zittau",
+    "W10"
+   ],
+   "60m Hürden Kinder W11 Hallenvierkampf": [
+    "Bahn",
+    "12:50 Finallauf 1 (Riege 2)",
+    "2",
+    "155",
+    "Grüneberger Thea Elies",
+    "SG Freital-Weißig 1861",
+    "W11"
+   ],
+   "60m Hürden Jugend W12 Hallenfünfkampf": [
+    "Bahn",
+    "13:10 Finallauf 1 (Riege 5)",
+    "2",
+    "60",
+    "Süß Greta",
+    "Dresdner SC 1898",
+    "W12"
+   ],
+   "60m Hürden Jugend W13 Hallenfünfkampf": [
+    "Bahn",
+    "13:40 Finallauf 1 (Riege 6)",
+    "2",
+    "144",
+    "Thumann Marisa",
+    "SC Hoyerswerda",
+    "W13"
+   ],
+   "60m Hürden Jugend W14 Hallenfünfkampf": [
+    "Bahn",
+    "14:00 Finallauf 1 (Riege 9)",
+    "2",
+    "203",
+    "Mechelk Sarina",
+    "TV 1848 Bischofswerda",
+    "W14"
+   ],
+   "60m Hürden Jugend W15 Hallenfünfkampf": [
+    "Bahn",
+    "14:10 Finallauf 1 (Riege 10)",
+    "2",
+    "170",
+    "Richter Annika",
+    "SG Lok. Hainsberg",
+    "W15"
+   ],
+   "800m Kinder W10 Hallenvierkampf": [
+    "Bahn",
+    "14:45 Finallauf 1 (Riege 1)",
+    "1",
+    "32",
+    "Luncanu Celina Elena",
+    "Dresdner SC 1898",
+    "W10"
+   ],
+   "800m Kinder W11 Hallenvierkampf": [
+    "Bahn",
+    "15:00 Finallauf 1 (Riege 2)",
+    "1",
+    "67",
+    "Wolf Leoni",
+    "Dresdner SC 1898",
+    "W11"
+   ],
+   "800m Jugend W14 Hallenfünfkampf": [
+    "Bahn",
+    "15:35 Finallauf 1 (Riege 9)",
+    "1",
+    "203",
+    "Mechelk Sarina",
+    "TV 1848 Bischofswerda",
+    "W14"
+   ],
+   "800m Jugend W15 Hallenfünfkampf": [
+    "Bahn",
+    "15:45 Finallauf (Riege 10)",
+    "1",
+    "176",
+    "Schelzig Emma",
+    "SG Motor Wilsdruff",
+    "W15"
+   ],
+   "800m Jugend W12 Hallenfünfkampf": [
+    "Bahn",
+    "15:55 Finallauf 1 (Riege 5)",
+    "1",
+    "60",
+    "Süß Greta",
+    "Dresdner SC 1898",
+    "W12"
+   ],
+   "800m Jugend W13 Hallenfünfkampf": [
+    "Bahn",
+    "16:10 Finallauf 1 (Riege 6)",
+    "1",
+    "73",
+    "Weyrich Alma",
+    "Europamarathon Görlitz-Zgorzelec",
+    "W13"
+   ],
+   "Kugelstoß Jugend M12 Hallenfünfkampf": [
+    "Pos.",
+    "10:00 Finale (Riege 7)",
+    "1",
+    "21",
+    "Knappe Ludwig",
+    "Dresdner SC 1898",
+    "M12"
+   ],
+   "Kugelstoß Jugend M13 Hallenfünfkampf": [
+    "Pos.",
+    "11:00 Finale (Riege 8)",
+    "1",
+    "117",
+    "Schwarz Raphael",
+    "OSLV Bautzen",
+    "M13"
+   ],
+   "Weitsprung Zone 2 Kinder M10 Hallenvierkampf": [
+    "Pos.",
+    "11:45 Finale (Riege 3)",
+    "1",
+    "27",
+    "Kulke Jonah",
+    "Dresdner SC 1898",
+    "M10"
+   ],
+   "Weit 1 Jugend M14 Hallenfünfkampf": [
+    "Pos.",
+    "13:00 Finale (Riege 11)",
+    "1",
+    "103",
+    "Ullmann Phil",
+    "LSV Pirna",
+    "M14"
+   ],
+   "Weit 1 Jugend M15 Hallenfünfkampf": [
+    "Pos.",
+    "13:00 Finale (Riege 11)",
+    "1",
+    "85",
+    "Ullrich Emil",
+    "HSG Turbine Zittau",
+    "M15"
+   ],
+   "Weitsprung Zone 2 Kinder M11 Hallenvierkampf": [
+    "Pos.",
+    "13:00 Finale (Riege 4)",
+    "1",
+    "15",
+    "Haim Anton",
+    "Dresdner SC 1898",
+    "M11"
+   ],
+   "Weit 2 Jugend M12 Hallenfünfkampf": [
+    "Pos.",
+    "14:10 Finale (Riege 7)",
+    "1",
+    "52",
+    "Seidel Frank Ole",
+    "Dresdner SC 1898",
+    "M12"
+   ],
+   "Weit 1 Jugend M13 Hallenfünfkampf": [
+    "Pos.",
+    "15:15 Finale (Riege 8)",
+    "1",
+    "104",
+    "Urbanczyk Casimir",
+    "LSV Pirna",
+    "M13"
+   ],
+   "Kugelstoß Jugend M15 Hallenfünfkampf": [
+    "Pos.",
+    "15:25 Finale (Riege 11)",
+    "1",
+    "85",
+    "Ullrich Emil",
+    "HSG Turbine Zittau",
+    "M15"
+   ],
+   "Kugelstoß Jugend M14 Hallenfünfkampf": [
+    "Pos.",
+    "15:25 Finale (Riege 11)",
+    "1",
+    "103",
+    "Ullmann Phil",
+    "LSV Pirna",
+    "M14"
+   ],
+   "Weit 2 Jugend W14 Hallenfünfkampf": [
+    "Pos.",
+    "10:00 Finale (Riege 9)",
+    "1",
+    "164",
+    "Zieschang Jolina",
+    "SG Freital-Weißig 1861",
+    "W14"
+   ],
+   "Weit 1 Jugend W15 Hallenfünfkampf": [
+    "Pos.",
+    "10:00 Finale (Riege 10)",
+    "1",
+    "24",
+    "Krippendorf Laura",
+    "Dresdner SC 1898",
+    "W15"
+   ],
+   "Weitsprung Zone 2 Kinder W10 Hallenvierkampf": [
+    "Pos.",
+    "10:45 Finale (Riege 1)",
+    "1",
+    "136",
+    "Jahn Lotta",
+    "SC Hoyerswerda",
+    "W10"
+   ],
+   "Weitsprung Zone 1 Kinder W11 Hallenvierkampf": [
+    "Pos.",
+    "11:00 Finale (Riege 2)",
+    "1",
+    "29",
+    "Küster Charlotte",
+    "Dresdner SC 1898",
+    "W11"
+   ],
+   "Kugelstoß Jugend W13 Hallenfünfkampf": [
+    "Pos.",
+    "11:45 Finale (Riege 6)",
+    "1",
+    "44",
+    "Praus Alba",
+    "Dresdner SC 1898",
+    "W13"
+   ],
+   "Weit 1 Jugend W12 Hallenfünfkampf": [
+    "Pos.",
+    "11:55 Finale (Riege 5)",
+    "1",
+    "13",
+    "Graf Leonie",
+    "Dresdner SC 1898",
+    "W12"
+   ],
+   "Kugelstoß Jugend W14 Hallenfünfkampf": [
+    "Pos.",
+    "12:50 Finale (Riege 9)",
+    "1",
+    "192",
+    "Venus Helene",
+    "SV Motor Großenhain",
+    "W14"
+   ],
+   "Kugelstoß Jugend W15 Hallenfünfkampf": [
+    "Pos.",
+    "13:40 Finale (Riege 10)",
+    "1",
+    "24",
+    "Krippendorf Laura",
+    "Dresdner SC 1898",
+    "W15"
+   ],
+   "Weit 1 Jugend W13 Hallenfünfkampf": [
+    "Pos.",
+    "14:10 Finale (Riege 6)",
+    "1",
+    "156",
+    "Kretzschmar Aurelia-Amelie",
+    "SG Freital-Weißig 1861",
+    "W13"
+   ],
+   "Kugelstoß Jugend W12 Hallenfünfkampf": [
+    "Pos.",
+    "14:20 Finale (Riege 5)",
+    "1",
+    "162",
+    "Schöpal Celina",
+    "SG Freital-Weißig 1861",
+    "W12"
+   ]
+  },
+  "wind_eintraege": 0,
+  "wind": {},
+  "wettbewerbe": 68,
+  "mehrkaempfe": 12,
+  "teile_von_mehrkaempfen": 56,
+  "vorlaeufe": 0,
+  "gemeinsame": 0,
+  "klassen": [
+   "M15",
+   "W15",
+   "M14",
+   "W14",
+   "M13",
+   "W13",
+   "M12",
+   "W12",
+   "M11",
+   "W11",
+   "M10",
+   "W10"
+  ],
+  "ergebniszeilen": 1137,
+  "meldungen": 1182,
+  "staffeln": 0,
+  "offiziell": 68,
+  "disziplinen": [
+   "50m",
+   "60m",
+   "60m Hürden",
+   "800m",
+   "Hallenfünfkampf",
+   "Hallenvierkampf",
+   "Kugelstoß",
+   "Weit 1",
+   "Weit 2",
+   "Weitsprung Zone 1",
+   "Weitsprung Zone 2"
+  ],
+  "sieger": {
+   "Hallenvierkampf Kinder M11 M11": [
+    "Jacob Seth Valentin",
+    "Dresdner SC 1898",
+    "1.487 Pkt.",
+    [
+     "8,28 (325)",
+     "11,37 (399)",
+     "4,13 (402)",
+     "2:51,94 (361)"
+    ]
+   ],
+   "Hallenvierkampf Kinder M10 M10": [
+    "Herzer Arthur",
+    "Dresdner SC 1898",
+    "1.622 Pkt.",
+    [
+     "7,76 (384)",
+     "4,40 (432)",
+     "11,09 (423)",
+     "2:46,93 (383)"
+    ]
+   ],
+   "Hallenfünfkampf Jugend M15 M15": [
+    "Bär Emil",
+    "Europamarathon Görlitz-Zgorzelec",
+    "2.654 Pkt.",
+    [
+     "7,41 (609)",
+     "5,51 (546)",
+     "9,62 (570)",
+     "9,53 (449)",
+     "2:27,62 (480)"
+    ]
+   ],
+   "Hallenfünfkampf Jugend M14 M14": [
+    "Prescher Manuel",
+    "HSV 1923 Pulsnitz",
+    "2.053 Pkt.",
+    [
+     "8,77 (412)",
+     "4,09 (398)",
+     "10,80 (449)",
+     "9,17 (433)",
+     "2:51,91 (361)"
+    ]
+   ],
+   "Hallenfünfkampf Jugend M13 M13": [
+    "Schwarz Raphael",
+    "OSLV Bautzen",
+    "2.020 Pkt.",
+    [
+     "5,70 (260)",
+     "8,72 (419)",
+     "10,13 (514)",
+     "4,32 (423)",
+     "2:42,37 (404)"
+    ]
+   ],
+   "Hallenfünfkampf Jugend M12 M12": [
+    "Knappe Ludwig",
+    "Dresdner SC 1898",
+    "2.290 Pkt.",
+    [
+     "9,05 (427)",
+     "8,64 (429)",
+     "9,99 (529)",
+     "4,80 (475)",
+     "2:36,97 (430)"
+    ]
+   ],
+   "Hallenvierkampf Kinder W11 W11": [
+    "Küster Charlotte",
+    "Dresdner SC 1898",
+    "1.670 Pkt.",
+    [
+     "8,14 (377)",
+     "4,00 (435)",
+     "11,07 (485)",
+     "3:00,22 (373)"
+    ]
+   ],
+   "Hallenvierkampf Kinder W10 W10": [
+    "Timm Malina",
+    "Dresdner SC 1898",
+    "1.544 Pkt.",
+    [
+     "8,17 (374)",
+     "3,66 (394)",
+     "12,07 (419)",
+     "3:04,45 (357)"
+    ]
+   ],
+   "Hallenfünfkampf Jugend W15 W15": [
+    "Schelzig Emma",
+    "SG Motor Wilsdruff",
+    "2.391 Pkt.",
+    [
+     "4,64 (509)",
+     "8,56 (499)",
+     "7,74 (377)",
+     "10,26 (548)",
+     "2:40,42 (458)"
+    ]
+   ],
+   "Hallenfünfkampf Jugend W14 W14": [
+    "Gerisch Heidi",
+    "SG Freital-Weißig 1861",
+    "2.576 Pkt.",
+    [
+     "4,97 (546)",
+     "8,41 (517)",
+     "10,35 (486)",
+     "9,57 (610)",
+     "2:49,30 (417)"
+    ]
+   ],
+   "Hallenfünfkampf Jugend W13 W13": [
+    "Mitschke Serafina",
+    "OSLV Bautzen",
+    "2.361 Pkt.",
+    [
+     "8,66 (487)",
+     "7,73 (377)",
+     "10,26 (548)",
+     "4,86 (534)",
+     "2:49,86 (415)"
+    ]
+   ],
+   "Hallenfünfkampf Jugend W12 W12": [
+    "Pollack Emma",
+    "HSV 1923 Pulsnitz",
+    "2.285 Pkt.",
+    [
+     "8,54 (501)",
+     "4,29 (470)",
+     "10,19 (554)",
+     "7,46 (364)",
+     "2:54,38 (396)"
+    ]
+   ],
+   "50m Kinder M10 Hallenvierkampf M10": [
+    "Herzer Arthur",
+    "Dresdner SC 1898",
+    "7,76",
+    []
+   ],
+   "50m Kinder M11 Hallenvierkampf M11": [
+    "Raetsch Glenn",
+    "Europamarathon Görlitz-Zgorzelec",
+    "8,00",
+    []
+   ],
+   "60m Jugend M14 Hallenfünfkampf M14": [
+    "Timmer Okke",
+    "Post SV Dresden",
+    "8,45",
+    []
+   ],
+   "60m Jugend M15 Hallenfünfkampf M15": [
+    "Bär Emil",
+    "Europamarathon Görlitz-Zgorzelec",
+    "7,41",
+    []
+   ],
+   "60m Jugend M12 Hallenfünfkampf M12": [
+    "Briesofsky Paul",
+    "TSV Cossebaude",
+    "8,53",
+    []
+   ],
+   "60m Jugend M13 Hallenfünfkampf M13": [
+    "Schwarz Raphael",
+    "OSLV Bautzen",
+    "8,72",
+    []
+   ],
+   "60m Hürden Kinder M11 Hallenvierkampf M11": [
+    "Jacob Seth Valentin",
+    "Dresdner SC 1898",
+    "11,37",
+    []
+   ],
+   "60m Hürden Kinder M10 Hallenvierkampf M10": [
+    "Herzer Arthur",
+    "Dresdner SC 1898",
+    "11,09",
+    []
+   ],
+   "60m Hürden Jugend M12 Hallenfünfkampf M12": [
+    "Knappe Ludwig",
+    "Dresdner SC 1898",
+    "9,99",
+    []
+   ],
+   "60m Hürden Jugend M13 Hallenfünfkampf M13": [
+    "Schwarz Raphael",
+    "OSLV Bautzen",
+    "10,13",
+    []
+   ],
+   "60m Hürden Jugend M14 Hallenfünfkampf M14": [
+    "Berger Anton",
+    "Post SV Dresden",
+    "10,75",
+    []
+   ],
+   "60m Hürden Jugend M15 Hallenfünfkampf M15": [
+    "Bär Emil",
+    "Europamarathon Görlitz-Zgorzelec",
+    "9,62",
+    []
+   ],
+   "800m Kinder M10 Hallenvierkampf M10": [
+    "Polakowski Oskar",
+    "Dresdner SC 1898",
+    "2:44,72",
+    []
+   ],
+   "800m Kinder M11 Hallenvierkampf M11": [
+    "König Milan",
+    "Europamarathon Görlitz-Zgorzelec",
+    "2:48,94",
+    []
+   ],
+   "800m Jugend M12 Hallenfünfkampf M12": [
+    "Knappe Ludwig",
+    "Dresdner SC 1898",
+    "2:36,97",
+    []
+   ],
+   "800m Jugend M13 Hallenfünfkampf M13": [
+    "Ullrich Steve",
+    "Dresdner SC 1898",
+    "2:36,13",
+    []
+   ],
+   "800m Jugend M15 Hallenfünfkampf M15": [
+    "Thomas Jonte",
+    "TV 1848 Bischofswerda",
+    "2:21,47",
+    []
+   ],
+   "800m Jugend M14 Hallenfünfkampf M14": [
+    "Ullmann Phil",
+    "LSV Pirna",
+    "2:38,12",
+    []
+   ],
+   "50m Kinder W10 Hallenvierkampf W10": [
+    "Barth Runa",
+    "SG Motor Wilsdruff",
+    "7,95",
+    []
+   ],
+   "50m Kinder W11 Hallenvierkampf W11": [
+    "Jungnickel Mathilda",
+    "TSV Großschönau",
+    "7,96",
+    []
+   ],
+   "60m Jugend W13 Hallenfünfkampf W13": [
+    "Thumann Marisa",
+    "SC Hoyerswerda",
+    "8,52",
+    []
+   ],
+   "60m Jugend W12 Hallenfünfkampf W12": [
+    "Pollack Emma",
+    "HSV 1923 Pulsnitz",
+    "8,54",
+    []
+   ],
+   "60m Jugend W14 Hallenfünfkampf W14": [
+    "Gerisch Heidi",
+    "SG Freital-Weißig 1861",
+    "8,41",
+    []
+   ],
+   "60m Jugend W15 Hallenfünfkampf W15": [
+    "Schelzig Emma",
+    "SG Motor Wilsdruff",
+    "8,56",
+    []
+   ],
+   "60m Hürden Kinder W10 Hallenvierkampf W10": [
+    "Weiß Valentina",
+    "Dresdner SC 1898",
+    "12,05",
+    []
+   ],
+   "60m Hürden Kinder W11 Hallenvierkampf W11": [
+    "Küster Charlotte",
+    "Dresdner SC 1898",
+    "11,07",
+    []
+   ],
+   "60m Hürden Jugend W12 Hallenfünfkampf W12": [
+    "Pollack Emma",
+    "HSV 1923 Pulsnitz",
+    "10,19",
+    []
+   ],
+   "60m Hürden Jugend W13 Hallenfünfkampf W13": [
+    "Noatsch Lara",
+    "SG Freital-Weißig 1861",
+    "10,13",
+    []
+   ],
+   "60m Hürden Jugend W14 Hallenfünfkampf W14": [
+    "Gerisch Heidi",
+    "SG Freital-Weißig 1861",
+    "9,57",
+    []
+   ],
+   "60m Hürden Jugend W15 Hallenfünfkampf W15": [
+    "Schelzig Emma",
+    "SG Motor Wilsdruff",
+    "10,26",
+    []
+   ],
+   "800m Kinder W10 Hallenvierkampf W10": [
+    "Timm Malina",
+    "Dresdner SC 1898",
+    "3:04,45",
+    []
+   ],
+   "800m Kinder W11 Hallenvierkampf W11": [
+    "Teichgräber Lucy",
+    "HSG Turbine Zittau",
+    "2:48,76",
+    []
+   ],
+   "800m Jugend W14 Hallenfünfkampf W14": [
+    "Bohry Annabell",
+    "SG Großröhrsdorf",
+    "2:44,22",
+    []
+   ],
+   "800m Jugend W15 Hallenfünfkampf W15": [
+    "Schelzig Emma",
+    "SG Motor Wilsdruff",
+    "2:40,42",
+    []
+   ],
+   "800m Jugend W12 Hallenfünfkampf W12": [
+    "Zönnchen Mila-Sofie",
+    "Dresdner SC 1898",
+    "2:50,82",
+    []
+   ],
+   "800m Jugend W13 Hallenfünfkampf W13": [
+    "Mitschke Serafina",
+    "OSLV Bautzen",
+    "2:49,86",
+    []
+   ],
+   "Kugelstoß Jugend M12 Hallenfünfkampf M12": [
+    "Knappe Ludwig",
+    "Dresdner SC 1898",
+    "9,05",
+    []
+   ],
+   "Kugelstoß Jugend M13 Hallenfünfkampf M13": [
+    "Göbel David-Louis",
+    "SG Freital-Weißig 1861",
+    "10,73",
+    []
+   ],
+   "Weitsprung Zone 2 Kinder M10 Hallenvierkampf M10": [
+    "Herzer Arthur",
+    "Dresdner SC 1898",
+    "4,40",
+    []
+   ],
+   "Weit 1 Jugend M14 Hallenfünfkampf M14": [
+    "Berger Anton",
+    "Post SV Dresden",
+    "4,30",
+    []
+   ],
+   "Weit 1 Jugend M15 Hallenfünfkampf M15": [
+    "Bär Emil",
+    "Europamarathon Görlitz-Zgorzelec",
+    "5,51",
+    []
+   ],
+   "Weitsprung Zone 2 Kinder M11 Hallenvierkampf M11": [
+    "Jacob Seth Valentin",
+    "Dresdner SC 1898",
+    "4,13",
+    []
+   ],
+   "Weit 2 Jugend M12 Hallenfünfkampf M12": [
+    "Knappe Ludwig",
+    "Dresdner SC 1898",
+    "4,80",
+    []
+   ],
+   "Weit 1 Jugend M13 Hallenfünfkampf M13": [
+    "Schmunk Cuno",
+    "Dresdner SC 1898",
+    "4,60",
+    []
+   ],
+   "Kugelstoß Jugend M15 Hallenfünfkampf M15": [
+    "Bär Emil",
+    "Europamarathon Görlitz-Zgorzelec",
+    "9,53",
+    []
+   ],
+   "Kugelstoß Jugend M14 Hallenfünfkampf M14": [
+    "Prescher Manuel",
+    "HSV 1923 Pulsnitz",
+    "9,17",
+    []
+   ],
+   "Weit 2 Jugend W14 Hallenfünfkampf W14": [
+    "Gerisch Heidi",
+    "SG Freital-Weißig 1861",
+    "4,97",
+    []
+   ],
+   "Weit 1 Jugend W15 Hallenfünfkampf W15": [
+    "Schelzig Emma",
+    "SG Motor Wilsdruff",
+    "4,64",
+    []
+   ],
+   "Weitsprung Zone 2 Kinder W10 Hallenvierkampf W10": [
+    "Will Hazel",
+    "OSLV Bautzen",
+    "3,77",
+    []
+   ],
+   "Weitsprung Zone 1 Kinder W11 Hallenvierkampf W11": [
+    "Küster Charlotte",
+    "Dresdner SC 1898",
+    "4,00",
+    []
+   ],
+   "Kugelstoß Jugend W13 Hallenfünfkampf W13": [
+    "Benick Valentina",
+    "SG Großröhrsdorf",
+    "10,34",
+    []
+   ],
+   "Weit 1 Jugend W12 Hallenfünfkampf W12": [
+    "Richter Luna",
+    "Dresdner SC 1898",
+    "4,34",
+    []
+   ],
+   "Kugelstoß Jugend W14 Hallenfünfkampf W14": [
+    "Gerisch Heidi",
+    "SG Freital-Weißig 1861",
+    "10,35",
+    []
+   ],
+   "Kugelstoß Jugend W15 Hallenfünfkampf W15": [
+    "Richter Annika",
+    "SG Lok. Hainsberg",
+    "8,20",
+    []
+   ],
+   "Weit 1 Jugend W13 Hallenfünfkampf W13": [
+    "Mitschke Serafina",
+    "OSLV Bautzen",
+    "4,86",
+    []
+   ],
+   "Kugelstoß Jugend W12 Hallenfünfkampf W12": [
+    "Schöpal Celina",
+    "SG Freital-Weißig 1861",
+    "7,86",
+    []
+   ]
+  },
+  "erste_meldung": {
+   "Hallenvierkampf Kinder M11": [
+    "70",
+    "König Milan",
+    "Europamarathon Görlitz-Zgorzelec",
+    "1162",
+    "M11",
+    false
+   ],
+   "Hallenvierkampf Kinder M10": [
+    "80",
+    "Hänke Jonas",
+    "HSG Turbine Zittau",
+    "1248",
+    "M10",
+    false
+   ],
+   "Hallenfünfkampf Jugend M15": [
+    "69",
+    "Bär Emil",
+    "Europamarathon Görlitz-Zgorzelec",
+    "2471",
+    "M15",
+    false
+   ],
+   "Hallenfünfkampf Jugend M14": [
+    "187",
+    "Nitzsche Nick",
+    "SV Elbland Coswig-Meißen",
+    "1991",
+    "M14",
+    false
+   ],
+   "Hallenfünfkampf Jugend M13": [
+    "37",
+    "Müller Jakob",
+    "Dresdner SC 1898",
+    "2160",
+    "M13",
+    false
+   ],
+   "Hallenfünfkampf Jugend M12": [
+    "193",
+    "Briesofsky Paul",
+    "TSV Cossebaude",
+    "2054",
+    "M12",
+    false
+   ],
+   "Hallenvierkampf Kinder W11": [
+    "84",
+    "Teichgräber Lucy",
+    "HSG Turbine Zittau",
+    "1467",
+    "W11",
+    false
+   ],
+   "Hallenvierkampf Kinder W10": [
+    "172",
+    "Barth Runa",
+    "SG Motor Wilsdruff",
+    "1467",
+    "W10",
+    false
+   ],
+   "Hallenfünfkampf Jugend W15": [
+    "170",
+    "Richter Annika",
+    "SG Lok. Hainsberg",
+    "2128",
+    "W15",
+    false
+   ],
+   "Hallenfünfkampf Jugend W14": [
+    "153",
+    "Gerisch Heidi",
+    "SG Freital-Weißig 1861",
+    "2640",
+    "W14",
+    false
+   ],
+   "Hallenfünfkampf Jugend W13": [
+    "58",
+    "Springerova Karin",
+    "Dresdner SC 1898",
+    "2341",
+    "W13",
+    false
+   ],
+   "Hallenfünfkampf Jugend W12": [
+    "194",
+    "Schebiella Emilia",
+    "TSV Cossebaude",
+    "2236",
+    "W12",
+    false
+   ],
+   "50m Kinder M10 Hallenvierkampf": [
+    "2",
+    "Almeroth Ole",
+    "Dresdner SC 1898",
+    "",
+    "M10",
+    false
+   ],
+   "50m Kinder M11 Hallenvierkampf": [
+    "15",
+    "Haim Anton",
+    "Dresdner SC 1898",
+    "",
+    "M11",
+    false
+   ],
+   "60m Jugend M14 Hallenfünfkampf": [
+    "95",
+    "Prescher Manuel",
+    "HSV 1923 Pulsnitz",
+    "",
+    "M14",
+    false
+   ],
+   "60m Jugend M15 Hallenfünfkampf": [
+    "69",
+    "Bär Emil",
+    "Europamarathon Görlitz-Zgorzelec",
+    "",
+    "M15",
+    false
+   ],
+   "60m Jugend M12 Hallenfünfkampf": [
+    "11",
+    "Gaumnitz Mats",
+    "Dresdner SC 1898",
+    "",
+    "M12",
+    false
+   ],
+   "60m Jugend M13 Hallenfünfkampf": [
+    "14",
+    "Haase Max",
+    "Dresdner SC 1898",
+    "",
+    "M13",
+    false
+   ],
+   "60m Hürden Kinder M11 Hallenvierkampf": [
+    "15",
+    "Haim Anton",
+    "Dresdner SC 1898",
+    "",
+    "M11",
+    false
+   ],
+   "60m Hürden Kinder M10 Hallenvierkampf": [
+    "2",
+    "Almeroth Ole",
+    "Dresdner SC 1898",
+    "",
+    "M10",
+    false
+   ],
+   "60m Hürden Jugend M12 Hallenfünfkampf": [
+    "11",
+    "Gaumnitz Mats",
+    "Dresdner SC 1898",
+    "",
+    "M12",
+    false
+   ],
+   "60m Hürden Jugend M13 Hallenfünfkampf": [
+    "14",
+    "Haase Max",
+    "Dresdner SC 1898",
+    "",
+    "M13",
+    false
+   ],
+   "60m Hürden Jugend M14 Hallenfünfkampf": [
+    "95",
+    "Prescher Manuel",
+    "HSV 1923 Pulsnitz",
+    "",
+    "M14",
+    false
+   ],
+   "60m Hürden Jugend M15 Hallenfünfkampf": [
+    "69",
+    "Bär Emil",
+    "Europamarathon Görlitz-Zgorzelec",
+    "",
+    "M15",
+    false
+   ],
+   "800m Kinder M10 Hallenvierkampf": [
+    "2",
+    "Almeroth Ole",
+    "Dresdner SC 1898",
+    "",
+    "M10",
+    false
+   ],
+   "800m Kinder M11 Hallenvierkampf": [
+    "15",
+    "Haim Anton",
+    "Dresdner SC 1898",
+    "",
+    "M11",
+    false
+   ],
+   "800m Jugend M12 Hallenfünfkampf": [
+    "11",
+    "Gaumnitz Mats",
+    "Dresdner SC 1898",
+    "",
+    "M12",
+    false
+   ],
+   "800m Jugend M13 Hallenfünfkampf": [
+    "14",
+    "Haase Max",
+    "Dresdner SC 1898",
+    "",
+    "M13",
+    false
+   ],
+   "800m Jugend M15 Hallenfünfkampf": [
+    "69",
+    "Bär Emil",
+    "Europamarathon Görlitz-Zgorzelec",
+    "",
+    "M15",
+    false
+   ],
+   "800m Jugend M14 Hallenfünfkampf": [
+    "95",
+    "Prescher Manuel",
+    "HSV 1923 Pulsnitz",
+    "",
+    "M14",
+    false
+   ],
+   "50m Kinder W10 Hallenvierkampf": [
+    "12",
+    "Götze Fritzi",
+    "Dresdner SC 1898",
+    "",
+    "W10",
+    false
+   ],
+   "50m Kinder W11 Hallenvierkampf": [
+    "6",
+    "Cerhova Anna",
+    "Dresdner SC 1898",
+    "",
+    "W11",
+    false
+   ],
+   "60m Jugend W13 Hallenfünfkampf": [
+    "4",
+    "Borchel Charlotte",
+    "Dresdner SC 1898",
+    "",
+    "W13",
+    false
+   ],
+   "60m Jugend W12 Hallenfünfkampf": [
+    "1",
+    "Schöpke Marlene",
+    "ASV Vorwärts Rothenburg",
+    "",
+    "W12",
+    false
+   ],
+   "60m Jugend W14 Hallenfünfkampf": [
+    "99",
+    "Adler Jasmin",
+    "LSV Pirna",
+    "",
+    "W14",
+    false
+   ],
+   "60m Jugend W15 Hallenfünfkampf": [
+    "20",
+    "Kießner Marit",
+    "Dresdner SC 1898",
+    "",
+    "W15",
+    false
+   ],
+   "60m Hürden Kinder W10 Hallenvierkampf": [
+    "12",
+    "Götze Fritzi",
+    "Dresdner SC 1898",
+    "",
+    "W10",
+    false
+   ],
+   "60m Hürden Kinder W11 Hallenvierkampf": [
+    "6",
+    "Cerhova Anna",
+    "Dresdner SC 1898",
+    "",
+    "W11",
+    false
+   ],
+   "60m Hürden Jugend W12 Hallenfünfkampf": [
+    "1",
+    "Schöpke Marlene",
+    "ASV Vorwärts Rothenburg",
+    "",
+    "W12",
+    false
+   ],
+   "60m Hürden Jugend W13 Hallenfünfkampf": [
+    "4",
+    "Borchel Charlotte",
+    "Dresdner SC 1898",
+    "",
+    "W13",
+    false
+   ],
+   "60m Hürden Jugend W14 Hallenfünfkampf": [
+    "99",
+    "Adler Jasmin",
+    "LSV Pirna",
+    "",
+    "W14",
+    false
+   ],
+   "60m Hürden Jugend W15 Hallenfünfkampf": [
+    "20",
+    "Kießner Marit",
+    "Dresdner SC 1898",
+    "",
+    "W15",
+    false
+   ],
+   "800m Kinder W10 Hallenvierkampf": [
+    "12",
+    "Götze Fritzi",
+    "Dresdner SC 1898",
+    "",
+    "W10",
+    false
+   ],
+   "800m Kinder W11 Hallenvierkampf": [
+    "6",
+    "Cerhova Anna",
+    "Dresdner SC 1898",
+    "",
+    "W11",
+    false
+   ],
+   "800m Jugend W14 Hallenfünfkampf": [
+    "99",
+    "Adler Jasmin",
+    "LSV Pirna",
+    "",
+    "W14",
+    false
+   ],
+   "800m Jugend W15 Hallenfünfkampf": [
+    "20",
+    "Kießner Marit",
+    "Dresdner SC 1898",
+    "",
+    "W15",
+    false
+   ],
+   "800m Jugend W12 Hallenfünfkampf": [
+    "1",
+    "Schöpke Marlene",
+    "ASV Vorwärts Rothenburg",
+    "",
+    "W12",
+    false
+   ],
+   "800m Jugend W13 Hallenfünfkampf": [
+    "4",
+    "Borchel Charlotte",
+    "Dresdner SC 1898",
+    "",
+    "W13",
+    false
+   ],
+   "Kugelstoß Jugend M12 Hallenfünfkampf": [
+    "11",
+    "Gaumnitz Mats",
+    "Dresdner SC 1898",
+    "",
+    "M12",
+    false
+   ],
+   "Kugelstoß Jugend M13 Hallenfünfkampf": [
+    "14",
+    "Haase Max",
+    "Dresdner SC 1898",
+    "",
+    "M13",
+    false
+   ],
+   "Weitsprung Zone 2 Kinder M10 Hallenvierkampf": [
+    "2",
+    "Almeroth Ole",
+    "Dresdner SC 1898",
+    "",
+    "M10",
+    false
+   ],
+   "Weit 1 Jugend M14 Hallenfünfkampf": [
+    "95",
+    "Prescher Manuel",
+    "HSV 1923 Pulsnitz",
+    "",
+    "M14",
+    false
+   ],
+   "Weit 1 Jugend M15 Hallenfünfkampf": [
+    "69",
+    "Bär Emil",
+    "Europamarathon Görlitz-Zgorzelec",
+    "",
+    "M15",
+    false
+   ],
+   "Weitsprung Zone 2 Kinder M11 Hallenvierkampf": [
+    "15",
+    "Haim Anton",
+    "Dresdner SC 1898",
+    "",
+    "M11",
+    false
+   ],
+   "Weit 2 Jugend M12 Hallenfünfkampf": [
+    "11",
+    "Gaumnitz Mats",
+    "Dresdner SC 1898",
+    "",
+    "M12",
+    false
+   ],
+   "Weit 1 Jugend M13 Hallenfünfkampf": [
+    "14",
+    "Haase Max",
+    "Dresdner SC 1898",
+    "",
+    "M13",
+    false
+   ],
+   "Kugelstoß Jugend M15 Hallenfünfkampf": [
+    "69",
+    "Bär Emil",
+    "Europamarathon Görlitz-Zgorzelec",
+    "",
+    "M15",
+    false
+   ],
+   "Kugelstoß Jugend M14 Hallenfünfkampf": [
+    "95",
+    "Prescher Manuel",
+    "HSV 1923 Pulsnitz",
+    "",
+    "M14",
+    false
+   ],
+   "Weit 2 Jugend W14 Hallenfünfkampf": [
+    "99",
+    "Adler Jasmin",
+    "LSV Pirna",
+    "",
+    "W14",
+    false
+   ],
+   "Weit 1 Jugend W15 Hallenfünfkampf": [
+    "20",
+    "Kießner Marit",
+    "Dresdner SC 1898",
+    "",
+    "W15",
+    false
+   ],
+   "Weitsprung Zone 2 Kinder W10 Hallenvierkampf": [
+    "12",
+    "Götze Fritzi",
+    "Dresdner SC 1898",
+    "",
+    "W10",
+    false
+   ],
+   "Weitsprung Zone 1 Kinder W11 Hallenvierkampf": [
+    "6",
+    "Cerhova Anna",
+    "Dresdner SC 1898",
+    "",
+    "W11",
+    false
+   ],
+   "Kugelstoß Jugend W13 Hallenfünfkampf": [
+    "4",
+    "Borchel Charlotte",
+    "Dresdner SC 1898",
+    "",
+    "W13",
+    false
+   ],
+   "Weit 1 Jugend W12 Hallenfünfkampf": [
+    "1",
+    "Schöpke Marlene",
+    "ASV Vorwärts Rothenburg",
+    "",
+    "W12",
+    false
+   ],
+   "Kugelstoß Jugend W14 Hallenfünfkampf": [
+    "99",
+    "Adler Jasmin",
+    "LSV Pirna",
+    "",
+    "W14",
+    false
+   ],
+   "Kugelstoß Jugend W15 Hallenfünfkampf": [
+    "20",
+    "Kießner Marit",
+    "Dresdner SC 1898",
+    "",
+    "W15",
+    false
+   ],
+   "Weit 1 Jugend W13 Hallenfünfkampf": [
+    "4",
+    "Borchel Charlotte",
+    "Dresdner SC 1898",
+    "",
+    "W13",
+    false
+   ],
+   "Kugelstoß Jugend W12 Hallenfünfkampf": [
+    "1",
+    "Schöpke Marlene",
+    "ASV Vorwärts Rothenburg",
+    "",
+    "W12",
+    false
+   ]
+  },
+  "modus": "fertig",
+  "warnungen": []
+ },
+ "19600": {
+  "wettkampf": "06. - 07. Jun 2026 Hessische Meisterschaften der Jugend U20/U18 + Bahngehen - Fulda",
+  "startlisten": 38,
+  "startlisten_eintraege": 451,
+  "startlisten_ohne_klasse": 0,
+  "erste_startliste": {
+   "3000m Männliche Jugend U20 Zeitläufe": [
+    "Bahn",
+    "11:00 Zeitlauf",
+    "1",
+    "96",
+    "Becker Rasmus",
+    "SG Egelsbach 1874 e.V.",
+    "MJU20"
+   ],
+   "100m Männliche Jugend U18 Vorläufe": [
+    "Bahn",
+    "11:30 Vorlauf 1",
+    "2",
+    "439",
+    "Herdt Roman",
+    "TV Wetzlar",
+    "MJU18"
+   ],
+   "100m Männliche Jugend U20 Vorläufe": [
+    "Bahn",
+    "12:10 Vorlauf 1",
+    "1",
+    "158",
+    "Tille Tim Benjamin",
+    "Eintracht Frankfurt e.V.",
+    "MJU20"
+   ],
+   "100m Männliche Jugend U18 Zwischenläufe": [
+    "Bahn",
+    "12:45 Zwischenlauf 1",
+    "1",
+    "199",
+    "Dördelmann Bruno",
+    "TV Friedrichstein",
+    "MJU18"
+   ],
+   "100m Männliche Jugend U20 AB-Finale": [
+    "Bahn",
+    "13:12 A Finale",
+    "1",
+    "285",
+    "Sterkenburg Neal",
+    "TV 1844 Idstein j. P.",
+    "MJU20"
+   ],
+   "100m Männliche Jugend U18 Finale": [
+    "Bahn",
+    "13:50 Finallauf",
+    "1",
+    "456",
+    "Geppert Georg",
+    "Wiesbadener LV",
+    "MJU18"
+   ],
+   "1500m Männliche Jugend U18 Zeitläufe": [
+    "Bahn",
+    "14:30 Zeitlauf",
+    "1",
+    "259",
+    "Opper Tim",
+    "SSC Hanau-Rodenbach",
+    "MJU18"
+   ],
+   "1500m Männliche Jugend U20 Zeitläufe": [
+    "Bahn",
+    "15:00 Zeitlauf",
+    "1",
+    "324",
+    "Wicke Aaron",
+    "MT Melsungen",
+    "MJU20"
+   ],
+   "400m Männliche Jugend U18 Zeitläufe": [
+    "Bahn",
+    "15:20 Zeitlauf 1",
+    "4",
+    "455",
+    "Geiger David Sebastian",
+    "Wiesbadener LV",
+    "MJU18"
+   ],
+   "400m Männliche Jugend U20 Zeitläufe": [
+    "Bahn",
+    "15:40 Zeitlauf",
+    "4",
+    "429",
+    "Gerstengarbe Tom",
+    "LG Wettenberg",
+    "MJU20"
+   ],
+   "4x100m Männliche Jugend U18 Zeitläufe": [
+    "Bahn",
+    "16:10 Zeitlauf",
+    "4",
+    "",
+    "Eintracht Frankfurt M18",
+    "Eintracht Frankfurt",
+    "MJU18"
+   ],
+   "4x100m Männliche Jugend U20 Zeitläufe": [
+    "Bahn",
+    "16:45 Zeitlauf",
+    "4",
+    "",
+    "StG Darmstadt/Gelnhausen/Wehrheim",
+    "StG Darmstadt/Gelnhausen/Wehrheim",
+    "MJU20"
+   ],
+   "3000m Weibliche Jugend U20 Zeitläufe": [
+    "Bahn",
+    "10:30 Zeitlauf",
+    "1",
+    "197",
+    "Zülch Naima",
+    "TV Friedrichstein",
+    "WJU20"
+   ],
+   "100m Weibliche Jugend U18 Vorläufe": [
+    "Bahn",
+    "11:45 Vorlauf 1",
+    "2",
+    "389",
+    "Cakovic Saida",
+    "SG Schlüchtern",
+    "WJU18"
+   ],
+   "100m Weibliche Jugend U20 Vorläufe": [
+    "Bahn",
+    "12:25 Vorlauf 1",
+    "1",
+    "211",
+    "Indset Hannah",
+    "TV Gelnhausen",
+    "WJU20"
+   ],
+   "100m Weibliche Jugend U18 Zwischenläufe": [
+    "Bahn",
+    "12:55 Zwischenlauf 1",
+    "1",
+    "363",
+    "Gerhold Clea",
+    "LG Reinhardswald",
+    "WJU18"
+   ],
+   "100m Weibliche Jugend U20 AB-Finale": [
+    "Bahn",
+    "13:22 A Finale",
+    "1",
+    "28",
+    "Horne Jasmin",
+    "LG Bad Soden/Neuenhain",
+    "WJU20"
+   ],
+   "100m Weibliche Jugend U18 Finale": [
+    "Bahn",
+    "13:55 Finallauf",
+    "1",
+    "35",
+    "Boukhoutta Laya",
+    "GSV Eintracht Baunatal",
+    "WJU18"
+   ],
+   "1500m WJU20, WJU18 Zeitläufe": [
+    "Bahn",
+    "14:50 Zeitlauf",
+    "1",
+    "275",
+    "Sattler Hannah",
+    "Hünfelder SV",
+    "WJU18"
+   ],
+   "400m Weibliche Jugend U18 Zeitläufe": [
+    "Bahn",
+    "15:30 Zeitlauf 1",
+    "2",
+    "192",
+    "Margraf Leonie",
+    "TSV 1885 Friedberg-Fauerbach e.V.",
+    "WJU18"
+   ],
+   "400m Weibliche Jugend U20 Zeitläufe": [
+    "Bahn",
+    "15:50 Zeitlauf",
+    "3",
+    "46",
+    "Harjes Nele",
+    "LG VfL/SSG Bensheim",
+    "WJU20"
+   ],
+   "4x100m Weibliche Jugend U18 Zeitläufe": [
+    "Bahn",
+    "16:20 Zeitlauf 1",
+    "3",
+    "",
+    "StG Oberes Kinzigtal 1",
+    "StG Oberes Kinzigtal",
+    "WJU18"
+   ],
+   "4x100m Weibliche Jugend U20 Zeitläufe": [
+    "Bahn",
+    "16:35 Zeitlauf",
+    "4",
+    "",
+    "LG Bad Soden/Neuenhain",
+    "LG Bad Soden/Neuenhain",
+    "WJU20"
+   ],
+   "4x400m Frauen Zeitläufe": [
+    "Bahn",
+    "17:00 Zeitlauf",
+    "5",
+    "",
+    "LG Bad Soden/Neuenhain 2",
+    "LG Bad Soden/Neuenhain",
+    "W"
+   ],
+   "Diskuswurf Männliche Jugend U18 Vor/Endkampf": [
+    "Pos.",
+    "11:00 Finale",
+    "1",
+    "166",
+    "Lozancic Gabriel",
+    "Eintracht Frankfurt e.V.",
+    "MJU18"
+   ],
+   "Hochsprung Männliche Jugend U18 Finale": [
+    "Pos.",
+    "12:15 Finale",
+    "1",
+    "89",
+    "Ludwig Keanu Liam",
+    "TV Echzell",
+    "MJU18"
+   ],
+   "Diskuswurf Männliche Jugend U20 Vor/Endkampf": [
+    "Pos.",
+    "12:30 Finale",
+    "1",
+    "220",
+    "Mänecke Elias",
+    "TV Gelnhausen",
+    "MJU20"
+   ],
+   "Weitsprung Männliche Jugend U18 Vor/Endkampf": [
+    "Pos.",
+    "14:15 Finale",
+    "1",
+    "398",
+    "Seck Jayden Luca",
+    "LSG Goldener Grund Selters/Ts.",
+    "MJU18"
+   ],
+   "Kugelstoß Männliche Jugend U18 Vor/Endkampf": [
+    "Pos.",
+    "14:45 Finale",
+    "1",
+    "367",
+    "Schunck Karl",
+    "LG Reinhardswald",
+    "MJU18"
+   ],
+   "Kugelstoß Männliche Jugend U20 Vor/Endkampf": [
+    "Pos.",
+    "14:45 Finale",
+    "1",
+    "220",
+    "Mänecke Elias",
+    "TV Gelnhausen",
+    "MJU20"
+   ],
+   "Weitsprung Männliche Jugend U20 Vor/Endkampf": [
+    "Pos.",
+    "16:00 Finale",
+    "1",
+    "289",
+    "Apostel Ricardo",
+    "LAV Kassel",
+    "MJU20"
+   ],
+   "Weitsprung Weibliche Jugend U20 Vor/Endkampf": [
+    "Pos.",
+    "10:45 Finale",
+    "1",
+    "28",
+    "Horne Jasmin",
+    "LG Bad Soden/Neuenhain",
+    "WJU20"
+   ],
+   "Kugelstoß Weibliche Jugend U18 Vor/Endkampf": [
+    "Pos.",
+    "11:30 Finale",
+    "1",
+    "270",
+    "Dehler Lena",
+    "Hünfelder SV",
+    "WJU18"
+   ],
+   "Weitsprung Weibliche Jugend U18 Vor/Endkampf": [
+    "Pos.",
+    "12:15 Finale",
+    "1",
+    "303",
+    "Stephan Sophia",
+    "TSV 1850/09 Korbach",
+    "WJU18"
+   ],
+   "Kugelstoß Weibliche Jugend U20 Vor/Endkampf": [
+    "Pos.",
+    "13:15 Finale",
+    "1",
+    "253",
+    "Lotter Mia Chiara",
+    "TV Haiger",
+    "WJU20"
+   ],
+   "Diskuswurf Weibliche Jugend U18 Vor/Endkampf": [
+    "Pos.",
+    "14:00 Finale",
+    "1",
+    "69",
+    "Pfouga Emmy",
+    "ASC Darmstadt",
+    "WJU18"
+   ],
+   "Hochsprung Weibliche Jugend U18 Finale": [
+    "Pos.",
+    "14:15 Finale",
+    "1",
+    "459",
+    "Schubert Ella",
+    "TV Windecken",
+    "WJU18"
+   ],
+   "Diskuswurf Weibliche Jugend U20 Vor/Endkampf": [
+    "Pos.",
+    "15:30 Finale",
+    "1",
+    "267",
+    "Bischof Edda",
+    "Hünfelder SV",
+    "WJU20"
+   ]
+  },
+  "wind_eintraege": 275,
+  "wind": {
+   "100m Männliche Jugend U18 Vorläufe MJU18": [
+    "Fliedner Adrian",
+    "-2,7"
+   ],
+   "100m Männliche Jugend U20 Vorläufe MJU20": [
+    "Fischer Justus",
+    "+0,9"
+   ],
+   "100m Männliche Jugend U18 Zwischenläufe MJU18": [
+    "Fliedner Adrian",
+    "-1,6"
+   ],
+   "100m Männliche Jugend U20 AB-Finale MJU20": [
+    "Jähne Tom",
+    "-1,7"
+   ],
+   "100m Männliche Jugend U18 Finale MJU18": [
+    "Fliedner Adrian",
+    "-1,5"
+   ],
+   "100m Weibliche Jugend U18 Vorläufe WJU18": [
+    "Schulte-Mäter Sonja [GK]",
+    "+0,7"
+   ],
+   "100m Weibliche Jugend U20 Vorläufe WJU20": [
+    "Bennewitz Jelena",
+    "-0,2"
+   ],
+   "100m Weibliche Jugend U18 Zwischenläufe WJU18": [
+    "Jenner Eileen",
+    "-1,1"
+   ],
+   "100m Weibliche Jugend U20 AB-Finale WJU20": [
+    "Bennewitz Jelena",
+    "-1,3"
+   ],
+   "100m Weibliche Jugend U18 Finale WJU18": [
+    "Schulte-Mäter Sonja [GK]",
+    "-1,3"
+   ],
+   "Weitsprung Männliche Jugend U18 Vor/Endkampf MJU18": [
+    "Hinkel Elias Gabriel",
+    "-1,2"
+   ],
+   "Weitsprung Männliche Jugend U20 Vor/Endkampf MJU20": [
+    "Scholz Henrik",
+    "-1,3"
+   ],
+   "Weitsprung Weibliche Jugend U20 Vor/Endkampf WJU20": [
+    "Köchling Fara",
+    "-0,8"
+   ],
+   "Weitsprung Weibliche Jugend U18 Vor/Endkampf WJU18": [
+    "Rutz Michelle",
+    "-0,8"
+   ]
+  },
+  "wettbewerbe": 40,
+  "mehrkaempfe": 0,
+  "teile_von_mehrkaempfen": 0,
+  "vorlaeufe": 6,
+  "gemeinsame": 1,
+  "klassen": [
+   "W",
+   "W40",
+   "MJU20",
+   "WJU20",
+   "MJU18",
+   "WJU18"
+  ],
+  "ergebniszeilen": 451,
+  "meldungen": 494,
+  "staffeln": 24,
+  "offiziell": 38,
+  "disziplinen": [
+   "100m",
+   "1500m",
+   "3000m",
+   "400m",
+   "4x100m",
+   "4x400m",
+   "Diskuswurf",
+   "Hochsprung",
+   "Kugelstoß",
+   "Weitsprung"
+  ],
+  "sieger": {
+   "3000m Männliche Jugend U20 Zeitläufe MJU20": [
+    "Steiß Laurenz Christian",
+    "VfL 1860 Marburg",
+    "9:33,16",
+    []
+   ],
+   "100m Männliche Jugend U18 Vorläufe MJU18": [
+    "Fliedner Adrian",
+    "VfL Altenstadt",
+    "11,00",
+    []
+   ],
+   "100m Männliche Jugend U20 Vorläufe MJU20": [
+    "Fischer Justus",
+    "Eintracht Frankfurt e.V.",
+    "11,11",
+    []
+   ],
+   "100m Männliche Jugend U18 Zwischenläufe MJU18": [
+    "Fliedner Adrian",
+    "VfL Altenstadt",
+    "10,95",
+    []
+   ],
+   "100m Männliche Jugend U20 AB-Finale MJU20": [
+    "Jähne Tom",
+    "Eintracht Frankfurt e.V.",
+    "10,99",
+    []
+   ],
+   "100m Männliche Jugend U18 Finale MJU18": [
+    "Fliedner Adrian",
+    "VfL Altenstadt",
+    "10,88",
+    []
+   ],
+   "1500m Männliche Jugend U18 Zeitläufe MJU18": [
+    "Sinitsyn Bogdan",
+    "TV Waldstraße Wiesbaden",
+    "4:06,88",
+    []
+   ],
+   "1500m Männliche Jugend U20 Zeitläufe MJU20": [
+    "Becker Noah",
+    "LAV Kassel",
+    "4:01,23",
+    []
+   ],
+   "400m Männliche Jugend U18 Zeitläufe MJU18": [
+    "Reich Felix",
+    "SG Egelsbach 1874 e.V.",
+    "49,56",
+    []
+   ],
+   "400m Männliche Jugend U20 Zeitläufe MJU20": [
+    "Gerstengarbe Tom",
+    "LG Wettenberg",
+    "49,76",
+    []
+   ],
+   "4x100m Männliche Jugend U18 Zeitläufe MJU18": [
+    "StG Wetterau 2 - mJU18",
+    "StG Wetterau",
+    "43,35",
+    []
+   ],
+   "4x100m Männliche Jugend U20 Zeitläufe MJU20": [
+    "SG Egelsbach 1874 e.V. mU20",
+    "SG Egelsbach 1874 e.V.",
+    "42,99",
+    []
+   ],
+   "3000m Weibliche Jugend U20 Zeitläufe WJU20": [
+    "Zülch Naima",
+    "TV Friedrichstein",
+    "11:27,45",
+    []
+   ],
+   "100m Weibliche Jugend U18 Vorläufe WJU18": [
+    "Schulte-Mäter Sonja [GK]",
+    "Eintracht Frankfurt e.V.",
+    "12,29",
+    []
+   ],
+   "100m Weibliche Jugend U20 Vorläufe WJU20": [
+    "Bennewitz Jelena",
+    "Eintracht Frankfurt e.V.",
+    "12,16",
+    []
+   ],
+   "100m Weibliche Jugend U18 Zwischenläufe WJU18": [
+    "Jenner Eileen",
+    "Frankfurt Athletics",
+    "12,30",
+    []
+   ],
+   "100m Weibliche Jugend U20 AB-Finale WJU20": [
+    "Bennewitz Jelena",
+    "Eintracht Frankfurt e.V.",
+    "12,16",
+    []
+   ],
+   "100m Weibliche Jugend U18 Finale WJU18": [
+    "Schulte-Mäter Sonja [GK]",
+    "Eintracht Frankfurt e.V.",
+    "12,07",
+    []
+   ],
+   "1500m WJU20, WJU18 Zeitläufe WJU18": [
+    "Krudewig Luana",
+    "ESV Jahn Treysa",
+    "5:23,01",
+    []
+   ],
+   "1500m WJU20, WJU18 Zeitläufe WJU20": [
+    "Harjes Nele",
+    "LG VfL/SSG Bensheim",
+    "4:47,93",
+    []
+   ],
+   "400m Weibliche Jugend U18 Zeitläufe WJU18": [
+    "Blesing Anne Charlotte",
+    "LG VfL/SSG Bensheim",
+    "56,12",
+    []
+   ],
+   "400m Weibliche Jugend U20 Zeitläufe WJU20": [
+    "Pilkowski Mara",
+    "Eintracht Frankfurt e.V.",
+    "60,43",
+    []
+   ],
+   "4x100m Weibliche Jugend U18 Zeitläufe WJU18": [
+    "StG Hünfeld-Baunatal-Friedrichstein-1",
+    "StG Hünfeld-Baunatal-Friedrichstein-1",
+    "48,21",
+    []
+   ],
+   "4x100m Weibliche Jugend U20 Zeitläufe WJU20": [
+    "Eintracht Frankfurt WU20 I",
+    "Eintracht Frankfurt",
+    "47,76",
+    []
+   ],
+   "4x400m Frauen Zeitläufe W": [
+    "LG Bad Soden/Neuenhain 2",
+    "LG Bad Soden/Neuenhain",
+    "4:00,20",
+    []
+   ],
+   "Diskuswurf Männliche Jugend U18 Vor/Endkampf MJU18": [
+    "Staudacher Dion",
+    "LAV Kassel",
+    "48,60",
+    []
+   ],
+   "Hochsprung Männliche Jugend U18 Finale MJU18": [
+    "Albrecht Julius",
+    "Wiesbadener LV",
+    "1,96",
+    []
+   ],
+   "Diskuswurf Männliche Jugend U20 Vor/Endkampf MJU20": [
+    "Gogola Nicolas",
+    "Eintracht Frankfurt e.V.",
+    "51,59",
+    []
+   ],
+   "Weitsprung Männliche Jugend U18 Vor/Endkampf MJU18": [
+    "Hinkel Elias Gabriel",
+    "TV Groß-Gerau",
+    "6,33",
+    []
+   ],
+   "Kugelstoß Männliche Jugend U18 Vor/Endkampf MJU18": [
+    "Lozancic Gabriel",
+    "Eintracht Frankfurt e.V.",
+    "14,40",
+    []
+   ],
+   "Kugelstoß Männliche Jugend U20 Vor/Endkampf MJU20": [
+    "Gogola Nicolas",
+    "Eintracht Frankfurt e.V.",
+    "16,11",
+    []
+   ],
+   "Weitsprung Männliche Jugend U20 Vor/Endkampf MJU20": [
+    "Scholz Henrik",
+    "Wiesbadener LV",
+    "6,64",
+    []
+   ],
+   "Weitsprung Weibliche Jugend U20 Vor/Endkampf WJU20": [
+    "Köchling Fara",
+    "Eintracht Frankfurt e.V.",
+    "5,37",
+    []
+   ],
+   "Kugelstoß Weibliche Jugend U18 Vor/Endkampf WJU18": [
+    "Hinrichsen Lisa",
+    "Eintracht Frankfurt e.V.",
+    "14,16",
+    []
+   ],
+   "Weitsprung Weibliche Jugend U18 Vor/Endkampf WJU18": [
+    "Rutz Michelle",
+    "LG Wettenberg",
+    "5,45",
+    []
+   ],
+   "Kugelstoß Weibliche Jugend U20 Vor/Endkampf WJU20": [
+    "Bischof Edda",
+    "Hünfelder SV",
+    "12,46",
+    []
+   ],
+   "Diskuswurf Weibliche Jugend U18 Vor/Endkampf WJU18": [
+    "Pfouga Emmy",
+    "ASC Darmstadt",
+    "51,25",
+    []
+   ],
+   "Hochsprung Weibliche Jugend U18 Finale WJU18": [
+    "Kunst Amelie",
+    "ASC Darmstadt",
+    "1,68",
+    []
+   ],
+   "Diskuswurf Weibliche Jugend U20 Vor/Endkampf WJU20": [
+    "Kircheis Eva",
+    "TV Haiger",
+    "43,42",
+    []
+   ]
+  },
+  "erste_meldung": {
+   "3000m Männliche Jugend U20 Zeitläufe": [
+    "320",
+    "Steiß Laurenz Christian",
+    "VfL 1860 Marburg",
+    "8:47,36",
+    "MJU20",
+    false
+   ],
+   "100m Männliche Jugend U18 Vorläufe": [
+    "12",
+    "Fliedner Adrian",
+    "VfL Altenstadt",
+    "10,61",
+    "MJU18",
+    false
+   ],
+   "100m Männliche Jugend U20 Vorläufe": [
+    "149",
+    "Fischer Justus",
+    "Eintracht Frankfurt e.V.",
+    "10,77",
+    "MJU20",
+    false
+   ],
+   "100m Männliche Jugend U18 Zwischenläufe": [
+    "12",
+    "Fliedner Adrian",
+    "VfL Altenstadt",
+    "11,00",
+    "MJU18",
+    false
+   ],
+   "1500m Männliche Jugend U18 Zeitläufe": [
+    "446",
+    "Sinitsyn Bogdan",
+    "TV Waldstraße Wiesbaden",
+    "4:01,51",
+    "MJU18",
+    false
+   ],
+   "1500m Männliche Jugend U20 Zeitläufe": [
+    "257",
+    "Völker Tim",
+    "SSC Hanau-Rodenbach",
+    "4:06,90",
+    "MJU20",
+    false
+   ],
+   "400m Männliche Jugend U18 Zeitläufe": [
+    "162",
+    "Berger Leonard",
+    "Eintracht Frankfurt e.V.",
+    "38,52",
+    "MJU18",
+    false
+   ],
+   "400m Männliche Jugend U20 Zeitläufe": [
+    "394",
+    "Wörth Linus David",
+    "LG Seligenstadt",
+    "48,40",
+    "MJU20",
+    false
+   ],
+   "4x100m Männliche Jugend U18 Zeitläufe": [
+    "",
+    "StG Groß-Gerau/Egelsbach",
+    "StG Groß-Gerau/Egelsbach",
+    "42,96",
+    "MJU18",
+    true
+   ],
+   "4x100m Männliche Jugend U20 Zeitläufe": [
+    "",
+    "Eintracht Frankfurt MU20",
+    "Eintracht Frankfurt",
+    "42,32",
+    "MJU20",
+    true
+   ],
+   "3000m Weibliche Jugend U20 Zeitläufe": [
+    "460",
+    "Surges Vianne",
+    "Leichtathletik Club Bingen e.V.",
+    "10:21,09",
+    "WJU20",
+    false
+   ],
+   "100m Weibliche Jugend U18 Vorläufe": [
+    "229",
+    "Cisse Maimouna",
+    "TuS Griesheim",
+    "12,07",
+    "WJU18",
+    false
+   ],
+   "100m Weibliche Jugend U20 Vorläufe": [
+    "128",
+    "Adusei Emmanuella",
+    "Eintracht Frankfurt e.V.",
+    "11,82",
+    "WJU20",
+    false
+   ],
+   "100m Weibliche Jugend U18 Zwischenläufe": [
+    "143",
+    "Schulte-Mäter Sonja",
+    "Eintracht Frankfurt e.V.",
+    "12,29",
+    "WJU18",
+    false
+   ],
+   "1500m WJU20, WJU18 Zeitläufe": [
+    "46",
+    "Harjes Nele",
+    "LG VfL/SSG Bensheim",
+    "4:46,60",
+    "WJU20",
+    false
+   ],
+   "400m Weibliche Jugend U18 Zeitläufe": [
+    "47",
+    "Blesing Anne Charlotte",
+    "LG VfL/SSG Bensheim",
+    "55,75",
+    "WJU18",
+    false
+   ],
+   "400m Weibliche Jugend U20 Zeitläufe": [
+    "136",
+    "Ponndorf Finja",
+    "Eintracht Frankfurt e.V.",
+    "55,93",
+    "WJU20",
+    false
+   ],
+   "4x100m Weibliche Jugend U18 Zeitläufe": [
+    "",
+    "StG Hünfeld-Baunatal-Friedrichstein-1",
+    "StG Hünfeld-Baunatal-Friedrichstein-1",
+    "48,53",
+    "WJU18",
+    true
+   ],
+   "4x100m Weibliche Jugend U20 Zeitläufe": [
+    "",
+    "Eintracht Frankfurt WU20 I",
+    "Eintracht Frankfurt",
+    "47,48",
+    "WJU20",
+    true
+   ],
+   "4x400m Weibliche Jugend U20 Zeitläufe": [
+    "",
+    "StG Darmstadt/Gelnhausen/Wehrheim 2",
+    "StG Darmstadt/Gelnhausen/Wehrheim",
+    "",
+    "WJU20",
+    true
+   ],
+   "4x400m Frauen Zeitläufe": [
+    "",
+    "LG Bad Soden/Neuenhain 2",
+    "LG Bad Soden/Neuenhain",
+    "",
+    "W",
+    true
+   ],
+   "4x400m W40 Zeitläufe": [
+    "",
+    "ASC Darmstadt 1",
+    "ASC Darmstadt",
+    "",
+    "W40",
+    true
+   ],
+   "Diskuswurf Männliche Jugend U18 Vor/Endkampf": [
+    "292",
+    "Staudacher Dion",
+    "LAV Kassel",
+    "49,34",
+    "MJU18",
+    false
+   ],
+   "Hochsprung Männliche Jugend U18 Finale": [
+    "393",
+    "Wende Vincent",
+    "TG Schwalbach",
+    "1,95",
+    "MJU18",
+    false
+   ],
+   "Diskuswurf Männliche Jugend U20 Vor/Endkampf": [
+    "150",
+    "Gogola Nicolas",
+    "Eintracht Frankfurt e.V.",
+    "48,54",
+    "MJU20",
+    false
+   ],
+   "Weitsprung Männliche Jugend U18 Vor/Endkampf": [
+    "246",
+    "Hinkel Elias Gabriel",
+    "TV Groß-Gerau",
+    "6,60",
+    "MJU18",
+    false
+   ],
+   "Kugelstoß Männliche Jugend U18 Vor/Endkampf": [
+    "367",
+    "Schunck Karl",
+    "LG Reinhardswald",
+    "14,15",
+    "MJU18",
+    false
+   ],
+   "Kugelstoß Männliche Jugend U20 Vor/Endkampf": [
+    "150",
+    "Gogola Nicolas",
+    "Eintracht Frankfurt e.V.",
+    "18,36",
+    "MJU20",
+    false
+   ],
+   "Weitsprung Männliche Jugend U20 Vor/Endkampf": [
+    "451",
+    "Scholz Henrik",
+    "Wiesbadener LV",
+    "7,14",
+    "MJU20",
+    false
+   ],
+   "Weitsprung Weibliche Jugend U20 Vor/Endkampf": [
+    "134",
+    "Köchling Fara",
+    "Eintracht Frankfurt e.V.",
+    "5,74",
+    "WJU20",
+    false
+   ],
+   "Kugelstoß Weibliche Jugend U18 Vor/Endkampf": [
+    "141",
+    "Hinrichsen Lisa",
+    "Eintracht Frankfurt e.V.",
+    "15,42",
+    "WJU18",
+    false
+   ],
+   "Weitsprung Weibliche Jugend U18 Vor/Endkampf": [
+    "428",
+    "Rutz Michelle",
+    "LG Wettenberg",
+    "5,62",
+    "WJU18",
+    false
+   ],
+   "Kugelstoß Weibliche Jugend U20 Vor/Endkampf": [
+    "267",
+    "Bischof Edda",
+    "Hünfelder SV",
+    "12,59",
+    "WJU20",
+    false
+   ],
+   "Diskuswurf Weibliche Jugend U18 Vor/Endkampf": [
+    "69",
+    "Pfouga Emmy",
+    "ASC Darmstadt",
+    "48,91",
+    "WJU18",
+    false
+   ],
+   "Hochsprung Weibliche Jugend U18 Finale": [
+    "217",
+    "Ochs Alina",
+    "TV Gelnhausen",
+    "1,74",
+    "WJU18",
+    false
+   ],
+   "Diskuswurf Weibliche Jugend U20 Vor/Endkampf": [
+    "252",
+    "Kircheis Eva",
+    "TV Haiger",
+    "41,79",
+    "WJU20",
+    false
+   ]
+  },
+  "modus": "fertig",
+  "warnungen": []
+ }
+}

@@ -1,14 +1,23 @@
 #!/usr/bin/env python3
-"""Selbsttest: holt abgeschlossene Wettkämpfe ab und vergleicht mit gespeicherten Sollwerten (tests/erwartet.json).
+"""Selbsttest: liest abgeschlossene Wettkämpfe und vergleicht mit gespeicherten Sollwerten.
 
-Schlägt er fehl, hat sich vermutlich der Aufbau der DLV-Seiten geändert (oder das Abholskript einen Fehler).
-Aufruf:  python tests/pruefen.py            -> prüfen (Rückgabewert 1 bei Abweichungen)
-         python tests/pruefen.py --neu      -> Sollwerte neu erzeugen (nur nach bewusster Änderung!)
+Zwei Arten:
+  offline  liest gespeicherte DLV-Seiten (tests/html/, Sollwerte tests/erwartet-offline.json).
+           Schlägt er fehl, steckt der Fehler im Abholskript – die DLV-Seiten sind ja unverändert.
+  live     holt dieselben Wettkämpfe von ergebnisse.leichtathletik.de (Sollwerte tests/erwartet.json).
+           Schlägt nur er fehl, hat der DLV etwas geändert (Seitenaufbau, Daten korrigiert, Wettkampf archiviert).
+
+Aufruf:  python tests/pruefen.py [--offline]            -> prüfen (Rückgabewert 1 bei Abweichungen)
+         python tests/pruefen.py [--offline] --neu      -> Sollwerte neu erzeugen (nur nach bewusster Änderung!)
+Gespeicherte Seiten neu aufnehmen: python tests/aufnehmen.py
 """
+import contextlib
+import gzip
 import json
 import os
 import sys
 import tempfile
+import time
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HIER))
@@ -71,9 +80,33 @@ def kennzahlen(d):
     }
 
 
+class FehltInAufnahme(Exception):
+    pass
+
+
+@contextlib.contextmanager
+def offline(wid):
+    """abholen.hole und die Uhr auf die Aufnahme umbiegen – so ist alles reproduzierbar."""
+    with gzip.open(os.path.join(HIER, "html", "%s.json.gz" % wid), "rt", encoding="utf-8") as f:
+        aufnahme = json.load(f)
+
+    def hole(url, versuche=3):
+        if url not in aufnahme["seiten"]:
+            raise FehltInAufnahme("Seite nicht in der Aufnahme: %s (Testseiten neu aufnehmen: tests/aufnehmen.py)" % url)
+        return aufnahme["seiten"][url]
+
+    echt_hole, echt_zeit = abholen.hole, time.time
+    abholen.hole, time.time = hole, lambda: aufnahme["aufgenommen"]
+    try:
+        yield
+    finally:
+        abholen.hole, time.time = echt_hole, echt_zeit
+
+
 def main():
     neu = "--neu" in sys.argv
-    pfad = os.path.join(HIER, "erwartet.json")
+    ist_offline = "--offline" in sys.argv
+    pfad = os.path.join(HIER, "erwartet-offline.json" if ist_offline else "erwartet.json")
     erwartet = {} if neu else json.load(open(pfad, encoding="utf-8"))
     fehler = []
     ergebnis = {}
@@ -81,14 +114,14 @@ def main():
         soll = erwartet.get(wid, {})
         # bis zu 2 Versuche: einzelne, kurz nicht erreichbare DLV-Seiten sollen keinen Fehlalarm auslösen
         for versuch in (1, 2):
-            print("== %s: %s%s" % (wid, beschreibung, "" if versuch == 1 else " (2. Versuch)"))
-            with tempfile.TemporaryDirectory() as tmp:
+            print("== %s: %s%s%s" % (wid, beschreibung, " [offline]" if ist_offline else "", "" if versuch == 1 else " (2. Versuch)"))
+            with tempfile.TemporaryDirectory() as tmp, (offline(wid) if ist_offline else contextlib.nullcontext()):
                 abholen.main(wid, tmp, None, os.path.join(tmp, "modus.json"))
                 d = json.load(open(os.path.join(tmp, "ergebnisse.json"), encoding="utf-8"))
                 modus = json.load(open(os.path.join(tmp, "modus.json"), encoding="utf-8"))
             k = kennzahlen(d)
             k["modus"], k["warnungen"] = modus["modus"], modus["warnungen"]
-            if neu or k == soll or not any("nicht lesbar" in w for w in k["warnungen"]):
+            if neu or ist_offline or k == soll or not any("nicht lesbar" in w for w in k["warnungen"]):
                 break
         ergebnis[wid] = k
         if neu:

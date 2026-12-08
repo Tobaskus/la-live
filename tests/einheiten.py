@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""Einzeltests für die Logik von abholen.py (ohne Netz): Betriebsart, Discord-Nachrichten, Staffeln, Zahlen …
+
+Aufruf:  python tests/einheiten.py
+"""
+import json
+import os
+import sys
+import tempfile
+import unittest
+from datetime import datetime
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HIER))
+import abholen as a  # noqa: E402
+
+Z = a.ZEITZONE
+
+
+def lesen(pfad):
+    with open(pfad, encoding="utf-8") as f:
+        return f.read()
+
+
+def zeit(tag, h, m=0, monat=3):
+    return datetime(2026, monat, tag, h, m, tzinfo=Z).timestamp()
+
+
+def wb(i, uhr, off=None, status="Offiziell", ergebnis=True, tag=8):
+    """Wettbewerb wie in ergebnisse.json (nur die Felder, die die Betriebsart braucht)"""
+    return {"id": str(i), "name": "WB %s" % i,
+            "info": "%02d.03.2026 %s Resultate%s" % (tag, uhr, " Offiziell " + off if off else ""),
+            "offiziell": datetime(2026, 3, tag, *map(int, off.split(":")), tzinfo=Z).isoformat() if off else None,
+            "status": status, "klassen": {"M": [{"rang": 1}]} if ergebnis else {},
+            "datum": "2026-03-%02d" % tag, "zeit": uhr}
+
+
+class Betriebsart(unittest.TestCase):
+    def modus(self, liste, *wann):
+        return a.betriebsart(liste, zeit(*wann), 2026)[0]
+
+    def test_normaler_tag(self):
+        liste = [wb(1, "10:00", "10:30"), wb(2, "12:00", "12:40")]
+        self.assertEqual(self.modus(liste, 8, 6), "ruhe")      # mehr als 3 Std. vor Beginn
+        self.assertEqual(self.modus(liste, 8, 7, 30), "live")
+        self.assertEqual(self.modus(liste, 8, 13, 30), "live")  # noch keine Stunde seit dem letzten "offiziell"
+        self.assertEqual(self.modus(liste, 8, 13, 41), "fertig")
+
+    def test_liste_wird_nie_offiziell(self):
+        # ausgefallener Wettbewerb: fertig, sobald er 3 Std. über der Zeit ist und sich nichts mehr tut
+        liste = [wb(1, "10:00", "10:30"), wb(2, "12:00", "12:40"), wb(3, "14:00", None, "Angesetzt", False)]
+        self.assertEqual(self.modus(liste, 8, 16, 59), "live")
+        self.assertEqual(self.modus(liste, 8, 17, 1), "fertig")
+        self.assertEqual(a.betriebsart(liste, zeit(8, 17, 1), 2026)[1], "alle Wettbewerbe offiziell oder ausgefallen")
+
+    def test_verspaetung_bleibt_live(self):
+        # Wettbewerb 3 Std. über der Zeit, aber vor 30 Min. wurde noch etwas offiziell -> live bleiben
+        liste = [wb(1, "10:00", "16:30"), wb(2, "12:00", None, "Startliste", False)]
+        self.assertEqual(self.modus(liste, 8, 17, 0), "live")
+        self.assertEqual(self.modus(liste, 8, 17, 31), "fertig")
+
+    def test_live_liste_haengt(self):
+        liste = [wb(1, "10:00", "10:30"), wb(2, "11:00", None, "Live!", True)]
+        self.assertEqual(self.modus(liste, 8, 23, 59), "live")
+        self.assertEqual(self.modus(liste, 9, 0, 1), "fertig")   # am Tag danach ist Schluss
+
+    def test_zwei_tage(self):
+        liste = [wb(1, "10:00", "10:30"), wb(2, "10:00", None, "Angesetzt", False, tag=9)]
+        self.assertEqual(a.betriebsart(liste, zeit(8, 12), 2026), ("ruhe", "heute alles offiziell"))
+        self.assertEqual(self.modus(liste, 9, 5), "ruhe")
+        self.assertEqual(self.modus(liste, 9, 8), "live")
+
+    def test_vor_dem_wettkampf_naechster_tag(self):
+        liste = [wb(1, "10:00", None, "Meldeliste", False, tag=9)]
+        self.assertEqual(a.betriebsart(liste, zeit(7, 12), 2026), ("ruhe", "nächster Wettkampftag: 09.03.2026"))
+
+    def test_ohne_zeitplan(self):
+        self.assertEqual(a.betriebsart([], zeit(8, 12), 2026), ("ruhe", "noch kein Zeitplan"))
+
+
+class Nachrichten(unittest.TestCase):
+    def nachrichten(self, liste, modus, vorher, erste, wann, grund=""):
+        zn = {}
+        n = a.info_nachrichten("06. Dez 2026 Testfest - Ort", liste, modus, grund,
+                               {"modus": vorher, "erste_ergebnisse": erste} if vorher else {}, zn, wann)
+        return [t for _, t, _ in n], zn
+
+    def test_erste_ergebnisse_einmal_je_tag(self):
+        liste = [{"name": "Weit M11", "offiziell": "2026-12-06T10:05:00+01:00", "klassen": {"M11": [1]}, "datum": "2026-12-06"}]
+        wann = datetime(2026, 12, 6, 11, tzinfo=Z).timestamp()
+        self.assertEqual(self.nachrichten(liste, "live", "live", None, wann)[0], ["Testfest: erste Ergebnisse online"])
+        self.assertEqual(self.nachrichten(liste, "live", "live", "2026-12-06", wann)[0], [])
+        # nach dem Wettkampf (Reserve-Start am nächsten Tag): nichts
+        morgen = datetime(2026, 12, 7, 3, tzinfo=Z).timestamp()
+        self.assertEqual(self.nachrichten(liste, "fertig", "fertig", "2026-12-06", morgen)[0], [])
+        self.assertEqual(self.nachrichten(liste, "ruhe", "ruhe", "2026-12-06", morgen)[0], [])
+
+    def test_zeitzonen_als_datum_vergleichen(self):
+        liste = [{"name": "A", "offiziell": "2026-12-06T09:45:00+00:00", "klassen": {"M": [1]}},   # 10:45 Berlin
+                 {"name": "B", "offiziell": "2026-12-06T10:30:00+01:00", "klassen": {"M": [1]}}]
+        n = a.info_nachrichten("x", liste, "live", "", {"modus": "live"}, {}, datetime(2026, 12, 6, 12, tzinfo=Z).timestamp())
+        self.assertEqual(n[0][2], "Als Erstes: B.")
+
+    def test_erster_lauf_mit_ergebnissen_von_gestern(self):
+        liste = [{"name": "gestern", "offiziell": "2026-12-05T10:00:00+01:00", "klassen": {"M": [1]}}]
+        _, zn = self.nachrichten(liste, "live", None, None, datetime(2026, 12, 6, 9, tzinfo=Z).timestamp())
+        self.assertIsNone(zn["erste_ergebnisse"])   # heute darf noch gemeldet werden
+
+    def test_wettkampf_beendet_einmal(self):
+        self.assertEqual(self.nachrichten([], "fertig", "live", None, zeit(8, 20))[0], ["Testfest: Wettkampf beendet"])
+        self.assertEqual(self.nachrichten([], "fertig", "fertig", None, zeit(8, 21))[0], [])
+
+
+class Personen(unittest.TestCase):
+    def test_staffel_zusatz(self):
+        verein = lambda n: a.person(n, "A; B; C; D", False)["verein"]
+        self.assertEqual(verein("LSV Pirna II"), "LSV Pirna")
+        self.assertEqual(verein("LSV Pirna 2"), "LSV Pirna")
+        self.assertEqual(verein("Eintracht Frankfurt WU20 I"), "Eintracht Frankfurt")
+        self.assertEqual(verein("StG Wetterau 2 - mJU18"), "StG Wetterau")
+        self.assertEqual(verein("VfL Pirna-Copitz 07"), "VfL Pirna-Copitz 07")
+        self.assertEqual(verein("Dresdner SC 1898"), "Dresdner SC 1898")
+        self.assertEqual(verein("Post SV"), "Post SV")
+
+    def test_einzelstarter_und_team_je_eintrag(self):
+        self.assertEqual(a.person("Wegner Till", "Dresdner SC 1898", False),
+                         {"name": "Wegner Till", "verein": "Dresdner SC 1898", "mitglieder": "", "team": False})
+        self.assertTrue(a.person("LSV Pirna", "A; B", False)["team"])
+
+    def test_kopfzeile_unbekannt_heisst_einzelstarter(self):
+        self.assertFalse(a.ist_team('<div class="blockheader">ganz anders</div><div class="entryline">'))
+        self.assertTrue(a.ist_team("", "4x100m Staffel"))
+
+
+class Hilfen(unittest.TestCase):
+    def test_leistung_zahl(self):
+        self.assertEqual(a.leistung_zahl("1.234"), 1234)
+        self.assertEqual(a.leistung_zahl("5123"), 5123)
+        self.assertEqual(a.leistung_zahl("12.34"), 12.34)
+        self.assertEqual(a.leistung_zahl("6,22"), 6.22)
+        self.assertEqual(a.leistung_zahl("2:03,93"), 123.93)
+        self.assertIsNone(a.leistung_zahl("o.Z."))
+
+    def test_status_text(self):
+        self.assertEqual(a.status_text(" "), "Angesetzt")
+        self.assertEqual(a.status_text(None), "Angesetzt")
+        self.assertEqual(a.status_text("rd-CertificatePrinted"), "Offiziell")
+        self.assertEqual(a.status_text("rd-MultiOfficial"), "Offiziell")
+
+    def test_uhrzeit_minuten(self):
+        self.assertLess(a.uhrzeit_minuten("9:30"), a.uhrzeit_minuten("10:00"))
+        self.assertEqual(a.uhrzeit_minuten(""), 24 * 60)
+
+    def test_klassen_ergaenzen(self):
+        start = [{"bib": "5", "name": "A", "verein": "V", "klasse": ""}, {"bib": "", "name": "B", "verein": "W", "klasse": ""},
+                 {"bib": "9", "name": "C", "verein": "X", "klasse": ""}]
+        meld = [{"bib": "5", "name": "A", "verein": "V", "klasse": "M13"}, {"bib": "7", "name": "B", "verein": "W", "klasse": "W13"}]
+        self.assertEqual([e["klasse"] for e in a.klassen_ergaenzen(start, meld)], ["M13", "W13", ""])
+        einzig = [{"bib": "1", "name": "D", "verein": "Y", "klasse": ""}]
+        self.assertEqual(a.klassen_ergaenzen(einzig, [{"bib": "", "name": "E", "verein": "Z", "klasse": "M"}])[0]["klasse"], "M")
+
+
+class LeererZeitplan(unittest.TestCase):
+    def setUp(self):
+        self.echt = a.hole
+        a.hole = lambda url, versuche=3: '<h1 class="x"><div style="flex: 1;">10. Mai 2027 Testfest - Ort</div></h1>'
+        self.tmp = tempfile.TemporaryDirectory()
+        self.pfad = lambda n: os.path.join(self.tmp.name, n)
+
+    def tearDown(self):
+        a.hole = self.echt
+        self.tmp.cleanup()
+
+    def lauf(self):
+        a.main("99999", self.pfad("site"), self.pfad("zustand.json"), self.pfad("modus.json"))
+        return json.loads(lesen(self.pfad("modus.json")))
+
+    def test_kein_fehler_sondern_ruhe(self):
+        m = self.lauf()
+        self.assertEqual((m["modus"], m["melden"]), ("ruhe", True))
+        self.assertFalse(self.lauf()["melden"])   # die Auffälligkeit nur einmal melden
+
+    def test_abbruch_wenn_vorher_wettbewerbe(self):
+        self.lauf()
+        z = json.loads(lesen(self.pfad("zustand.json")))
+        z["listen"] = {"1": {}}
+        with open(self.pfad("zustand.json"), "w", encoding="utf-8") as f:
+            json.dump(z, f)
+        vorher = lesen(self.pfad("zustand.json"))
+        with self.assertRaises(SystemExit):
+            self.lauf()
+        self.assertEqual(lesen(self.pfad("zustand.json")), vorher)   # nichts überschrieben
+
+
+if __name__ == "__main__":
+    import contextlib
+    import io
+    with contextlib.redirect_stdout(io.StringIO()):   # Ausgaben von abholen.main nicht mitdrucken
+        programm = unittest.main(exit=False, verbosity=0)
+    print("Einzeltests: %d ausgeführt, %d Fehler" % (programm.result.testsRun,
+                                                     len(programm.result.failures) + len(programm.result.errors)))
+    sys.exit(0 if programm.result.wasSuccessful() else 1)

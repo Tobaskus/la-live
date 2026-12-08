@@ -34,8 +34,16 @@ Der Workflow startet sich nach jedem Durchlauf selbst neu. Die Pause richtet sic
 - Veröffentlicht wird nur bei Änderungen – am Wettkampftag zusätzlich alle 9 Minuten ein Lebenszeichen.
   Bleibt es länger als 15 Minuten aus, zeigt die Seite einen Hinweis.
 - Falls die Schleife doch abreißt: *Actions → Ergebnisse aktualisieren → Run workflow*
-  (stündlich versucht GitHub das auch selbst, leider unzuverlässig).
+  (stündlich versucht GitHub das auch selbst, leider unzuverlässig). Ist der eingestellte Wettkampf schon „fertig“,
+  endet dieser stündliche Start sofort, ohne den DLV abzufragen.
 - Ganz anhalten: *Actions → Ergebnisse aktualisieren → ⋯ → Disable workflow*.
+- **Saisonpause:** GitHub schaltet zeitgesteuerte Workflows (den stündlichen Reserve-Start und den wöchentlichen
+  Selbsttest) nach 60 Tagen ohne Änderung im Repository ab. Die Schleife selbst ist davon nicht betroffen. Vor dem
+  ersten Wettkampf nach einer langen Pause einfach `ERGEBNIS_URL` ändern (das ist ein Commit) – oder unter *Actions*
+  bei beiden Workflows *Enable workflow* klicken, falls GitHub dort einen Hinweis zeigt.
+- Kosten: Während der Pausen wartet ein GitHub-Rechner (in „ruhe“ bis zu 30 Minuten am Stück). Für öffentliche
+  Repositories ist das kostenlos; in einem privaten Repository würde es das Freikontingent an Actions-Minuten schnell
+  aufbrauchen.
 
 ## Benachrichtigungen in Discord
 
@@ -44,7 +52,9 @@ Bei Problemen schickt GitHub eine Nachricht in einen Discord-Kanal – jeweils n
 - 🔴 Problem bei der Aktualisierung (DLV-Seite nicht erreichbar, Veröffentlichung gestört) – 🟢 läuft wieder
 - 🔴 Automatische Aktualisierung gestoppt (Neustart von Hand nötig)
 - 🟠 Auffällige Daten (z. B. offizielle Listen ohne erkannte Ergebnisse) – 🟢 wieder unauffällig
-- 🔴 Selbsttest fehlgeschlagen (wöchentlich und bei Änderungen am Abholskript; bekannte Wettkämpfe werden anders gelesen)
+- 🔴 Selbsttest fehlgeschlagen (wöchentlich und bei Änderungen am Abholskript) – mit Ursache:
+  *Fehler im Abholskript* (gespeicherte DLV-Seiten werden falsch gelesen) oder *DLV-Seiten geändert*
+  (nur die aktuellen Seiten weichen ab)
 
 Dazu Info-Nachrichten im Wettkampfablauf (jeweils nur einmal):
 
@@ -111,6 +121,8 @@ Auch mit Reiter, z. B. `?design=kfvl-so#beamer`.
 **Neues Design hinzufügen:** Logo nach `designs/<name>/logo.png` legen, in `index.html` im `<style>` einen Block
 `:root[data-design="<name>"]{...}` mit den Farben anlegen (Vorlage: `kfvl-so`), in `DESIGNS` Logo, Name und Link eintragen
 und den Namen im Workflow-Kommentar bei `DESIGN` ergänzen.
+Eigene Schriften bitte nicht von Google Fonts einbinden (überträgt die IP-Adressen der Besucher an Google), sondern
+wie bei `dlv` und `dsc` als `.woff2` nach `designs/<name>/schrift/` legen (mit `schrift.css` und Lizenzdatei).
 
 ## Einstellungen
 
@@ -122,8 +134,11 @@ und den Namen im Workflow-Kommentar bei `DESIGN` ergänzen.
 
 - `abholen.py` – holt und bereitet die Daten auf (`python abholen.py <ID> <ordner> --zustand zustand.json --modus modus.json`)
 - `index.html` – die Seite
-- `designs/` – Logos der Designs
+- `designs/` – Logos und Schriften der Designs (Barlow und PT Sans, SIL Open Font License)
 - `.github/workflows/aktualisieren.yml` – der automatische Betrieb
-- `.github/workflows/selbsttest.yml`, `tests/` – Selbsttest mit bekannten Wettkämpfen (Ergebnisse, Meldungen, Startlisten, Wind, Mehrkampf)
+- `.github/workflows/selbsttest.yml`, `tests/` – Selbsttest mit bekannten Wettkämpfen (Ergebnisse, Meldungen, Startlisten, Wind, Mehrkampf):
+  - `tests/einheiten.py` – Einzeltests der Logik (Betriebsart, Nachrichten, Staffeln …)
+  - `tests/pruefen.py --offline` – liest gespeicherte DLV-Seiten (`tests/html/`, aufgenommen mit `tests/aufnehmen.py`)
+  - `tests/pruefen.py` – dieselben Wettkämpfe live vom DLV (Frühwarnung bei Umbauten)
 - `melden.py` – Nachrichten an Discord
 - `vendor/qrcode.js` – QR-Code-Erzeugung (qrcode-generator 1.4.4, MIT-Lizenz, Kazuhiko Arase)
