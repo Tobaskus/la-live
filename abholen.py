@@ -5,6 +5,7 @@ und schreibt sie als kompakte JSON-Datei für den Medaillenspiegel.
 Aufruf:  python abholen.py <Wettkampf-URL oder -ID> <Ausgabeordner>
              [--zustand zustand.json]   Zwischenstand des letzten Laufs (nur Geändertes neu holen)
              [--modus modus.json]       Betriebsart für den Workflow (live / ruhe / fertig)
+             [--wertung verein|lv]      Medaillenspiegel in der Discord-Zusammenfassung nach Verein oder Landesverband
          Schreibt <Ausgabeordner>/ergebnisse.json und <Ausgabeordner>/version.json.
          (jede Seite des Wettkampfs geht, z.B. .../Competitions/Resultoverview/18429)
 """
@@ -29,6 +30,7 @@ VORLAUF = re.compile(r"vorl(ä|ae)uf|vorlauf|zwischenl(ä|ae)uf|zwischenlauf|hal
 RUNDE = re.compile(r"\s+(Vor/Endkampf|Vorkampf|Endkampf|[A-D]{1,2}-Finale|Finale|Endlauf|Vorl(ä|ae)ufe|Vorlauf|Zwischenl(ä|ae)ufe|Zwischenlauf|"
                    r"Halbfinale|Zeitl(ä|ae)ufe|Zeitlauf|L(ä|ae)ufe|Qualifikation|Ausscheidung|Entscheidung)$", re.I)
 CODE = re.compile(r"^([MW]|[MW]J?U\d+|[MW]K?U\d+|[MW]\d+|X)$")
+nur_code = lambda k: k if CODE.match(k or "") else ""   # nur echte Klassenkürzel (sonst z. B. Punkte)
 # Staffeln erkennen (Kopfzeile der Meldeliste sagt bei Staffeln trotzdem "Verein")
 STAFFEL = re.compile(r"staffel|\d+\s*x\s*\d+", re.I)
 # Disziplinen, bei denen ein höherer Meldewert besser ist (Sprung, Wurf, Mehrkampf)
@@ -66,9 +68,28 @@ def secondline(block, col):
 def ist_team(block, disziplin=""):
     if STAFFEL.search(disziplin or ""):
         return True
+    # Kopfzeile: bei Einzelstartern "Name / Verein", bei Mannschaften steht dort etwas anderes.
+    # Wird sie nicht erkannt (z. B. nach einem Umbau der DLV-Seiten), gilt Einzelstarter – das ist der häufige Fall.
     kopf = re.search(r'class="blockheader">(.*?)<div class="entryline"', block, re.S)
-    verein = kopf and re.search(r'<div class="col-2">.*?class="secondline">(.*?)</div>', kopf.group(1), re.S)
-    return not (verein and "verein" in text(verein.group(1)).lower())
+    zweite = kopf and re.search(r'<div class="col-2">.*?class="secondline">(.*?)</div>', kopf.group(1), re.S)
+    beschriftung = text(zweite.group(1)).lower() if zweite else ""
+    return bool(beschriftung) and "verein" not in beschriftung
+
+
+# "LSV Pirna II", "LSV Pirna 2", "Eintracht Frankfurt WU20 I" -> Verein (mehrere Staffeln eines Vereins zählen für den
+# Verein); nur eine einzelne Ziffer – "VfL Pirna-Copitz 07" bleibt, wie es ist
+TEAM_ZUSATZ = re.compile(r"\s+(?:(?i:[mw]j?u?\d{2})(?:\s+(?:[IVX]{1,4}|[1-9])\.?)?|(?:[IVX]{1,4}|[1-9])\.?)$")
+
+
+def person(name1, zweite, team_block):
+    """Name, Verein und Mannschaftsmitglieder eines Eintrags (Mitglieder durch ';' getrennt = Mannschaft)."""
+    team = team_block or ";" in zweite
+    if team:
+        verein = name1
+        for _ in range(2):   # "StG Wetterau 2 - mJU18" -> "StG Wetterau 2" -> "StG Wetterau"
+            verein = TEAM_ZUSATZ.sub("", verein).rstrip(" -–")
+        return {"name": name1, "verein": verein or name1, "mitglieder": zweite, "team": True}
+    return {"name": name1, "verein": zweite, "mitglieder": "", "team": False}
 
 
 def klassen_name(code):
@@ -125,7 +146,10 @@ def offiziell_seit(info):
 
 def leistung_zahl(s):
     """'2:03,93' -> 123.93, '6,22' -> 6.22, sonst None"""
-    s = re.sub(r"[^\d:,.]", "", s or "").replace(",", ".")
+    s = re.sub(r"[^\d:,.]", "", s or "")
+    if re.fullmatch(r"\d{1,3}(?:\.\d{3})+", s):   # Punkte mit Tausenderpunkt: '5.123' -> 5123
+        s = s.replace(".", "")
+    s = s.replace(",", ".")
     if not re.search(r"\d", s):
         return None
     try:
@@ -163,9 +187,7 @@ def parse_ergebnisse(seite, disziplin=""):
         eintraege = []
         for e in teil.split('<div class="entryline"')[1:]:
             rang = firstline(e, "col-1")
-            name1 = firstline(e, "col-2")
-            zweite = secondline(e, "col-2")
-            team = team or ";" in zweite
+            p = person(firstline(e, "col-2"), secondline(e, "col-2"), team)
             # Wind: bei Sprüngen unter der Weite "(-1,2)", bei Läufen über die Laufnummer ("1./II")
             wind = re.search(r"\(([+-]?\d+,\d)\)", secondline(e, "col-4"))
             if wind:
@@ -175,15 +197,15 @@ def parse_ergebnisse(seite, disziplin=""):
                 wind = blockwind.get(lauf) or blockwind.get("")
             eintraege.append({
                 "rang": int(rang) if rang.isdigit() else None,
-                "name": name1,
-                "verein": name1 if team else zweite,
-                "mitglieder": zweite if team else "",
+                "name": p["name"],
+                "verein": p["verein"],
+                "mitglieder": p["mitglieder"],
                 "lv": firstline(e, "col-3"),
                 "jg": secondline(e, "col-3"),
                 "ergebnis": firstline(e, "col-4", 0),
                 # bei Mehrkampf-Disziplinen stehen dort Punkte statt der Klasse -> nur echte Klassenkürzel
-                "klasse": (lambda k: k if CODE.match(k) else "")(firstline(e, "col-4", 1)),
-                "team": team,
+                "klasse": nur_code(firstline(e, "col-4", 1)),
+                "team": p["team"],
             })
             if wind:
                 eintraege[-1]["wind"] = wind
@@ -249,7 +271,7 @@ def parse_mehrkampf(seite):
             "name": firstline(e, "col-2"),
             "verein": secondline(e, "col-2"),
             "mitglieder": "",
-            "lv": "",
+            "lv": firstline(e, "col-3"),
             "jg": secondline(e, "col-3"),
             "ergebnis": (punkte + " Pkt.") if re.search(r"\d", punkte) else punkte,
             "klasse": "",
@@ -269,23 +291,36 @@ def parse_startliste(seite, disziplin):
         kopf = kopf or (text(k.group(1)) if k else "")
         team = ist_team(block, disziplin)
         for e in block.split('<div class="entryline"')[1:]:
-            name1 = firstline(e, "col-2")
-            zweite = secondline(e, "col-2")
-            team = team or ";" in zweite
+            p = person(firstline(e, "col-2"), secondline(e, "col-2"), team)
             liste.append({
                 "lauf": lauf,
                 "bahn": firstline(e, "col-1"),
                 "bib": secondline(e, "col-1"),
-                "name": name1,
-                "verein": name1 if team else zweite,
-                "mitglieder": zweite if team else "",
+                "name": p["name"],
+                "verein": p["verein"],
+                "mitglieder": p["mitglieder"],
                 "lv": firstline(e, "col-3"),
                 "jg": secondline(e, "col-3"),
                 "meldewert": firstline(e, "col-4"),
-                "klasse": (lambda x: x if CODE.match(x) else "")(firstline(e, "col-5")),
-                "team": team,
+                "klasse": nur_code(firstline(e, "col-5")),
+                "team": p["team"],
             })
     return kopf, liste
+
+
+def klassen_ergaenzen(startliste, meldungen):
+    """Fehlt in der Startliste die Klasse, kommt sie aus der Meldeliste (über Startnummer, sonst Name und Verein);
+    hat der Wettbewerb nur eine Klasse, gilt diese. Sonst würde der Wettbewerb bei "Meldungen" verschwinden."""
+    if all(e["klasse"] for e in startliste):
+        return startliste
+    nach_bib = {m["bib"]: m["klasse"] for m in meldungen if m["bib"] and m["klasse"]}
+    nach_name = {(m["name"], m["verein"]): m["klasse"] for m in meldungen if m["klasse"]}
+    einzige = {m["klasse"] for m in meldungen if m["klasse"]}
+    einzige = einzige.pop() if len(einzige) == 1 else ""
+    for e in startliste:
+        if not e["klasse"]:
+            e["klasse"] = nach_bib.get(e["bib"]) or nach_name.get((e["name"], e["verein"])) or einzige
+    return startliste
 
 
 # ---------------------------------------------------------------- Meldeliste
@@ -297,19 +332,17 @@ def parse_meldungen(seite, disziplin):
     team = ist_team(teil, disziplin)
     liste = []
     for e in teil.split('<div class="entryline"')[1:]:
-        name1 = firstline(e, "col-2")
-        zweite = secondline(e, "col-2")
-        team = team or ";" in zweite
+        p = person(firstline(e, "col-2"), secondline(e, "col-2"), team)
         liste.append({
             "bib": firstline(e, "col-1"),
-            "name": name1,
-            "verein": name1 if team else zweite,
-            "mitglieder": zweite if team else "",
+            "name": p["name"],
+            "verein": p["verein"],
+            "mitglieder": p["mitglieder"],
             "lv": firstline(e, "col-3"),
             "jg": secondline(e, "col-3"),
             "meldewert": firstline(e, "col-4"),
-            "klasse": firstline(e, "col-5", 0),
-            "team": team,
+            "klasse": nur_code(firstline(e, "col-5", 0)),
+            "team": p["team"],
         })
     # nach Meldewert sortieren (Lauf: kleiner besser, Sprung/Wurf: größer besser), bei Gleichstand nach Startnummer
     hoeher = bool(HOEHER_BESSER.search(disziplin))
@@ -334,7 +367,8 @@ STATUS_TEXT = {"None": "Angesetzt", "RoundSet": "Meldeliste", "Protest": "Prüfu
 
 def status_text(roh):
     """'rd-CertificatePrinted' -> 'Offiziell' (Mehrkampf-Werte wie 'MultiOfficial' sinngemäß)"""
-    roh = re.sub(r"^rd-", "", (roh or "").split()[0] if roh else "None")
+    teile = (roh or "").split()
+    roh = re.sub(r"^rd-", "", teile[0] if teile else "None")
     if roh in STATUS_TEXT:
         return STATUS_TEXT[roh]
     for teil, txt in (("Official", "Offiziell"), ("Progress", "Live!"), ("Finished", "Beendet"), ("Startlist", "Startliste")):
@@ -347,9 +381,10 @@ NEU_HOLEN_LAUFEND = 600    # laufende Wettbewerbe und Meldelisten
 NEU_HOLEN_FERTIG = 1800    # seit über 30 Minuten offizielle Wettbewerbe
 
 
-def medaillenspiegel(liste, jetzt):
+def medaillenspiegel(liste, jetzt, wertung="verein"):
     """Wie auf der Seite: je Wettbewerb und Altersklasse ein Satz, ohne Vorläufe und Mehrkampf-Einzeldisziplinen,
-    nur freigegebene Ergebnisse (5 Minuten nach offiziell). Liefert [(Verein, G, S, B)] sortiert."""
+    nur freigegebene Ergebnisse (5 Minuten nach offiziell). wertung: 'verein' oder 'lv' (Landesverband).
+    Liefert [(Verein bzw. LV, G, S, B)] sortiert."""
     tabelle = {}
     for w in liste:
         if w["vorlauf"] or w.get("teilVon") or not w["offiziell"]:
@@ -359,12 +394,12 @@ def medaillenspiegel(liste, jetzt):
         for eintraege in w["klassen"].values():
             for e in eintraege:
                 if e["rang"] in (1, 2, 3):
-                    z = tabelle.setdefault(e["verein"] or "(unbekannt)", [0, 0, 0])
+                    z = tabelle.setdefault((e["lv"] if wertung == "lv" else e["verein"]) or "(unbekannt)", [0, 0, 0])
                     z[e["rang"] - 1] += 1
     return sorted(((v, *z) for v, z in tabelle.items()), key=lambda x: (-x[1], -x[2], -x[3], x[0]))
 
 
-def info_nachrichten(titel, liste, modus, grund, zustand, zustand_neu, jetzt, jahr):
+def info_nachrichten(titel, liste, modus, grund, zustand, zustand_neu, jetzt, wertung="verein"):
     """Info-Nachrichten für Discord: Live gestartet, erste Ergebnisse, Tag/Wettkampf fertig – jeweils nur einmal."""
     # '02. Dez 2026 Hallen-Schüler-Mehrkampf des DSC 1898 - Dresden' -> 'Hallen-Schüler-Mehrkampf des DSC 1898'
     name = re.sub(r"\s+-\s+(?:(?!\s-\s).)+$", "", re.sub(r"^.*?\b\d{4}\s+", "", titel)).strip() or titel
@@ -375,10 +410,10 @@ def info_nachrichten(titel, liste, modus, grund, zustand, zustand_neu, jetzt, ja
     def zusammenfassung():
         n_wb = sum(1 for w in liste if any(w["klassen"].values()))
         n_erg = sum(len(v) for w in liste for v in w["klassen"].values())
-        spiegel = medaillenspiegel(liste, jetzt)
+        spiegel = medaillenspiegel(liste, jetzt, wertung)
         zeilen = ["%d Wettbewerbe mit Ergebnissen, %d Ergebniszeilen." % (n_wb, n_erg)]
         if spiegel:
-            zeilen.append("\n**Medaillenspiegel:**")
+            zeilen.append("\n**Medaillenspiegel%s:**" % (" (Landesverbände)" if wertung == "lv" else ""))
             for i, (v, g, si, b) in enumerate(spiegel[:3], 1):
                 zeilen.append("%d. %s – %d × Gold, %d × Silber, %d × Bronze" % (i, v, g, si, b))
         return "\n".join(zeilen)
@@ -388,18 +423,20 @@ def info_nachrichten(titel, liste, modus, grund, zustand, zustand_neu, jetzt, ja
         nachrichten.append(("info", "%s: jetzt live" % name,
                             "Die Seite wird ab jetzt etwa alle 1–2 Minuten aktualisiert." +
                             (" Erster Wettbewerb heute: %s Uhr." % heutige[0] if heutige else "")))
-    frei = [w for w in liste if w["offiziell"] and any(w["klassen"].values())
-            and jetzt - datetime.fromisoformat(w["offiziell"]).timestamp() >= 300]
+    # Zeitpunkte als Datum vergleichen, nicht als Text (die Angaben haben teils verschiedene Zeitzonen)
+    zeit = lambda w: datetime.fromisoformat(w["offiziell"])
     # nur Ergebnisse, die heute offiziell wurden – sonst meldet der stündliche Reserve-Start nach dem
     # Wettkampf an jedem neuen Tag wieder "erste Ergebnisse" (mit den Ergebnissen von gestern)
-    frei_heute = [w for w in frei if datetime.fromisoformat(w["offiziell"]).astimezone(ZEITZONE).date().isoformat() == heute]
+    frei_heute = [w for w in liste if w["offiziell"] and any(w["klassen"].values())
+                  and jetzt - zeit(w).timestamp() >= 300 and zeit(w).astimezone(ZEITZONE).date().isoformat() == heute]
     if frei_heute and modus != "fertig" and zustand.get("erste_ergebnisse") != heute and vorher:
-        erste = min(frei_heute, key=lambda w: w["offiziell"])
+        erste = min(frei_heute, key=zeit)
         nachrichten.append(("info", "%s: erste Ergebnisse online" % name,
                             "Als Erstes: %s." % erste["name"]))
         zustand_neu["erste_ergebnisse"] = heute
     else:
-        zustand_neu["erste_ergebnisse"] = zustand.get("erste_ergebnisse") or (heute if frei and not vorher else None)
+        # allererster Lauf (kein Zwischenstand): heutige Ergebnisse gelten als schon gemeldet, frühere nicht
+        zustand_neu["erste_ergebnisse"] = zustand.get("erste_ergebnisse") or (heute if frei_heute and not vorher else None)
     if modus == "fertig" and vorher and vorher != "fertig":
         nachrichten.append(("ok", "%s: Wettkampf beendet" % name, zusammenfassung() + "\n\nDie automatische Aktualisierung endet."))
     elif modus == "ruhe" and vorher == "live" and grund == "heute alles offiziell":
@@ -443,47 +480,83 @@ def termin(info, jahr):
     return tag.date(), start
 
 
+# Wettbewerbe, die so lange nach ihrer geplanten Startzeit noch keine Ergebnisse haben (oder "Beendet" sind, aber nie
+# offiziell werden), gelten als erledigt – z. B. ein ausgefallener Wettbewerb soll die Schleife nicht festhalten.
+# Das gilt nur, solange sich beim Wettkampf nichts mehr tut (nichts live, seit 1 Std. nichts neu offiziell) –
+# bei großer Verspätung bleibt die Seite also live.
+HAENGT_NACH = 3 * 3600
+
+
+def startzeit(w, jahr):
+    """Geplante Startzeit (Zeitstempel) aus der Kopfzeile, sonst aus Datum und Uhrzeit des Zeitplans."""
+    _, start = termin(w.get("info"), jahr)
+    if start is None and w.get("datum") and re.fullmatch(r"\d{1,2}:\d{2}", w.get("zeit") or ""):
+        h, m = w["zeit"].split(":")
+        start = datetime.fromisoformat(w["datum"]).replace(hour=int(h), minute=int(m), tzinfo=ZEITZONE).timestamp()
+    return start
+
+
+def erledigt(w, jetzt, jahr, ruhig):
+    """offiziell – oder (wenn sich nichts mehr tut) seit HAENGT_NACH nach der Startzeit nicht mehr zu erwarten"""
+    if w.get("offiziell"):
+        return True
+    if not ruhig:
+        return False
+    start = startzeit(w, jahr)
+    if start is None or jetzt < start + HAENGT_NACH:
+        return False
+    if w.get("status") == "Beendet":
+        return True
+    ohne_ergebnis = not any(w.get("klassen", {}).values())
+    return ohne_ergebnis and w.get("status") in ("Angesetzt", "Meldeliste", "Startliste", None, "")
+
+
 def betriebsart(liste, jetzt, jahr=None):
-    """live = heute ist Wettkampftag, ruhe = vorher, fertig = alles offiziell (seit 1 Std.) oder vorbei."""
+    """live = heute ist Wettkampftag, ruhe = vorher / zwischen zwei Tagen, fertig = alles erledigt (seit 1 Std.) oder vorbei."""
     heute = datetime.fromtimestamp(jetzt, ZEITZONE).date()
     jahr = jahr or heute.year
     tage = set()
     for w in liste:
         tag, _ = termin(w.get("info"), jahr)
+        if not tag and w.get("datum"):
+            tag = datetime.fromisoformat(w["datum"]).date()
         if tag:
             tage.add(tag)
-    offiziell = [w.get("offiziell") for w in liste]
     if not tage:
-        return "ruhe", "keine Termine gefunden"
+        return "ruhe", "noch kein Zeitplan" if not liste else "keine Termine gefunden"
     letzter_tag = max(tage)
-    if offiziell and all(offiziell):
-        letzte = max(datetime.fromisoformat(o).timestamp() for o in offiziell)
+    offiziell = [datetime.fromisoformat(w["offiziell"]).timestamp() for w in liste if w.get("offiziell")]
+    letzte = max(offiziell, default=0)
+    ruhig = jetzt - letzte > 3600 and not any(w.get("status") == "Live!" for w in liste)
+    if all(erledigt(w, jetzt, jahr, ruhig) for w in liste):
         if (jetzt - letzte > 3600 and heute >= letzter_tag) or heute > letzter_tag:
-            return "fertig", "alle Wettbewerbe offiziell"
-    if (heute - letzter_tag).days > 1:
+            return "fertig", "alle Wettbewerbe offiziell" + ("" if all(w.get("offiziell") for w in liste) else " oder ausgefallen")
+    if heute > letzter_tag:
         return "fertig", "Wettkampf ist vorbei"
     if heute in tage:
-        # nur ab 3 Std. vor dem ersten Wettbewerb des Tages, bis der Tag seit 1 Std. komplett offiziell ist
-        beginn, offen, letzte = None, False, 0
+        # nur ab 3 Std. vor dem ersten Wettbewerb des Tages, bis der Tag seit 1 Std. komplett erledigt ist
+        beginn, offen, letzte_heute = None, False, 0
         for w in liste:
-            tag, start = termin(w.get("info"), jahr)
-            if tag != heute:
+            tag, _ = termin(w.get("info"), jahr)
+            if (tag.isoformat() if tag else w.get("datum")) != heute.isoformat():
                 continue
+            start = startzeit(w, jahr)
             if start:
                 beginn = start if beginn is None else min(beginn, start)
             if w.get("offiziell"):
-                letzte = max(letzte, datetime.fromisoformat(w["offiziell"]).timestamp())
-            else:
+                letzte_heute = max(letzte_heute, datetime.fromisoformat(w["offiziell"]).timestamp())
+            if not erledigt(w, jetzt, jahr, ruhig):
                 offen = True
         if beginn is not None and jetzt < beginn - 3 * 3600:
             return "ruhe", "heute ab %s Uhr live" % datetime.fromtimestamp(beginn - 3 * 3600, ZEITZONE).strftime("%H:%M")
-        if not offen and jetzt - letzte > 3600:
+        if not offen and jetzt - letzte_heute > 3600:
             return "ruhe", "heute alles offiziell"
         return "live", "heute ist Wettkampftag"
-    return "ruhe", "nächster Wettkampftag: %s" % min((t for t in tage if t > heute), default=letzter_tag).strftime("%d.%m.%Y")
+    return "ruhe", "nächster Wettkampftag: %s" % min(t for t in tage if t > heute).strftime("%d.%m.%Y")
 
 
-def main(eingabe, ordner, zustand_datei=None, modus_datei=None):
+def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"):
+    wertung = "lv" if wertung == "lv" else "verein"   # 'club' (wie CONFIG.mode in index.html) = 'verein'
     m = re.search(r"(\d{4,})/?$", eingabe.strip()) or re.search(r"/(\d{4,})(?:/|$)", eingabe)
     if not m:
         sys.exit("Wettkampf-ID nicht erkannt: " + eingabe)
@@ -598,6 +671,7 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None):
                 try:
                     w["startlisteKopf"], w["startliste"] = parse_startliste(
                         hole("%s/Competitions/StartList/%s/%s" % (BASIS, w["id"], wid)), w["disziplin"])
+                    klassen_ergaenzen(w["startliste"], w["meldungen"])
                 except Exception as e:  # noqa: BLE001
                     w["startlisteKopf"], w["startliste"] = (a or {}).get("startlisteKopf", ""), (a or {}).get("startliste", [])
                     w["fehler"] = str(e)
@@ -705,7 +779,16 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None):
     # nur melden, wenn sich die Auffälligkeiten geändert haben (neu oder behoben)
     melden = sorted(warnungen) != sorted(zustand.get("warnungen", []))
     zustand_neu["warnungen"] = warnungen
-    nachrichten = info_nachrichten(titel, liste, modus, grund, zustand, zustand_neu, jetzt, jahr)
+    if not liste:
+        # Zeitplan leer: hatte der letzte Lauf noch Wettbewerbe, ist eher die DLV-Seite gestört oder umgebaut ->
+        # abbrechen, bevor etwas geschrieben wird (die veröffentlichte Seite und der Zwischenstand bleiben erhalten).
+        if listen_alt:
+            sys.exit("Keine Wettbewerbe im Zeitplan gefunden (der letzte Lauf hatte noch %d)." % len(listen_alt))
+        # sonst ist der Wettkampf angelegt, der Zeitplan aber noch nicht veröffentlicht: kein Fehler, ruhig weiter warten
+        warnungen.append("Noch keine Wettbewerbe im Zeitplan (noch nicht veröffentlicht oder Seitenaufbau geändert)")
+        melden = sorted(warnungen) != sorted(zustand.get("warnungen", []))
+        zustand_neu["warnungen"] = warnungen
+    nachrichten = info_nachrichten(titel, liste, modus, grund, zustand, zustand_neu, jetzt, wertung)
     os.makedirs(ordner, exist_ok=True)
     with open(os.path.join(ordner, "ergebnisse.json"), "w", encoding="utf-8") as f:
         json.dump(daten, f, ensure_ascii=False, separators=(",", ":"))
@@ -731,8 +814,6 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None):
         print("  Nachricht (%s): %s" % (art, t))
     for f in fehler:
         print("  Fehler bei:", f)
-    if not liste:
-        sys.exit("Keine Wettbewerbe im Zeitplan gefunden.")
 
 
 if __name__ == "__main__":
@@ -741,5 +822,6 @@ if __name__ == "__main__":
     ap.add_argument("ordner")
     ap.add_argument("--zustand")
     ap.add_argument("--modus")
+    ap.add_argument("--wertung", default="verein", help="verein (= club) oder lv – nur für die Discord-Zusammenfassung")
     a = ap.parse_args()
-    main(a.wettkampf, a.ordner, a.zustand, a.modus)
+    main(a.wettkampf, a.ordner, a.zustand, a.modus, a.wertung)

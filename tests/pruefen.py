@@ -18,6 +18,7 @@ FAELLE = {
     "18429": "Hallenkreismeisterschaft 2026 (Vorläufe, Finals, gemeinsame Wettbewerbe, Staffel)",
     "21235": "DSC Sprintabend 2026 (viele Klassen in gemeinsamen Läufen)",
     "21185": "Ostsächsische Hallenmehrkampf-Meisterschaft 2026 (Mehrkämpfe)",
+    "19600": "Hessische Meisterschaften U20/U18 2026 (Freiluft: Wind, Startlisten)",
 }
 
 
@@ -35,8 +36,25 @@ def kennzahlen(d):
         if w["meldungenZeigen"] and w["meldungen"]:
             e = w["meldungen"][0]
             erste_meldung[w["name"]] = [e["bib"], e["name"], e["verein"], e["meldewert"], e["klasse"], e["team"]]
+    startlisten = [w for w in ws if w.get("startliste")]
+    erste_startliste = {}
+    for w in startlisten:
+        e = w["startliste"][0]
+        erste_startliste[w["name"]] = [w.get("startlisteKopf", ""), e["lauf"], e["bahn"], e["bib"], e["name"], e["verein"], e["klasse"]]
+    wind = {}
+    for w in ws:
+        for code, eintraege in sorted(w["klassen"].items()):
+            mit = [e for e in eintraege if e.get("wind")]
+            if mit:
+                wind["%s %s" % (w["name"], code)] = [mit[0]["name"], mit[0]["wind"]]
     return {
         "wettkampf": d["wettkampf"],
+        "startlisten": len(startlisten),
+        "startlisten_eintraege": sum(len(w["startliste"]) for w in startlisten),
+        "startlisten_ohne_klasse": sum(1 for w in startlisten for e in w["startliste"] if not e["klasse"]),
+        "erste_startliste": erste_startliste,
+        "wind_eintraege": sum(1 for w in ws for v in w["klassen"].values() for e in v if e.get("wind")),
+        "wind": wind,
         "wettbewerbe": len(ws),
         "mehrkaempfe": sum(1 for w in ws if w.get("mehrkampf")),
         "teile_von_mehrkaempfen": sum(1 for w in ws if w.get("teilVon")),

@@ -31,8 +31,12 @@ def main():
     repo, lauf = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_RUN_ID")
     if repo and lauf:
         links.append("[Lauf ansehen](%s/%s/actions/runs/%s)" % (server, repo, lauf))
-    if os.environ.get("SEITE_URL"):
-        links.append("[Seite öffnen](%s)" % os.environ["SEITE_URL"])
+    seite = os.environ.get("SEITE_URL", "").strip()
+    if not seite and repo and "/" in repo:   # Standard-Adresse von GitHub Pages
+        besitzer, name = repo.split("/", 1)
+        seite = "https://%s.github.io/%s/" % (besitzer.lower(), name)
+    if seite:
+        links.append("[Seite öffnen](%s)" % seite)
     beschreibung = text + ("\n\n" + " · ".join(links) if links else "")
 
     nachricht = {

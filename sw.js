@@ -30,17 +30,16 @@ self.addEventListener('fetch', e => {
   // gespeichert wird ohne ?t=/?v= – so gibt es je Datei genau einen "letzten Stand"
   url.search = '';
   const schluessel = req.mode === 'navigate' ? START : url.href;
-  e.respondWith(
-    fetch(req)
-      .then(antwort => {
-        if (antwort.ok) {
-          const kopie = antwort.clone();
-          caches.open(CACHE).then(c => c.put(schluessel, kopie));
-        }
-        return antwort;
-      })
-      .catch(() => caches.match(schluessel)
-        .then(r => r || (req.mode === 'navigate' ? caches.match(START) : undefined))
-        .then(r => r ? ausSpeicher(r) : Response.error()))
-  );
+  const netz = fetch(req);
+  // Speichern mit waitUntil: der Browser beendet den Worker erst, wenn der neue Stand gespeichert ist
+  e.waitUntil(netz
+    .then(antwort => {
+      if (!antwort.ok) return;
+      const kopie = antwort.clone();
+      return caches.open(CACHE).then(c => c.put(schluessel, kopie));
+    })
+    .catch(() => {}));
+  e.respondWith(netz.catch(() => caches.match(schluessel)
+    .then(r => r || (req.mode === 'navigate' ? caches.match(START) : undefined))
+    .then(r => r ? ausSpeicher(r) : Response.error())));
 });

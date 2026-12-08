@@ -26,7 +26,6 @@ env:
   LEBENSZEICHEN: 540      # am Wettkampftag spätestens nach so vielen Sekunden veröffentlichen (für den Hinweis "veraltet")
   # Discord-Benachrichtigungen: Webhook als Repository-Secret DISCORD_WEBHOOK hinterlegen (ohne Secret: keine Nachrichten)
   DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
-  SEITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
 
 permissions:
   contents: read
@@ -39,8 +38,15 @@ jobs:
     outputs:
       geaendert: ${{ steps.vergleich.outputs.geaendert }}
       modus: ${{ steps.abholen.outputs.modus }}
+      seite: ${{ steps.pages.outputs.base_url }}
     steps:
       - uses: actions/checkout@v7
+
+      # Adresse der Seite (auch bei eigener Domain richtig) – für die Links in den Discord-Nachrichten
+      - id: pages
+        uses: actions/configure-pages@v6
+
+      - run: echo "SEITE_URL=${{ steps.pages.outputs.base_url }}/" >> "$GITHUB_ENV"
 
       - uses: actions/setup-python@v7
         with:
@@ -65,7 +71,9 @@ jobs:
           fi
           sed -i "s/    design: 'standard',/    design: '$DESIGN',/" site/index.html
           grep -q "    design: '$DESIGN'," site/index.html && echo "Design: $DESIGN"
-          python abholen.py "$ERGEBNIS_URL" site/daten --zustand zustand.json --modus modus.json
+          # Wertung (Verein / Landesverband) wie in index.html eingestellt – für die Discord-Zusammenfassung
+          wertung=$(sed -n "s/^    mode: '\([a-z]*\)',.*/\1/p" index.html | head -1)
+          python abholen.py "$ERGEBNIS_URL" site/daten --zustand zustand.json --modus modus.json --wertung "${wertung:-verein}"
           echo "modus=$(python3 -c 'import json; print(json.load(open("modus.json"))["modus"])')" >> "$GITHUB_OUTPUT"
 
       - uses: actions/cache/save@v6
@@ -89,9 +97,6 @@ jobs:
               else:
                   subprocess.run(["python", "melden.py", "ok", "Daten wieder unauffällig", "Die Auffälligkeiten sind verschwunden."])
           EOF
-
-      - id: pages
-        uses: actions/configure-pages@v6
 
       # Nur veröffentlichen, wenn sich etwas geändert hat – am Wettkampftag zusätzlich regelmäßig als Lebenszeichen
       - name: Mit veröffentlichter Seite vergleichen
@@ -163,6 +168,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       actions: write
+    env:
+      SEITE_URL: ${{ needs.abholen.outputs.seite && format('{0}/', needs.abholen.outputs.seite) || '' }}
     steps:
       - uses: actions/checkout@v7
         with:

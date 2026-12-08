@@ -23,8 +23,12 @@ Der Workflow startet sich nach jedem Durchlauf selbst neu. Die Pause richtet sic
 |---|---|---|
 | **ruhe** | vor dem Wettkampf, abends zwischen zwei Wettkampftagen | alle 30 Minuten (Meldungen aktuell halten) |
 | **live** | am Wettkampftag ab 3 Std. vor dem ersten Wettbewerb | etwa alle 1–2 Minuten |
-| **fertig** | alles seit einer Stunde offiziell oder Wettkampf vorbei | Schleife endet |
+| **fertig** | alles seit einer Stunde offiziell oder Wettkampf vorbei (ab dem Tag danach) | Schleife endet |
 
+- Ausgefallene Wettbewerbe halten die Schleife nicht fest: Eine Liste, die 3 Stunden nach ihrer geplanten Startzeit
+  noch keine Ergebnisse hat (oder „Beendet“ ist, aber nie offiziell wird), zählt als erledigt – sobald beim Wettkampf
+  seit einer Stunde nichts mehr live ist oder neu offiziell wurde. Bei Verspätungen bleibt die Seite also live.
+- Ist beim DLV noch kein Zeitplan veröffentlicht, wartet die Seite in Ruhe (alle 30 Minuten) und meldet das einmal als Auffälligkeit.
 - Es werden nur Listen neu geholt, deren Status sich im Zeitplan geändert hat (z. B. „offiziell“);
   laufende Wettbewerbe zusätzlich alle 10 Minuten, fertige alle 30 Minuten.
 - Veröffentlicht wird nur bei Änderungen – am Wettkampftag zusätzlich alle 9 Minuten ein Lebenszeichen.
@@ -44,8 +48,8 @@ Bei Problemen schickt GitHub eine Nachricht in einen Discord-Kanal – jeweils n
 
 Dazu Info-Nachrichten im Wettkampfablauf (jeweils nur einmal):
 
-- 🔵 *jetzt live* – Live-Modus gestartet, mit Uhrzeit des ersten Wettbewerbs
-- 🔵 *erste Ergebnisse online* – einmal je Wettkampftag
+- ℹ️ *jetzt live* – Live-Modus gestartet, mit Uhrzeit des ersten Wettbewerbs
+- ℹ️ *erste Ergebnisse online* – einmal je Wettkampftag
 - 🟢 *Wettkampftag beendet* / *Wettkampf beendet* – mit Zusammenfassung und den ersten drei im Medaillenspiegel
 
 **Einrichten (einmalig):**
@@ -74,6 +78,7 @@ angibt, gilt dort der Zeitpunkt, zu dem die Liste zum ersten Mal als offiziell a
   „Link zu dieser Ansicht teilen“ kopiert ihn (auf dem Handy: Teilen-Menü)
 - Beamer: QR-Code zur Seite („Ergebnisse aufs Handy“); abschaltbar mit `beamerQr: false`
 - Klick auf einen Namen zeigt alle Ergebnisse bzw. Meldungen dieser Person
+- Staffeln: Mehrere Staffeln eines Vereins („LSV Pirna I“, „LSV Pirna II“) zählen im Medaillenspiegel für den Verein
 - `#beamer` – Vollbild-Ansicht für die Halle: Medaillenspiegel und neueste Ergebnisse im Wechsel
   (Doppelklick = Vollbild, Esc = zurück)
 - Die Seite fragt jede Minute nur eine kleine Datei (`daten/version.json`) ab und lädt die Ergebnisse nur bei Änderungen.
@@ -109,7 +114,7 @@ und den Namen im Workflow-Kommentar bei `DESIGN` ergänzen.
 
 ## Einstellungen
 
-- Oben in `index.html` im Block `CONFIG`: Wertung nach Verein oder Landesverband, Wartezeit nach „offiziell“ (5 Min.),
+- Oben in `index.html` im Block `CONFIG`: Wertung nach Verein oder Landesverband (gilt auch für die Discord-Zusammenfassung), Wartezeit nach „offiziell“ (5 Min.),
   Abfrageintervall, Hinweis bei veralteten Daten, Beamer-Wechselzeit.
 - Oben in `.github/workflows/aktualisieren.yml`: Pausen (`PAUSE_LIVE`, `PAUSE_RUHE`) und Lebenszeichen.
 
@@ -119,6 +124,6 @@ und den Namen im Workflow-Kommentar bei `DESIGN` ergänzen.
 - `index.html` – die Seite
 - `designs/` – Logos der Designs
 - `.github/workflows/aktualisieren.yml` – der automatische Betrieb
-- `.github/workflows/selbsttest.yml`, `tests/` – Selbsttest mit bekannten Wettkämpfen
+- `.github/workflows/selbsttest.yml`, `tests/` – Selbsttest mit bekannten Wettkämpfen (Ergebnisse, Meldungen, Startlisten, Wind, Mehrkampf)
 - `melden.py` – Nachrichten an Discord
 - `vendor/qrcode.js` – QR-Code-Erzeugung (qrcode-generator 1.4.4, MIT-Lizenz, Kazuhiko Arase)
