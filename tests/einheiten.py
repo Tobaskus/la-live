@@ -90,6 +90,18 @@ class Betriebsart(unittest.TestCase):
         self.assertTrue(a.komplett(liste, zeit(11, 0, 30), 2026))           # nach 2 Tagen gibt er auf
         self.assertTrue(a.komplett([wb(1, "10:00", "10:30"), wb(2, "17:00", "23:30")], zeit(9, 0, 30), 2026))
 
+    def test_spaete_freigabe_kein_erneutes_live(self):
+        # Start 17:00, Ergebnisse da, offiziell erst 23:30 -> danach nicht noch eine Stunde "live"
+        vorher = [wb(1, "10:00", "10:30"), wb(2, "17:00", None, "Beendet", True)]
+        self.assertEqual(a.betriebsart(vorher, zeit(8, 20, 1), 2026), ("ruhe", "wartet auf Freigabe"))
+        nachher = [wb(1, "10:00", "10:30"), wb(2, "17:00", "23:30")]
+        self.assertEqual(self.modus(nachher, 8, 23, 36), "fertig")
+        zwei_tage = nachher + [wb(3, "10:00", None, "Meldeliste", False, tag=9)]
+        self.assertEqual(a.betriebsart(zwei_tage, zeit(8, 23, 36), 2026), ("ruhe", "heute alles offiziell"))
+        # normaler Tag: nach dem letzten "offiziell" (12:40) noch 1 Std. live für Korrekturen
+        normal = [wb(1, "10:00", "10:30"), wb(2, "12:00", "12:40")]
+        self.assertEqual(self.modus(normal, 8, 13, 30), "live")
+
     def test_beendet_ohne_ergebnisse_gilt_als_ausgefallen(self):
         liste = [wb(1, "10:00", "10:30"), wb(2, "12:00", None, "Beendet", False)]
         self.assertEqual(self.modus(liste, 8, 15, 1), "fertig")
@@ -124,6 +136,14 @@ class Nachrichten(unittest.TestCase):
         _, zn = self.nachrichten(liste, "live", None, None, datetime(2026, 12, 6, 9, tzinfo=Z).timestamp())
         self.assertIsNone(zn["erste_ergebnisse"])   # heute darf noch gemeldet werden
 
+    def test_jetzt_live_nur_vor_dem_ersten_offiziell(self):
+        liste = [{"name": "A", "offiziell": None, "klassen": {}, "datum": "2026-12-06", "zeit": "10:00"}]
+        wann = datetime(2026, 12, 6, 7, 30, tzinfo=Z).timestamp()
+        self.assertEqual(self.nachrichten(liste, "live", "ruhe", None, wann)[0], ["Testfest: jetzt live"])
+        liste[0].update(offiziell="2026-12-06T10:30:00+01:00", klassen={"M": [1]})
+        spaet = datetime(2026, 12, 6, 23, 36, tzinfo=Z).timestamp()
+        self.assertNotIn("Testfest: jetzt live", self.nachrichten(liste, "live", "ruhe", "2026-12-06", spaet)[0])
+
     def test_wettkampf_beendet_einmal(self):
         self.assertEqual(self.nachrichten([], "fertig", "live", None, zeit(8, 20))[0], ["Testfest: Wettkampf beendet"])
         self.assertEqual(self.nachrichten([], "fertig", "fertig", None, zeit(8, 21))[0], [])
@@ -142,6 +162,12 @@ class Personen(unittest.TestCase):
         self.assertEqual(a.pruefung(nur_aw), [])
         kaputt = [{"name": "400m H", "status": "Offiziell", "klassen": {"M": [{"rang": None, "name": "X"}]}, "meldungen": []}]
         self.assertEqual(len(a.pruefung(kaputt)), 1)
+        # Plätze plötzlich als "1." -> kein Kürzel, sondern Lesefehler: muss auffallen
+        self.assertEqual(a.platz_text("1."), {})
+        punkt = [{"name": "100m", "status": "Offiziell", "klassen": {"M": [{"rang": None, **a.platz_text(p), "name": "X"}
+                                                                          for p in ("1.", "2.", "3.")]}, "meldungen": []}]
+        self.assertEqual(len(a.pruefung(punkt)), 1)
+        self.assertEqual(a.platz_text("DNS"), {"platz": "DNS"})
 
 
     def test_staffel_zusatz(self):
@@ -209,6 +235,16 @@ class Hilfen(unittest.TestCase):
         self.assertEqual(a.klassen_ergaenzen(einzig, [{"bib": "", "name": "E", "verein": "Z", "klasse": "M"}])[0]["klasse"], "M")
 
 
+class Mehrkampf(unittest.TestCase):
+    def test_zusatz_im_namen(self):
+        zeile = ('<div class="entryline"> <div class="col-1"><div class="firstline">1</div></div>'
+                 '<div class="col-2"><div class="firstline">Muster Max [GK]</div><div class="secondline">DSC</div></div>'
+                 '<div class="col-3"><div class="firstline">SN</div><div class="secondline">2012</div></div>'
+                 '<div class="col-4"><div class="firstline">1.234</div></div></div>')
+        _, _, eintraege = a.parse_mehrkampf('<div class="multiblock">' + zeile)
+        self.assertEqual((eintraege[0]["name"], eintraege[0]["zusatz"]), ("Muster Max", "GK"))
+
+
 class MehrereTage(unittest.TestCase):
     """Der DLV-Zeitplan hat je Tag einen Reiter – alle Tage müssen gelesen werden."""
     def test_alle_tage(self):
@@ -242,6 +278,34 @@ class MehrereTage(unittest.TestCase):
             a.hole = echt
         self.assertNotIn(B + "Details/77777/1", geholt)
         self.assertEqual(len(d["wettbewerbe"]), 2)
+
+
+class Formatnummer(unittest.TestCase):
+    def test_neues_format_holt_alles_neu(self):
+        B = a.BASIS + "/Competitions/"
+        seiten = {B + "Details/55555": '<h1><div style="flex: 1;">06. Jun 2026 Testfest - Ort</div></h1>'
+                  '<a href=/Competitions/CurrentList/1/55555> <div class="blockround"> <div class="roundtime"> 10:00 </div>'
+                  ' <div class="mainname">100m M</div> <div class="typename">Finale</div> </div></a>'}
+        geholt = []
+        echt = a.hole
+        a.hole = lambda url, versuche=3: geholt.append(url) or seiten.get(url, "")
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                zustand = os.path.join(tmp, "zustand.json")
+                a.main("55555", tmp, zustand)
+                liste = B + "CurrentList/1/55555"
+                geholt.clear()
+                a.main("55555", tmp, zustand)
+                self.assertNotIn(liste, geholt)          # gleiches Format: Liste ist aktuell, nicht neu holen
+                z = json.loads(lesen(zustand))
+                z["format"] = a.FORMAT - 1
+                with open(zustand, "w", encoding="utf-8") as f:
+                    json.dump(z, f)
+                geholt.clear()
+                a.main("55555", tmp, zustand)
+                self.assertIn(liste, geholt)             # altes Format: sofort neu holen
+        finally:
+            a.hole = echt
 
 
 class LeererZeitplan(unittest.TestCase):

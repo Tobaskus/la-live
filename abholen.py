@@ -210,8 +210,10 @@ def leistung_zahl(s):
 
 
 def platz_text(rang):
-    """Platz, der keine Zahl ist (aW = außer Wertung, DNS, DQ …), als Text behalten – sonst stünde nur "–" da"""
-    return {"platz": rang} if rang and not rang.isdigit() else {}
+    """Platz, der keine Zahl ist (aW = außer Wertung, DNS, DQ …), als Text behalten – sonst stünde nur "–" da.
+    Enthält er Ziffern ("1."), ist das kein Kürzel, sondern ein Lesefehler: dann nicht übernehmen, damit die
+    Plausibilitätsprüfung "ohne Platzierungen" anschlägt."""
+    return {"platz": rang} if rang and not re.search(r"\d", rang) else {}
 
 
 # ---------------------------------------------------------------- Ergebnisliste
@@ -320,11 +322,13 @@ def parse_mehrkampf(seite):
         for wert, pkt in re.findall(r'<div class="col-subev">\s*<div>(.*?)</div>.*?<div class="thirdline">(.*?)</div>', e, re.S):
             einzeln.append((text(wert) + " " + text(pkt)).strip())
         punkte = firstline(e, "col-4")
+        p = person(firstline(e, "col-2"), secondline(e, "col-2"), False)
         eintraege.append({
             "rang": int(rang) if rang.isdigit() else None,
             **platz_text(rang),
-            "name": firstline(e, "col-2"),
-            "verein": secondline(e, "col-2"),
+            **({"zusatz": p["zusatz"]} if p.get("zusatz") else {}),
+            "name": p["name"],
+            "verein": p["verein"],
             "mitglieder": "",
             "lv": firstline(e, "col-3"),
             "jg": secondline(e, "col-3"),
@@ -433,6 +437,10 @@ def status_text(roh):
             return txt
     return "Angesetzt"
 
+# Bei jeder Änderung am Datenformat (Parser) hochzählen: dann werden alle Listen sofort neu geholt, statt bis zu
+# 30 Minuten alte und neue Form gemischt zu zeigen (die "offiziell"-Zeitpunkte aus dem Zwischenstand bleiben erhalten).
+FORMAT = 2
+
 # Wann eine Liste spätestens neu geholt wird (Sekunden). Listen mit geändertem Status im Zeitplan sofort.
 NEU_HOLEN_LAUFEND = 600    # laufende Wettbewerbe und Meldelisten
 NEU_HOLEN_FERTIG = 1800    # seit über 30 Minuten offizielle Wettbewerbe
@@ -475,7 +483,9 @@ def info_nachrichten(titel, liste, modus, grund, zustand, zustand_neu, jetzt, we
                 zeilen.append("%d. %s – %d × Gold, %d × Silber, %d × Bronze" % (i, v, g, si, b))
         return "\n".join(zeilen)
 
-    if modus == "live" and vorher and vorher != "live":
+    heute_offiziell = any(w.get("offiziell") and datetime.fromisoformat(w["offiziell"]).astimezone(ZEITZONE).date().isoformat() == heute
+                          for w in liste)
+    if modus == "live" and vorher and vorher != "live" and not heute_offiziell:
         heutige = sorted((w["zeit"] for w in liste if w.get("datum") == heute and w.get("zeit")), key=uhrzeit_minuten)
         nachrichten.append(("info", "%s: jetzt live" % name,
                             "Die Seite wird ab jetzt etwa alle 1–2 Minuten aktualisiert." +
@@ -604,14 +614,18 @@ def betriebsart(liste, jetzt, jahr=None):
     offiziell = [datetime.fromisoformat(w["offiziell"]).timestamp() for w in liste if w.get("offiziell")]
     letzte = max(offiziell, default=0)
     ruhig = jetzt - letzte > 3600 and not any(w.get("status") == "Live!" for w in liste)
+    # Nach dem letzten "offiziell" bleibt die Seite noch 1 Std. live (für Korrekturen) – aber nicht, wenn der letzte
+    # Wettbewerb schon über 3 Std. vorbei ist (späte Freigabe am Abend): dann gleich ruhe/fertig, kein erneutes "live"
+    spaet = lambda starts: bool(starts) and jetzt >= max(starts) + HAENGT_NACH
+    starts = [s for s in (startzeit(w, jahr) for w in liste) if s]
     if all(erledigt(w, jetzt, jahr, ruhig) for w in liste):
-        if (jetzt - letzte > 3600 and heute >= letzter_tag) or heute > letzter_tag:
+        if ((jetzt - letzte > 3600 or spaet(starts)) and heute >= letzter_tag) or heute > letzter_tag:
             return "fertig", "alle Wettbewerbe offiziell" + ("" if all(w.get("offiziell") for w in liste) else " oder ausgefallen")
     if heute > letzter_tag:
         return "fertig", "Wettkampf ist vorbei"
     if heute in tage:
         # nur ab 3 Std. vor dem ersten Wettbewerb des Tages, bis der Tag seit 1 Std. komplett erledigt ist
-        beginn, offen, nur_freigabe, letzte_heute = None, False, True, 0
+        beginn, offen, nur_freigabe, letzte_heute, starts_heute = None, False, True, 0, []
         for w in liste:
             tag, _ = termin(w.get("info"), jahr)
             if (tag.isoformat() if tag else w.get("datum")) != heute.isoformat():
@@ -619,6 +633,7 @@ def betriebsart(liste, jetzt, jahr=None):
             start = startzeit(w, jahr)
             if start:
                 beginn = start if beginn is None else min(beginn, start)
+                starts_heute.append(start)
             if w.get("offiziell"):
                 letzte_heute = max(letzte_heute, datetime.fromisoformat(w["offiziell"]).timestamp())
             if not erledigt(w, jetzt, jahr, ruhig):
@@ -629,7 +644,7 @@ def betriebsart(liste, jetzt, jahr=None):
                     nur_freigabe = False
         if beginn is not None and jetzt < beginn - 3 * 3600:
             return "ruhe", "heute ab %s Uhr live" % datetime.fromtimestamp(beginn - 3 * 3600, ZEITZONE).strftime("%H:%M")
-        if not offen and jetzt - letzte_heute > 3600:
+        if not offen and (jetzt - letzte_heute > 3600 or spaet(starts_heute)):
             return "ruhe", "heute alles offiziell"
         if offen and nur_freigabe:
             # Listen haben Ergebnisse, sind aber nicht offiziell (z. B. abends gesammelt freigegeben): nicht mehr alle
@@ -729,7 +744,7 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"
 
     def muss_holen(w):
         a = listen_alt.get(w["id"])
-        if not a or a.get("status") != w["_status"] or a.get("fehler"):
+        if not a or a.get("status") != w["_status"] or a.get("fehler") or zustand.get("format") != FORMAT:
             return True
         off = offiziell_seit(a.get("info", ""))
         fertig = off and datetime.fromisoformat(off).timestamp() < jetzt - 1800
@@ -841,7 +856,7 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"
     klassen = [{"code": c, "name": namen.get(c) or klassen_name(c)} for c in sorted(codes, key=klassen_sortierung)]
 
     # Zwischenstand für den nächsten Lauf
-    zustand_neu = {"wid": wid, "namen": namen, "namen_zeit": zustand.get("namen_zeit", 0), "listen": {}}
+    zustand_neu = {"wid": wid, "format": FORMAT, "namen": namen, "namen_zeit": zustand.get("namen_zeit", 0), "listen": {}}
     for w in liste:
         zustand_neu["listen"][w["id"]] = {"status": w["_status"], "geholt": w["_geholt"], "fehler": bool(w.get("fehler")),
                                           "info": w["info"], "klassen": w["klassen"], "gesamt": w["gesamt"],
