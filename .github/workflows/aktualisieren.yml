@@ -17,7 +17,8 @@ on:
     - cron: "17 * * * *"
 
 env:
-  # Hier den Wettkampf eintragen (jede Seite des Wettkampfs oder nur die ID):
+  # Hier den Wettkampf eintragen (jede Seite des Wettkampfs oder nur die ID).
+  # Leer lassen (ERGEBNIS_URL: "") = kein Wettkampf: die Seite zeigt einen Hinweis, die Schleife ruht.
   ERGEBNIS_URL: https://ergebnisse.leichtathletik.de/Competitions/Details/21280
   # Design der Seite: standard, kfvl-so, sg-weissig, dsc, dlv  (über die Adresse ?design=... trotzdem jedes wählbar)
   DESIGN: standard
@@ -53,9 +54,10 @@ jobs:
         run: |
           wid=$(echo "$ERGEBNIS_URL" | grep -oE '[0-9]{4,}' | tail -1)
           online=$(curl -sf "$BASIS/daten/version.json?t=$(date +%s)" || echo '{}')
-          if [ "$(echo "$online" | jq -r .modus)" = fertig ] && [ "$(echo "$online" | jq -r .komplett)" = true ] \
-             && [ "$(echo "$online" | jq -r .wid)" = "$wid" ]; then
-            echo "Wettkampf $wid ist schon fertig – nichts zu tun." | tee -a "$GITHUB_STEP_SUMMARY"
+          modus=$(echo "$online" | jq -r .modus)
+          if { [ "$modus" = aus ] || { [ "$modus" = fertig ] && [ "$(echo "$online" | jq -r .komplett)" = true ]; }; } \
+             && [ "$(echo "$online" | jq -r '.wid // ""')" = "$wid" ]; then
+            echo "Wettkampf ${wid:-(keiner)} ist schon fertig bzw. kein Wettkampf eingestellt – nichts zu tun." | tee -a "$GITHUB_STEP_SUMMARY"
             echo "fertig=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -246,6 +248,7 @@ jobs:
         run: |
           case "$MODUS" in
             fertig) echo "Wettkampf fertig – keine weiteren Durchläufe." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0;;
+            aus)    echo "Kein Wettkampf eingestellt – keine weiteren Durchläufe." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0;;
             live)   pause=$PAUSE_LIVE;;
             ruhe)   pause=$PAUSE_RUHE;;
             *)      pause=120; echo "::warning::Abholen fehlgeschlagen – neuer Versuch in $pause s";;

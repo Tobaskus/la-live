@@ -15,6 +15,10 @@ DESIGN: standard        # standard, kfvl-so, sg-weissig, dsc, dlv
 
 ändern und speichern. **Das ist alles** – der Rest läuft automatisch, nach 1–2 Minuten ist die Seite aktualisiert.
 
+**Kein Wettkampf anzeigen** (z. B. in der Saisonpause): `ERGEBNIS_URL: ""` eintragen und speichern. Die Seite zeigt
+dann „Zurzeit wird kein Wettkampf angezeigt“, beim DLV wird nichts abgefragt, es kommen keine Discord-Nachrichten und
+die Schleife ruht, bis wieder ein Wettkampf eingetragen wird.
+
 ## Automatischer Betrieb
 
 Der Workflow startet sich nach jedem Durchlauf selbst neu. Die Pause richtet sich nach dem Wettkampf:
@@ -23,6 +27,7 @@ Der Workflow startet sich nach jedem Durchlauf selbst neu. Die Pause richtet sic
 |---|---|---|
 | **ruhe** | vor dem Wettkampf, abends zwischen zwei Wettkampftagen | alle 30 Minuten (Meldungen aktuell halten) |
 | **live** | am Wettkampftag ab 3 Std. vor dem ersten Wettbewerb | etwa alle 1–2 Minuten |
+| **aus** | kein Wettkampf eingestellt (`ERGEBNIS_URL: ""`) | Schleife endet |
 | **fertig** | alles seit einer Stunde offiziell oder Wettkampf vorbei (ab dem Tag danach) | Schleife endet |
 
 - Mehrtägige Wettkämpfe: Alle Tage des Zeitplans werden gelesen (Reiter „Tag 1“, „Tag 2“ … beim DLV).
