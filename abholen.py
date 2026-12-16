@@ -666,8 +666,32 @@ def betriebsart_mit_merker(liste, jetzt, jahr, merker):
     return modus, grund, heute if (wartete or grund == "wartet auf Freigabe") else None
 
 
+KEIN_WETTKAMPF = ("", "-", "kein", "keiner", "aus")
+
+
+def kein_wettkampf(ordner, modus_datei):
+    """ERGEBNIS_URL leer: Seite zeigt "kein Wettkampf", Betriebsart "aus" (Schleife endet, keine Nachrichten).
+    Der Zwischenstand bleibt unangetastet."""
+    jetzt_iso = datetime.fromtimestamp(int(time.time()), ZEITZONE).isoformat(timespec="seconds")
+    os.makedirs(ordner, exist_ok=True)
+    daten = {"wettkampf": "", "keinWettkampf": True, "quelle": "", "stand": jetzt_iso, "klassen": [], "wettbewerbe": []}
+    with open(os.path.join(ordner, "ergebnisse.json"), "w", encoding="utf-8") as f:
+        json.dump(daten, f, ensure_ascii=False, separators=(",", ":"))
+    with open(os.path.join(ordner, "version.json"), "w", encoding="utf-8") as f:
+        json.dump({"version": "kein-wettkampf", "stand": jetzt_iso, "geprueft": jetzt_iso, "modus": "aus", "wid": "",
+                   "komplett": True}, f)
+    if modus_datei:
+        with open(modus_datei, "w", encoding="utf-8") as f:
+            json.dump({"modus": "aus", "grund": "kein Wettkampf eingestellt", "warnungen": [], "melden": False,
+                       "nachrichten": []}, f, ensure_ascii=False)
+    print("Kein Wettkampf eingestellt – die Seite zeigt einen Hinweis.")
+    print("Betriebsart: aus (kein Wettkampf eingestellt)")
+
+
 def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"):
     wertung = "lv" if wertung == "lv" else "verein"   # 'club' (wie CONFIG.mode in index.html) = 'verein'
+    if (eingabe or "").strip().lower() in KEIN_WETTKAMPF:
+        return kein_wettkampf(ordner, modus_datei)
     m = re.search(r"(\d{4,})/?$", eingabe.strip()) or re.search(r"/(\d{4,})(?:/|$)", eingabe)
     if not m:
         sys.exit("Wettkampf-ID nicht erkannt: " + eingabe)

@@ -329,6 +329,25 @@ class Formatnummer(unittest.TestCase):
             a.hole = echt
 
 
+class KeinWettkampf(unittest.TestCase):
+    def test_leere_url(self):
+        echt = a.hole
+        a.hole = lambda url, versuche=3: self.fail("ohne Wettkampf darf nichts beim DLV abgefragt werden")
+        try:
+            for eingabe in ("", "  ", "keiner"):
+                with tempfile.TemporaryDirectory() as tmp:
+                    a.main(eingabe, os.path.join(tmp, "site"), os.path.join(tmp, "zustand.json"), os.path.join(tmp, "modus.json"))
+                    m = json.loads(lesen(os.path.join(tmp, "modus.json")))
+                    v = json.loads(lesen(os.path.join(tmp, "site", "version.json")))
+                    d = json.loads(lesen(os.path.join(tmp, "site", "ergebnisse.json")))
+                    self.assertEqual((m["modus"], m["melden"], m["nachrichten"]), ("aus", False, []))
+                    self.assertEqual((v["modus"], v["wid"], v["komplett"]), ("aus", "", True))
+                    self.assertTrue(d["keinWettkampf"])
+                    self.assertFalse(os.path.exists(os.path.join(tmp, "zustand.json")))   # Zwischenstand bleibt unangetastet
+        finally:
+            a.hole = echt
+
+
 class LeererZeitplan(unittest.TestCase):
     def setUp(self):
         self.echt = a.hole

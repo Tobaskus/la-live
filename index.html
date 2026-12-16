@@ -131,6 +131,7 @@ h2{font-size:1rem;margin:0}
 .filters select{width:100%;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)}
 .hint{color:var(--muted);font-size:.82rem;margin:-4px 0 12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 14px 10px;margin-bottom:12px}
+.card.leer{padding:18px 16px}.card.leer p{color:var(--muted);margin:.4em 0 0}
 .card-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;padding:8px 0 4px}
 .card-head small{color:var(--muted)}
 .tag{display:inline-block;font-size:.72rem;padding:1px 7px;border-radius:999px;background:var(--row);border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:middle}
@@ -259,6 +260,10 @@ body.beamer .warnung{font-size:.8em}
     <a href="#meldungen" id="navMeld">Meldungen</a>
     <a href="#zeitplan" id="navZeit">Zeitplan</a>
   </nav>
+  <div class="card leer normal" id="keinWettkampf" hidden>
+    <h2>Zurzeit wird kein Wettkampf angezeigt.</h2>
+    <p>Sobald der nächste Wettkampf eingestellt ist, erscheinen hier Medaillenspiegel, Ergebnisse, Meldungen und Zeitplan.</p>
+  </div>
   <section id="viewMed" class="normal">
     <div class="card">
       <div class="tbl-wrap">
@@ -683,6 +688,7 @@ body.beamer .warnung{font-size:.8em}
   // ---------- Beamer: Medaillenspiegel und neueste Ergebnisse im Wechsel ----------
   let beamerSeite = 0, beamerTimer = null;
   function renderBeamer() {
+    if (data.keinWettkampf) return;   // Hinweis setzt render()
     const k = kopf(data.wettkampf);
     $('bTitel').textContent = k.name;
     $('bOrt').textContent = [k.datum, k.ort].filter(Boolean).join(' · ');
@@ -753,6 +759,17 @@ body.beamer .warnung{font-size:.8em}
     $('navErg').classList.toggle('on', v === 'erg');
     $('navMeld').classList.toggle('on', v === 'meld');
     if (!data) return;
+    // Im Workflow ist kein Wettkampf eingestellt (ERGEBNIS_URL leer): nur ein Hinweis, keine Reiter
+    const kein = !!data.keinWettkampf;
+    $('keinWettkampf').hidden = !kein || v === 'beamer';
+    document.querySelector('nav.nav').hidden = kein;
+    if (kein) {
+      ['viewMed', 'viewErg', 'viewZeit'].forEach(id => { $(id).hidden = true; });
+      $('title').textContent = 'LA Live'; $('datumOrt').textContent = ''; $('stand').textContent = '';
+      document.title = 'LA Live – kein Wettkampf';
+      if (v === 'beamer') { $('bTitel').textContent = 'Zurzeit kein Wettkampf'; $('bOrt').textContent = ''; $('bInhalt').innerHTML = ''; $('bPunkte').innerHTML = ''; }
+      return;
+    }
     const k = kopf(data.wettkampf);
     $('title').textContent = k.name;
     $('datumOrt').textContent = [k.datum, k.ort].filter(Boolean).join(' · ');
@@ -789,7 +806,7 @@ body.beamer .warnung{font-size:.8em}
       const schluessel = (geladeneVersion || data.stand) + '|' + data.wettbewerbe.filter(freigegeben).length;
       if (schluessel !== gezeichnet) { gezeichnet = schluessel; render(); }
       const t = new Date(data.stand);
-      $('stand').textContent = 'Letzte Änderung: ' + t.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+      if (!data.keinWettkampf) $('stand').textContent = 'Letzte Änderung: ' + t.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' Uhr';
     } catch (e) {
       console.warn('Medaillenspiegel: Laden fehlgeschlagen:', e.message);
       if (!data) $('stand').textContent = 'Ergebnisse konnten nicht geladen werden – neuer Versuch folgt.';
