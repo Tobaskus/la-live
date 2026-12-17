@@ -763,6 +763,7 @@ body.beamer .warnung{font-size:.8em}
     const kein = !!data.keinWettkampf;
     $('keinWettkampf').hidden = !kein || v === 'beamer';
     document.querySelector('nav.nav').hidden = kein;
+    document.querySelector('.fuss').hidden = kein;   // Beamer-Link, Vollbild-Hinweis und "Als App installieren"
     if (kein) {
       ['viewMed', 'viewErg', 'viewZeit'].forEach(id => { $(id).hidden = true; });
       $('title').textContent = 'LA Live'; $('datumOrt').textContent = ''; $('stand').textContent = '';
