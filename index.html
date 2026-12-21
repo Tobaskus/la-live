@@ -241,6 +241,128 @@ body.beamer .warnung{font-size:.8em}
   :root[data-design="dsc"] .kopf{flex-direction:row;align-items:center}:root[data-design="dsc"] .logo img{height:56px}.nav a{padding:8px 9px}th,td{padding:6px 5px}td.n,th.n{width:38px}.hide-sm{display:none}}
 /* sehr schmale Handys: vier Reiter passen trotzdem */
 @media (max-width:350px){.nav a{font-size:.78rem!important;padding:8px 1px!important}}
+/* ===================== Varianten der Vereinsdesigns: -modern, -hell, -geteilt ===================== */
+/* Grundlage aller drei: html.modern (gesetzt über DESIGNS[...].stil); Farben je Verein über --held, --held2, --held-akzent */
+html.modern{
+  --radius:16px;
+  --schatten:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.07);
+  --held:#163f82;--held2:#2f6fd6;--held-akzent:transparent;
+}
+html.modern[data-design="dlv"]{--held:#0b0b0b;--held2:#262626}
+html.modern[data-design="dsc"]{--held:#181716;--held2:#3b3835;--held-akzent:#cd1013}
+html.modern[data-design="sg-weissig"]{--held:#0b3f78;--held2:#1f6fc4;--held-akzent:#d22323}
+html.modern[data-design="kfvl-so"]{--held:#002b52;--held2:#0b5ea6;--held-akzent:#b32917}
+
+/* Seite: heller Grund, Karten schweben darauf */
+html.modern[data-design] body:not(.beamer){background:#f2f4f8}
+html.modern[data-design] body:not(.beamer) .wrap{max-width:920px;padding:18px 16px}
+
+/* Kopf als farbige Bühne */
+html.modern[data-design] .kopf{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--held),var(--held2));
+  color:#fff;border:0;border-radius:22px;padding:22px 24px;margin-bottom:14px;box-shadow:0 10px 30px rgba(16,24,40,.18)}
+html.modern[data-design] .kopf::before{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,0) 70%)}
+html.modern[data-design] .kopf::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--held-akzent)}
+html.modern[data-design="dlv"] .kopf::after{height:5px;background:linear-gradient(90deg,#ff0032 0 50%,#ffe600 50%)}
+html.modern[data-design] .kopf h1{color:#fff;font-size:1.55rem;letter-spacing:-.015em;text-transform:none}
+html.modern[data-design="dlv"] .kopf h1{text-transform:uppercase;letter-spacing:.03em}
+html.modern[data-design] .kopf .ort{color:rgba(255,255,255,.92)}
+html.modern[data-design] .kopf .sub{color:rgba(255,255,255,.68)}
+html.modern[data-design] .logo{background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+html.modern[data-design] .logo img{height:58px}
+
+/* Reiter als Segment-Schalter, bleibt beim Scrollen oben */
+html.modern[data-design] .nav{position:sticky;top:8px;z-index:5;box-shadow:var(--schatten);background:rgba(255,255,255,.92);
+  backdrop-filter:blur(10px);border-radius:999px;padding:5px;gap:4px;margin-bottom:16px}
+html.modern[data-design] .nav a{border:0;border-radius:999px;padding:9px 16px;color:var(--muted);text-transform:none;letter-spacing:0;transition:background .2s,color .2s}
+html.modern[data-design] .nav a.on{background:var(--held);color:#fff}
+
+/* Filter */
+html.modern[data-design] .filters input,html.modern[data-design] .filters select{border-radius:12px;border:1px solid transparent;
+  box-shadow:var(--schatten);padding:10px 12px;background:#fff}
+html.modern[data-design] .filters label{font-weight:600;letter-spacing:.02em}
+
+/* Karten */
+html.modern[data-design] .card{border:0;border-radius:var(--radius);box-shadow:var(--schatten);padding:10px 18px 12px;background:#fff}
+html.modern[data-design] .card-head h2{font-size:1.06rem;font-weight:700;letter-spacing:-.01em;color:var(--held)}
+html.modern[data-design] .card-head small{background:#f2f4f8;border-radius:999px;padding:2px 9px;font-size:.76rem}
+html.modern[data-design] .tag{border:0;background:color-mix(in srgb,var(--held2) 12%,#fff);color:var(--held);font-weight:600}
+html.modern[data-design="dlv"] .tag{background:#ffe600;color:#000}
+
+/* Tabellen: ruhiger, Zahlen gleich breit */
+html.modern[data-design] th{text-transform:uppercase;letter-spacing:.07em;font-size:.68rem;color:#8a94a3}
+html.modern[data-design] th,html.modern[data-design] td{border-bottom-color:#eef1f5;padding:11px 8px;font-variant-numeric:tabular-nums}
+html.modern[data-design] tbody tr.main:hover,html.modern[data-design] .zp tr.klickbar:hover td{background:#f6f8fb}
+html.modern[data-design] tr.detail td{background:#f8fafc}
+html.modern[data-design] #medBody tr.main td:first-child{font-weight:700;color:var(--held)}
+
+/* Medaillen mit Glanz */
+html.modern[data-design] .m{box-shadow:inset 0 -2px 0 rgba(0,0,0,.15),0 1px 2px rgba(0,0,0,.15)}
+html.modern[data-design] .m.g{background:linear-gradient(145deg,#ffe58a,#d4a514 60%,#b8860b)}
+html.modern[data-design] .m.s{background:linear-gradient(145deg,#f1f3f6,#aab3bd 60%,#8a939d)}
+html.modern[data-design] .m.b{background:linear-gradient(145deg,#f3c49b,#b8743d 60%,#93562a)}
+
+/* Zeitplan */
+html.modern[data-design] .zp-tag{color:var(--held);font-size:.95rem;text-transform:uppercase;letter-spacing:.06em}
+html.modern[data-design] .status{border:0;font-weight:700}
+
+/* ---------- Beamer ---------- */
+html.modern[data-design] body.beamer{background:#eef1f6}
+html.modern[data-design] .b-kopf{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--held),var(--held2));
+  border:0;border-radius:.8em;padding:1.6vh 1.6vw;box-shadow:0 .4em 1.4em rgba(16,24,40,.2)}
+html.modern[data-design] .b-kopf::after{content:"";position:absolute;left:0;right:0;bottom:0;height:.22em;background:var(--held-akzent)}
+html.modern[data-design="dlv"] .b-kopf::after{background:linear-gradient(90deg,#ff0032 0 50%,#ffe600 50%)}
+html.modern[data-design] .b-kopf h1,html.modern[data-design] .b-uhr{color:#fff;text-transform:none}
+html.modern[data-design] .b-kopf .ort{color:rgba(255,255,255,.8)}
+html.modern[data-design] .b-kopf .logo{background:#fff;border-radius:.6em;padding:.35em .5em}
+html.modern[data-design] .b-titel{border-left:0;padding-left:0;text-transform:none;letter-spacing:-.01em}
+html.modern[data-design] .b-titel::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;
+  background:var(--b-akzent);margin-right:.45em;vertical-align:.08em}
+html.modern[data-design] .b-tab{border-collapse:separate;border-spacing:0;background:var(--b-karte);border-radius:.8em;overflow:hidden;
+  box-shadow:0 .3em 1.2em rgba(16,24,40,.08)}
+html.modern[data-design] .b-tab td,html.modern[data-design] .b-tab th{border-bottom-color:color-mix(in srgb,var(--b-linie) 60%,transparent);padding:.55em .7em}
+html.modern[data-design] .b-tab tbody tr:nth-child(-n+3) td:first-child{font-weight:800;color:var(--b-akzent)}
+html.modern[data-design] .b-karte{border:0;border-radius:.8em;box-shadow:0 .3em 1.2em rgba(16,24,40,.08)}
+/* -modern, Logo frei (Wappen mit eigener heller Fläche): Logo ohne Kasten direkt auf der Farbfläche */
+html.modern.logo-frei[data-design] .logo,html.modern.logo-frei[data-design] .b-kopf .logo{background:none;box-shadow:none;padding:0}
+html.modern.logo-frei[data-design] .logo img{filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+/* -modern, Logo weiß (Logos mit dunkler Schrift): Logo als weiße Silhouette */
+html.modern.logo-weiss[data-design] .logo,html.modern.logo-weiss[data-design] .b-kopf .logo{background:none;box-shadow:none;padding:0}
+html.modern.logo-weiss[data-design] .logo img{filter:brightness(0) invert(1)}
+/* Heller Kopf (für -hell und -geteilt): Logo in Originalfarben ohne Kasten, kein Balken links */
+html.modern.hell[data-design] .kopf,html.modern.hell[data-design] .b-kopf{background:#fff;color:var(--text);border-left:0;
+  box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.07)}
+html.modern.hell[data-design] .kopf::before{display:none}
+html.modern.hell[data-design] .kopf::after,html.modern.hell[data-design] .b-kopf::after{display:none}
+html.modern.hell[data-design] .kopf h1,html.modern.hell[data-design] .b-kopf h1{color:var(--held)}
+html.modern.hell[data-design] .kopf .ort{color:var(--text)}
+html.modern.hell[data-design] .kopf .sub,html.modern.hell[data-design] .b-kopf .ort{color:var(--muted)}
+html.modern.hell[data-design] .b-uhr{color:var(--held)}
+html.modern.hell[data-design] .logo,html.modern.hell[data-design] .b-kopf .logo{background:none;box-shadow:none;padding:0}
+html.modern.hell[data-design] .kopf>*,html.modern.hell[data-design] .b-kopf>*{position:relative;z-index:1}
+/* -hell: weißer Kopf, kräftige Farbkante unten (zweifarbig, wo das Design eine Akzentfarbe hat) */
+html.modern.kante[data-design] .kopf::after,html.modern.kante[data-design] .b-kopf::after{display:block;content:"";position:absolute;left:0;right:0;bottom:0;height:6px;
+  background:linear-gradient(90deg,var(--held) 0 70%,var(--held-akzent) 70%)}
+html.modern.kante[data-design="dlv"] .kopf::after,html.modern.kante[data-design="dlv"] .b-kopf::after{background:linear-gradient(90deg,#000 0 34%,#ff0032 34% 67%,#ffe600 67%)}
+/* -geteilt: weiße Fläche mit schräger Kante hinter dem Logo, rechts Farbfläche */
+html.modern.geteilt[data-design] .kopf,html.modern.geteilt[data-design] .b-kopf{background:linear-gradient(135deg,var(--held),var(--held2));color:#fff;align-items:stretch}
+html.modern.geteilt[data-design] .kopf .logo{align-self:stretch;display:flex;align-items:center;background:#fff;border-radius:0;box-shadow:none;
+  margin:-22px 0 -22px -24px;padding:16px 48px 16px 24px;clip-path:polygon(0 0,100% 0,calc(100% - 34px) 100%,0 100%)}
+html.modern.geteilt[data-design] .kopf>div:last-child{align-self:center}
+html.modern.geteilt[data-design] .b-links{align-self:stretch;align-items:stretch}
+html.modern.geteilt[data-design] .b-links>div{align-self:center}
+html.modern.geteilt[data-design] .b-kopf .logo{display:flex;align-items:center;background:#fff;border-radius:0;
+  margin:-1.6vh 0 -1.6vh -1.6vw;padding:1vh 3vw 1vh 1.6vw;clip-path:polygon(0 0,100% 0,calc(100% - 1.6vw) 100%,0 100%)}
+html.modern.geteilt[data-design] .kopf h1,html.modern.geteilt[data-design] .b-kopf h1,html.modern.geteilt[data-design] .b-uhr{color:#fff}
+html.modern.geteilt[data-design] .kopf .ort{color:rgba(255,255,255,.92)}
+html.modern.geteilt[data-design] .kopf .sub,html.modern.geteilt[data-design] .b-kopf .ort{color:rgba(255,255,255,.72)}
+html.modern.geteilt[data-design] .kopf::after,html.modern.geteilt[data-design] .b-kopf::after{display:block;content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--held-akzent);z-index:2}
+html.modern.geteilt[data-design="dlv"] .kopf::after,html.modern.geteilt[data-design="dlv"] .b-kopf::after{height:5px;background:linear-gradient(90deg,#ff0032 0 50%,#ffe600 50%)}
+/* Handy: Kopf untereinander (DLV, KFVL) – weiße Fläche oben mit schräger Unterkante */
+@media (max-width:560px){
+  html.modern.geteilt[data-design="dlv"] .kopf .logo,html.modern.geteilt[data-design="kfvl-so"] .kopf .logo{
+    margin:-22px -24px 4px -24px;padding:14px 24px 26px;clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),0 100%)}
+}
 </style>
 </head>
 <body>
@@ -370,12 +492,24 @@ body.beamer .warnung{font-size:.8em}
       link: 'https://www.leichtathletik-so.de/'
     }
   };
+  // Je Verein/Verband drei weitere Varianten des Designs:
+  //   <name>-modern   farbiger Kopf, Logo frei (Wappen) bzw. weiß (Logos mit dunkler Schrift), moderne Karten und Reiter
+  //   <name>-hell     weißer Kopf mit Farbkante unten, Logo in Originalfarben
+  //   <name>-geteilt  weiße Logofläche mit schräger Kante, daneben die Farbfläche
+  const LOGO_WEISS = ['dlv', 'kfvl-so'];
+  for (const basis of ['dlv', 'dsc', 'sg-weissig', 'kfvl-so']) {
+    DESIGNS[basis + '-modern'] = { ...DESIGNS[basis], basis, stil: ['modern', LOGO_WEISS.includes(basis) ? 'logo-weiss' : 'logo-frei'] };
+    DESIGNS[basis + '-hell'] = { ...DESIGNS[basis], basis, stil: ['modern', 'hell', 'kante'] };
+    DESIGNS[basis + '-geteilt'] = { ...DESIGNS[basis], basis, stil: ['modern', 'hell', 'geteilt'] };
+  }
   const designName = (() => {
     const n = (new URLSearchParams(location.search).get('design') || CONFIG.design || 'standard').toLowerCase();
     return DESIGNS[n] ? n : 'standard';
   })();
   const DESIGN = DESIGNS[designName];
-  document.documentElement.dataset.design = designName;
+  // Varianten (z. B. "dsc-hell") nutzen Farben und Logo ihres Grunddesigns, dazu die Stilklassen
+  document.documentElement.dataset.design = DESIGN.basis || designName;
+  if (DESIGN.stil) document.documentElement.classList.add(...DESIGN.stil);
   // =========================================================
 
   const GESAMT = '__gesamt__', ALLE = '__alle__';
