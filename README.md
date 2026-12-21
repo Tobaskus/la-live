@@ -10,7 +10,7 @@ In `.github/workflows/aktualisieren.yml` oben:
 
 ```yaml
 ERGEBNIS_URL: https://ergebnisse.leichtathletik.de/Competitions/Resultoverview/21235   # oder nur die ID
-DESIGN: standard        # standard, kfvl-so, sg-weissig, dsc, dlv
+DESIGN: standard        # standard, kfvl-so, sg-weissig, dsc, dlv (Vereine/Verbände auch mit -modern, -hell, -geteilt)
 ```
 
 ändern und speichern. **Das ist alles** – der Rest läuft automatisch, nach 1–2 Minuten ist die Seite aktualisiert.
@@ -124,6 +124,16 @@ Das Standard-Design legt `DESIGN` im Workflow fest (siehe oben). Über die Adres
 | SG Freital-Weißig 1861 | `https://tobaskus.github.io/la-live/?design=sg-weissig` |
 | Dresdner Sportclub 1898 | `https://tobaskus.github.io/la-live/?design=dsc` |
 | Deutscher Leichtathletik-Verband | `https://tobaskus.github.io/la-live/?design=dlv` |
+
+Für jeden Verein bzw. Verband gibt es zusätzlich drei Varianten – einfach `-modern`, `-hell` oder `-geteilt` anhängen
+(im Workflow bei `DESIGN` oder in der Adresse, z. B. `?design=dsc-hell`):
+
+| Variante | Aussehen |
+|---|---|
+| *(ohne Zusatz)* | wie bisher |
+| `-modern` | farbiger Kopf mit Verlauf, Logo frei (Wappen von DSC, SG Weißig) bzw. weiß (DLV, KFVL); Reiter als Schalter, Karten mit Schatten |
+| `-hell` | weißer Kopf mit Farbkante unten, Logo in Originalfarben, sonst wie `-modern` |
+| `-geteilt` | links weiße Logofläche mit schräger Kante, rechts die Farbfläche, sonst wie `-modern` |
 
 Auch mit Reiter, z. B. `?design=kfvl-so#beamer`.
 

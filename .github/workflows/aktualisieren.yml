@@ -20,7 +20,8 @@ env:
   # Hier den Wettkampf eintragen (jede Seite des Wettkampfs oder nur die ID).
   # Leer lassen (ERGEBNIS_URL: "") = kein Wettkampf: die Seite zeigt einen Hinweis, die Schleife ruht.
   ERGEBNIS_URL: ""
-  # Design der Seite: standard, kfvl-so, sg-weissig, dsc, dlv  (über die Adresse ?design=... trotzdem jedes wählbar)
+  # Design der Seite: standard, kfvl-so, sg-weissig, dsc, dlv – bei den Vereinen/Verbänden auch mit -modern, -hell
+  # oder -geteilt (z. B. dsc-hell). Über die Adresse ?design=... ist trotzdem jedes wählbar.
   DESIGN: standard
   PAUSE_LIVE: 45          # Sekunden zwischen zwei Durchläufen am Wettkampftag
   PAUSE_RUHE: 1800        # Sekunden zwischen zwei Durchläufen vor dem Wettkampf
@@ -98,7 +99,9 @@ jobs:
           mkdir -p site/daten
           cp -r index.html designs vendor icons manifest.webmanifest sw.js site/
           # gewähltes Design als Standard in die Seite schreiben
-          if [ "$DESIGN" != "standard" ] && [ ! -d "designs/$DESIGN" ]; then
+          # Varianten (-modern, -hell, -geteilt) gehören zum Ordner ihres Grunddesigns
+          basis=$(echo "$DESIGN" | sed -E 's/-(modern|hell|geteilt)$//')
+          if [ "$DESIGN" != "standard" ] && [ ! -d "designs/$basis" ]; then
             echo "::warning::Design '$DESIGN' gibt es nicht (vorhanden: standard $(ls designs | tr '\n' ' ')) – nehme 'standard'."
             DESIGN=standard
           fi
