@@ -19,10 +19,10 @@ on:
 env:
   # Hier den Wettkampf eintragen (jede Seite des Wettkampfs oder nur die ID).
   # Leer lassen (ERGEBNIS_URL: "") = kein Wettkampf: die Seite zeigt einen Hinweis, die Schleife ruht.
-  ERGEBNIS_URL: https://ergebnisse.leichtathletik.de/Competitions/Resultoverview/21306
+  ERGEBNIS_URL: ""
   # Design der Seite: standard, kfvl-so, sg-weissig, dsc, dlv – bei den Vereinen/Verbänden auch mit -modern, -hell
   # oder -geteilt (z. B. dsc-hell). Über die Adresse ?design=... ist trotzdem jedes wählbar.
-  DESIGN: dsc-modern
+  DESIGN: standard
   PAUSE_LIVE: 45          # Sekunden zwischen zwei Durchläufen am Wettkampftag
   PAUSE_RUHE: 1800        # Sekunden zwischen zwei Durchläufen vor dem Wettkampf
   LEBENSZEICHEN: 540      # am Wettkampftag spätestens nach so vielen Sekunden veröffentlichen (für den Hinweis "veraltet")
