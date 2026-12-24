@@ -97,7 +97,7 @@ jobs:
         id: abholen
         run: |
           mkdir -p site/daten
-          cp -r index.html designs vendor icons manifest.webmanifest sw.js site/
+          cp -r index.html designs vendor icons bilder manifest.webmanifest sw.js site/
           # gewähltes Design als Standard in die Seite schreiben
           # Varianten (-modern, -hell, -geteilt) gehören zum Ordner ihres Grunddesigns
           basis=$(echo "$DESIGN" | sed -E 's/-(modern|hell|geteilt)$//')
