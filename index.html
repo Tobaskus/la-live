@@ -159,14 +159,11 @@ h2{font-size:1rem;margin:0}
 @media (prefers-reduced-motion:no-preference){.zzz-live i{animation:zzz-steigen 4.2s ease-in-out infinite}
   .zzz-live i:nth-child(2){animation-delay:1.4s}.zzz-live i:nth-child(3){animation-delay:2.8s}}
 @keyframes zzz-steigen{0%{opacity:0;transform:translate(0,0) scale(.7)}25%{opacity:.9}100%{opacity:0;transform:translate(1.6cqw,-3.2cqw) scale(1.3)}}
-/* Fundstücke: unsichtbar, bis sie gefunden sind (auch der Mauszeiger verrät nichts); "Tipp" lässt eine Stelle kurz aufleuchten */
+/* Fundstücke: unsichtbar, bis sie gefunden sind (auch der Mauszeiger verrät nichts) */
 .fund{--d:max(30px,calc(3.4cqw * var(--g,1)));position:absolute;width:var(--d);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
   border:0;border-radius:50%;background:transparent;cursor:default;padding:0;line-height:0;outline:none;-webkit-tap-highlight-color:transparent}
 .fund.gefunden{cursor:pointer}
 .fund:focus-visible,.fund.gefunden:hover{box-shadow:inset 0 0 0 2px rgba(255,255,255,.85)}
-.fund.tipp{box-shadow:0 0 0 3px #fff,0 0 18px 8px rgba(255,255,255,.75)}
-@media (prefers-reduced-motion:no-preference){.fund.tipp{animation:tipp 1s ease-in-out 3}}
-@keyframes tipp{50%{box-shadow:0 0 0 3px rgba(255,255,255,0),0 0 0 0 rgba(255,255,255,0)}}
 .fund.gefunden::before{content:"";position:absolute;right:-2px;top:-2px;width:max(11px,.85cqw);height:max(11px,.85cqw);border-radius:50%}
 .fund.gefunden::before{background:#1c7a3d;box-shadow:0 0 0 2px #fff}
 .fund.gefunden::after{content:"✓";position:absolute;right:-2px;top:-2px;width:max(11px,.85cqw);height:max(11px,.85cqw);display:grid;place-items:center;
@@ -437,7 +434,7 @@ html.modern.geteilt[data-design="dlv"] .kopf::after,html.modern.geteilt[data-des
     <div id="keinStadion"></div>
     <p class="kein-spruch-mobil" id="keinSpruchMobil"></p>
     <p class="kein-tipp" id="keinTipp"></p>
-    <p><button type="button" class="teilen" id="fundHilfe">💡 Tipp</button></p>
+    <p id="fundNeu" hidden><button type="button" class="teilen">↺ Noch einmal suchen</button></p>
     <p>Sobald der nächste Wettkampf eingestellt ist, erscheinen hier wieder Medaillenspiegel, Ergebnisse, Meldungen und Zeitplan.</p>
   </div>
   <section id="viewMed" class="normal">
@@ -569,7 +566,7 @@ html.modern.geteilt[data-design="dlv"] .kopf::after,html.modern.geteilt[data-des
   const GESAMT = '__gesamt__', ALLE = '__alle__';
   // ---------- Kein Wettkampf: Wimmelbild mit Anzeigetafel und Fundstücken ----------
   // Lauftext der Anzeigetafel (Großbuchstaben, kurz – passt in zwei Zeilen)
-  const LED_SPRUECHE = ['Die Anlage macht gerade Pause', 'Tipp: Im Bild versteckt sich was', 'Der Zielrichter schläft noch',
+  const LED_SPRUECHE = ['Die Anlage macht gerade Pause', 'Im Bild versteckt sich etwas', 'Der Zielrichter schläft noch',
     'Bitte die Katze nicht wecken', 'Die Schnecke läuft Rekord', 'Die Medaillen werden poliert', 'Bis zum nächsten Wettkampf!'];
   // Fundstücke: Lage in Pixeln des Bildes (1920 × 1080); g = Größe der Tippfläche, auch = weitere Stellen, die ebenfalls zählen
   const FUNDE = [
@@ -596,27 +593,19 @@ html.modern.geteilt[data-design="dlv"] .kopf::after,html.modern.geteilt[data-des
     </div></div>`;
   function fundTipp() {
     const n = funde.size, alle = FUNDE.length;
-    $('fundHilfe').textContent = n >= alle ? '↺ Noch einmal suchen' : '💡 Tipp';
+    $('fundNeu').hidden = n < alle;
     $('keinTipp').textContent = n >= alle
       ? `Alle ${alle} Kleinigkeiten entdeckt! Dir entgeht nichts – du wärst eine gute Besetzung fürs Kampfgericht. 🏅`
       : `Im Bild verstecken sich ${alle} Kleinigkeiten – findest du sie alle? Einfach antippen. Entdeckt: ${n} von ${alle}.`;
   }
-  // Tipp: eine noch nicht gefundene Stelle kurz aufleuchten lassen; sind alle gefunden, von vorn beginnen
-  function fundHilfe() {
-    const offen = [...$('keinStadion').querySelectorAll('.fund:not(.gefunden):not(.auch)')];
-    if (offen.length) {
-      const k = offen[Math.floor(Math.random() * offen.length)];
-      offen.forEach(x => x.classList.remove('tipp'));
-      k.classList.add('tipp'); clearTimeout(fundHilfe.t); fundHilfe.t = setTimeout(() => k.classList.remove('tipp'), 3000);
-      return;
-    }
+  // alle gefunden: von vorn beginnen
+  function fundNeu() {
     funde.clear(); try { localStorage.removeItem('msp_funde'); } catch (e) {}
     $('keinStadion').querySelectorAll('.fund').forEach(x => x.classList.remove('gefunden'));
     $('keinStadion').querySelector('.blase').hidden = true;
     fundTipp();
   }
   function fundZeigen(knopf) {
-    knopf.classList.remove('tipp');
     const i = +knopf.dataset.i, f = FUNDE[i], blase = knopf.parentNode.querySelector('.blase');
     blase.innerHTML = `<b>${esc(f.titel)}</b>${esc(f.text)}`;
     // an der angetippten Stelle zeigen, auf schmalen Bildschirmen weiter zur Mitte (sonst ragt sie über den Rand)
@@ -1180,7 +1169,7 @@ html.modern.geteilt[data-design="dlv"] .kopf::after,html.modern.geteilt[data-des
     if (neu && perKnopf) neu.querySelector('button.aufklappen').focus();
   };
   $('keinWettkampf').onclick = e => {
-    if (e.target.closest('#fundHilfe')) return fundHilfe();
+    if (e.target.closest('#fundNeu button')) return fundNeu();
     const knopf = e.target.closest('.fund');
     if (knopf) return fundZeigen(knopf);
     const blase = $('keinWettkampf').querySelector('.blase'); if (blase) blase.hidden = true;
