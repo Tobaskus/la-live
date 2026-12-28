@@ -5,6 +5,7 @@ Aufruf:  python tests/einheiten.py
 """
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -13,6 +14,7 @@ from datetime import datetime
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HIER))
 import abholen as a  # noqa: E402
+import einstellen as e  # noqa: E402
 
 Z = a.ZEITZONE
 
@@ -346,6 +348,54 @@ class KeinWettkampf(unittest.TestCase):
                     self.assertFalse(os.path.exists(os.path.join(tmp, "zustand.json")))   # Zwischenstand bleibt unangetastet
         finally:
             a.hole = echt
+
+
+class Einstellungen(unittest.TestCase):
+    def setUp(self):
+        self.echt = (a.hole, e.DATEI)
+        self.tmp = tempfile.TemporaryDirectory()
+        e.DATEI = os.path.join(self.tmp.name, "einstellungen.json")
+        a.hole = lambda url, versuche=3: '<h1 class="x"><div style="flex: 1;">12. Dez 2026 Sportfest `$(x)` @alle - Dresden</div></h1>'
+
+    def tearDown(self):
+        a.hole, e.DATEI = self.echt
+        self.tmp.cleanup()
+
+    def test_links(self):
+        B = "https://ergebnisse.leichtathletik.de/Competitions/"
+        for link, soll in ((B + "Resultoverview/21306", "21306"), (B + "CurrentList/944122/18429", "18429"), (B + "Details/19600/2", "19600"),
+                           (B + "Details/21306?x=1#y", "21306"), (" 21306 ", "21306"), ("", ""), ("keiner", "")):
+            self.assertEqual(e.wettkampf_id(link), soll)
+        for falsch in ("https://boese.example/21306", "https://ergebnisse.leichtathletik.de.boese.example/21306", "21306; rm -rf x",
+                       "21306\nDESIGN=x", "$(id)", B, "https://ergebnisse.leichtathletik.de@boese.example/21306"):
+            with self.assertRaises(e.Ungueltig, msg=falsch):
+                e.wettkampf_id(falsch)
+
+    def test_anfrage_uebernehmen(self):
+        titel, design = e.setzen(*e.anfrage_lesen("Wettkampf: 21306\r\nDesign: dsc-modern\r\n"))
+        self.assertEqual((titel, design), ("12. Dez 2026 Sportfest (x) alle - Dresden", "dsc-modern"))
+        self.assertEqual(e.lesen(), ("21306", "dsc-modern"))
+        e.setzen(*e.anfrage_lesen("Wettkampf: keiner\nDesign: standard"))
+        self.assertEqual(e.lesen(), ("", "standard"))
+
+    def test_ablehnen_aendert_nichts(self):
+        e.setzen("21306", "dsc")
+        for text in ("", "Wettkampf: 21306", "Wettkampf: x\nDesign: dsc", "Wettkampf: 21306\nDesign: ../dsc"):
+            with self.assertRaises(e.Ungueltig):
+                e.setzen(*e.anfrage_lesen(text))
+        a.hole = lambda url, versuche=3: "keine Wettkampfseite"
+        with self.assertRaises(e.Ungueltig):
+            e.setzen("99999", "dsc")
+        self.assertEqual(e.lesen(), ("21306", "dsc"))
+
+    def test_designs_ueberall_gleich(self):
+        wurzel = os.path.dirname(HIER)
+        admin = lesen(os.path.join(wurzel, "admin.html"))
+        block = re.search(r"const BASIS = \{(.*?)\};", admin).group(1)
+        self.assertEqual(set(re.findall(r"'([\w-]+)':", block)), {d for d in e.designs() if not d.endswith(e.VARIANTEN[1:])})
+        yml = lesen(os.path.join(wurzel, ".github", "workflows", "einstellen.yml"))
+        auswahl = re.search(r"options: \[(.*?)\]", yml, re.S).group(1)
+        self.assertEqual(set(re.split(r"[\s,]+", auswahl.strip())), set(e.designs()))
 
 
 class LeererZeitplan(unittest.TestCase):

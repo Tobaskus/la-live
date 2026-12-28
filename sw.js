@@ -1,7 +1,7 @@
 // LA Live – Offline-Speicher (Service Worker)
 // Immer zuerst das Netz (die Daten sollen live sein); nur wenn das Netz weg ist, der zuletzt gespeicherte Stand.
 // CACHE hochzählen, wenn sich die Liste der Grunddateien ändert.
-const CACHE = 'la-live-v4';
+const CACHE = 'la-live-v5';
 const GRUND = ['./', 'index.html', 'manifest.webmanifest', 'vendor/qrcode.js',
                'icons/icon-192.png', 'icons/favicon-32.png', 'icons/apple-touch-icon.png'];
 const START = new URL('./', self.location).href;
@@ -27,6 +27,8 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  // Admin-Seite: nie speichern (sonst läge sie offline an der Stelle der Startseite)
+  if (url.pathname.endsWith('/admin.html') || url.pathname.endsWith('/einstellungen.json')) return;
   // gespeichert wird ohne ?t=/?v= – so gibt es je Datei genau einen "letzten Stand"
   url.search = '';
   const schluessel = req.mode === 'navigate' ? START : url.href;
