@@ -1,7 +1,7 @@
 name: Wettkampf einstellen
 
 # Übernimmt Wettkampf und Design in einstellungen.json und startet danach "Ergebnisse aktualisieren".
-#   - Admin-Seite (admin.html): legt ein vorausgefülltes Issue "[Einstellung] …" an. Übernommen wird es nur, wenn es
+#   - Einstellungsseite (settings.html): legt ein vorausgefülltes Issue "[Einstellung] …" an. Übernommen wird es nur, wenn es
 #     vom Eigentümer des Repositorys stammt; fremde Anfragen werden geschlossen, ohne den Inhalt auszuwerten.
 #   - Von Hand: Actions -> "Wettkampf einstellen" -> "Run workflow" (geht nur mit Schreibrechten im Repository).
 # Eingaben stehen bewusst nur in Umgebungsvariablen, nie direkt in einem Befehl.
@@ -70,7 +70,7 @@ jobs:
           git add einstellungen.json
           if git diff --cached --quiet; then echo "Schon so eingestellt."; exit 0; fi
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "Einstellung geändert (Admin-Seite)"
+            commit -q -m "Einstellung geändert (Einstellungsseite)"
           git pull -q --rebase origin main
           git push -q origin HEAD:main
 
