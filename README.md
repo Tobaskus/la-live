@@ -6,18 +6,26 @@ dazu eine Beamer-Ansicht für die Halle.
 
 ## Wettkampf und Design einstellen
 
-In `.github/workflows/aktualisieren.yml` oben:
+**Am einfachsten über die Admin-Seite:** <https://tobaskus.github.io/la-live/admin.html>
 
-```yaml
-ERGEBNIS_URL: https://ergebnisse.leichtathletik.de/Competitions/Resultoverview/21235   # oder nur die ID
-DESIGN: standard        # standard, kfvl-so, sg-weissig, dsc, dlv (Vereine/Verbände auch mit -modern, -hell, -geteilt)
+1. Link (oder Nummer) des Wettkampfs einfügen, Design wählen – darunter steht eine Vorschau.
+2. *Übernehmen* öffnet GitHub mit einer fertig ausgefüllten Anfrage (Issue). Dort nur noch auf *Create* klicken.
+3. Nach 1–2 Minuten ist die Zuschauerseite umgestellt; die Anfrage wird beantwortet und geschlossen.
+
+Die Anmeldung ist dein normaler GitHub-Login. Angenommen werden nur Anfragen vom Eigentümer des Repositorys, fremde werden
+geschlossen. Der Wettkampf wird vorher beim DLV geprüft; stimmt etwas nicht, bleibt alles, wie es ist.
+
+**Andere Wege:** *Actions → Wettkampf einstellen → Run workflow* oder `einstellungen.json` direkt bearbeiten:
+
+```json
+{ "wettkampf": "https://ergebnisse.leichtathletik.de/Competitions/Details/21235", "design": "standard" }
 ```
 
-ändern und speichern. **Das ist alles** – der Rest läuft automatisch, nach 1–2 Minuten ist die Seite aktualisiert.
+Designs: `standard`, `kfvl-so`, `sg-weissig`, `dsc`, `dlv` (Vereine/Verbände auch mit `-modern`, `-hell`, `-geteilt`).
 
-**Kein Wettkampf anzeigen** (z. B. in der Saisonpause): `ERGEBNIS_URL: ""` eintragen und speichern. Die Seite zeigt
-dann „Zurzeit wird kein Wettkampf angezeigt“, beim DLV wird nichts abgefragt, es kommen keine Discord-Nachrichten und
-die Schleife ruht, bis wieder ein Wettkampf eingetragen wird.
+**Kein Wettkampf anzeigen** (z. B. in der Saisonpause): auf der Admin-Seite *Kein Wettkampf* ankreuzen (`"wettkampf": ""`).
+Die Seite zeigt dann das Stadionbild, beim DLV wird nichts abgefragt, es kommen keine Discord-Nachrichten und die Schleife
+ruht, bis wieder ein Wettkampf eingetragen wird.
 
 ## Automatischer Betrieb
 
@@ -27,7 +35,7 @@ Der Workflow startet sich nach jedem Durchlauf selbst neu. Die Pause richtet sic
 |---|---|---|
 | **ruhe** | vor dem Wettkampf, abends zwischen zwei Wettkampftagen | alle 30 Minuten (Meldungen aktuell halten) |
 | **live** | am Wettkampftag ab 3 Std. vor dem ersten Wettbewerb | etwa alle 1–2 Minuten |
-| **aus** | kein Wettkampf eingestellt (`ERGEBNIS_URL: ""`) | Schleife endet |
+| **aus** | kein Wettkampf eingestellt | Schleife endet |
 | **fertig** | alles seit einer Stunde offiziell oder Wettkampf vorbei (ab dem Tag danach) | Schleife endet |
 
 - Mehrtägige Wettkämpfe: Alle Tage des Zeitplans werden gelesen (Reiter „Tag 1“, „Tag 2“ … beim DLV).
@@ -47,7 +55,7 @@ Der Workflow startet sich nach jedem Durchlauf selbst neu. Die Pause richtet sic
 - Ganz anhalten: *Actions → Ergebnisse aktualisieren → ⋯ → Disable workflow*.
 - **Saisonpause:** GitHub schaltet zeitgesteuerte Workflows (den stündlichen Reserve-Start und den wöchentlichen
   Selbsttest) nach 60 Tagen ohne Änderung im Repository ab. Die Schleife selbst ist davon nicht betroffen. Vor dem
-  ersten Wettkampf nach einer langen Pause einfach `ERGEBNIS_URL` ändern (das ist ein Commit) – oder unter *Actions*
+  ersten Wettkampf nach einer langen Pause einfach den neuen Wettkampf einstellen (das ist ein Commit) – oder unter *Actions*
   bei beiden Workflows *Enable workflow* klicken, falls GitHub dort einen Hinweis zeigt.
 - Kosten: Während der Pausen wartet ein GitHub-Rechner (in „ruhe“ bis zu 30 Minuten am Stück). Für öffentliche
   Repositories ist das kostenlos; in einem privaten Repository würde es das Freikontingent an Actions-Minuten schnell
@@ -115,7 +123,7 @@ Dateien: `manifest.webmanifest`, `sw.js` (Offline-Speicher), `icons/`.
 
 ## Designs
 
-Das Standard-Design legt `DESIGN` im Workflow fest (siehe oben). Über die Adresse lässt sich trotzdem jedes Design aufrufen – praktisch zum Einbetten auf Vereins-/Verbandsseiten:
+Das Standard-Design wird auf der Admin-Seite festgelegt (siehe oben). Über die Adresse lässt sich trotzdem jedes Design aufrufen – praktisch zum Einbetten auf Vereins-/Verbandsseiten:
 
 | Design | Adresse |
 |---|---|
@@ -126,7 +134,7 @@ Das Standard-Design legt `DESIGN` im Workflow fest (siehe oben). Über die Adres
 | Deutscher Leichtathletik-Verband | `https://tobaskus.github.io/la-live/?design=dlv` |
 
 Für jeden Verein bzw. Verband gibt es zusätzlich drei Varianten – einfach `-modern`, `-hell` oder `-geteilt` anhängen
-(im Workflow bei `DESIGN` oder in der Adresse, z. B. `?design=dsc-hell`):
+(als Einstellung oder in der Adresse, z. B. `?design=dsc-hell`):
 
 | Variante | Aussehen |
 |---|---|
@@ -139,7 +147,7 @@ Auch mit Reiter, z. B. `?design=kfvl-so#beamer`.
 
 **Neues Design hinzufügen:** Logo nach `designs/<name>/logo.png` legen, in `index.html` im `<style>` einen Block
 `:root[data-design="<name>"]{...}` mit den Farben anlegen (Vorlage: `kfvl-so`), in `DESIGNS` Logo, Name und Link eintragen
-und den Namen im Workflow-Kommentar bei `DESIGN` ergänzen.
+und den Namen in `admin.html` (`BASIS`) und `einstellen.yml` (`options`) ergänzen – der Selbsttest prüft das.
 Eigene Schriften bitte nicht von Google Fonts einbinden (überträgt die IP-Adressen der Besucher an Google), sondern
 wie bei `dlv` und `dsc` als `.woff2` nach `designs/<name>/schrift/` legen (mit `schrift.css` und Lizenzdatei).
 
@@ -154,6 +162,8 @@ wie bei `dlv` und `dsc` als `.woff2` nach `designs/<name>/schrift/` legen (mit `
 - `abholen.py` – holt und bereitet die Daten auf (`python abholen.py <ID> <ordner> --zustand zustand.json --modus modus.json`).
   Nach einer Änderung am Datenformat dort `FORMAT` hochzählen – dann werden beim nächsten Lauf alle Listen sofort neu geholt.
 - `index.html` – die Seite
+- `admin.html`, `einstellen.py`, `einstellungen.json`, `.github/workflows/einstellen.yml` – Wettkampf und Design einstellen
+- `beispiel.json` – erfundene Daten für die Design-Vorschau (`?beispiel=1`)
 - `bilder/` – Bild für die Seite ohne Wettkampf (Wimmelbild „leeres Stadion“ mit Anzeigetafel und Fundstücken)
 - `designs/` – Logos und Schriften der Designs (Barlow und PT Sans, SIL Open Font License)
 - `.github/workflows/aktualisieren.yml` – der automatische Betrieb

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>LA Live – Einstellungen</title>
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<style>
+:root{color-scheme:light dark;--bg:#f2f4f8;--karte:#fff;--text:#1b1f24;--leise:#5d6670;--linie:#dde2ea;--blau:#1d4e9e;--auf-blau:#fff;--gut:#1c7a3d;--schlecht:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--karte:#1b1e22;--text:#e8eaed;--leise:#a0a8b1;--linie:#343a42;--blau:#8ab4f8;--auf-blau:#10233f;--gut:#7fd99d;--schlecht:#ff9a92}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.4rem;margin:0 0 2px}h2{font-size:1.05rem;margin:0 0 12px}
+.leise{color:var(--leise);margin:0}
+section{background:var(--karte);border:1px solid var(--linie);border-radius:14px;padding:18px;margin-top:16px}
+label.feld,legend{font-weight:600;display:block;margin-bottom:6px;padding:0}
+fieldset{border:0;margin:0 0 16px;padding:0;min-width:0}
+input[type=text]{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--linie);border-radius:10px;background:var(--bg);color:var(--text)}
+input[type=text]:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--blau);outline-offset:2px}
+.wahl{display:flex;flex-wrap:wrap;gap:8px}
+.wahl label{position:relative;cursor:pointer}
+.wahl input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.wahl span{display:block;padding:9px 14px;border:1px solid var(--linie);border-radius:10px}
+.wahl input:checked+span{background:var(--blau);border-color:var(--blau);color:var(--auf-blau);font-weight:600}
+.wahl input:focus-visible+span{outline:3px solid var(--blau);outline-offset:2px}
+.schalter{display:flex;gap:10px;align-items:center;margin-top:12px;cursor:pointer}
+.schalter input{width:20px;height:20px;accent-color:var(--blau)}
+.fehler{color:var(--schlecht);margin:8px 0 0}
+iframe{width:100%;height:480px;border:1px solid var(--linie);border-radius:10px;background:#fff;display:block}
+.los{display:block;text-align:center;background:var(--blau);color:var(--auf-blau);font-weight:700;text-decoration:none;border-radius:12px;padding:14px;margin-top:16px}
+.los[aria-disabled=true]{opacity:.45;pointer-events:none}
+.klein{font-size:.9rem;margin-top:10px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}dt{color:var(--leise)}dd{margin:0;overflow-wrap:anywhere}
+#status{border-left:5px solid var(--blau)}#status.gut{border-left-color:var(--gut)}#status.schlecht{border-left-color:var(--schlecht)}
+a{color:var(--blau)}
+</style>
+</head>
+<body>
+<main>
+  <h1>LA Live – Einstellungen</h1>
+  <p class="leise">Wettkampf und Design der Zuschauerseite ändern</p>
+
+  <section aria-labelledby="hJetzt">
+    <h2 id="hJetzt">Gerade eingestellt</h2>
+    <dl><dt>Wettkampf</dt><dd id="jetztWk">wird geladen …</dd><dt>Design</dt><dd id="jetztDesign">–</dd></dl>
+    <p class="klein"><a href="./" target="_blank" rel="noopener">Zuschauerseite öffnen</a></p>
+  </section>
+
+  <section>
+    <h2>Ändern</h2>
+    <label class="feld" for="link">Link oder Nummer des Wettkampfs</label>
+    <input type="text" id="link" inputmode="url" autocomplete="off" spellcheck="false" aria-describedby="linkFehler"
+      placeholder="https://ergebnisse.leichtathletik.de/Competitions/…">
+    <p class="fehler" id="linkFehler" role="alert" hidden></p>
+    <label class="schalter"><input type="checkbox" id="kein"> Kein Wettkampf (zeigt das Stadionbild)</label>
+    <br>
+    <fieldset><legend>Design</legend><div class="wahl" id="basis"></div></fieldset>
+    <fieldset id="varianteFeld"><legend>Variante</legend><div class="wahl" id="variante"></div></fieldset>
+    <label class="feld" for="vorschau">Vorschau mit erfundenen Beispieldaten</label>
+    <iframe id="vorschau" title="Vorschau des gewählten Designs" loading="lazy"></iframe>
+
+    <a class="los" id="los" target="_blank" rel="noopener" aria-disabled="true">Übernehmen – weiter zu GitHub</a>
+    <p class="leise klein">Auf GitHub ist alles schon ausgefüllt: Dort nur noch unten auf „Create“ (Erstellen) klicken. Angenommen werden
+      nur Anfragen vom Konto des Eigentümers. Die Anfrage ist öffentlich sichtbar.</p>
+  </section>
+
+  <section id="status" role="status" hidden></section>
+</main>
+<script>
+(() => {
+  const REPO = 'Tobaskus/la-live';
+  // muss zu den Ordnern in designs/ passen (prüft tests/einheiten.py)
+  const BASIS = { 'standard': 'Standard', 'dsc': 'Dresdner SC', 'sg-weissig': 'SG Weißig', 'kfvl-so': 'KFVL', 'dlv': 'DLV' };
+  const VARIANTE = { '': 'Klassisch', '-modern': 'Modern', '-hell': 'Hell', '-geteilt': 'Geteilt' };
+  const $ = id => document.getElementById(id);
+  let jetzt = null, warten = null;
+
+  const wahl = (feld, werte) => Object.entries(werte).forEach(([v, text]) => {
+    const l = document.createElement('label'), i = document.createElement('input'), s = document.createElement('span');
+    i.type = 'radio'; i.name = feld; i.value = v; s.textContent = text; l.append(i, s); $(feld).append(l);
+  });
+  wahl('basis', BASIS); wahl('variante', VARIANTE);
+  const gewaehlt = feld => document.querySelector(`input[name="${feld}"]:checked`).value;
+  const setze = (feld, wert) => { document.querySelector(`input[name="${feld}"][value="${wert}"]`).checked = true; };
+  const design = () => gewaehlt('basis') === 'standard' ? 'standard' : gewaehlt('basis') + gewaehlt('variante');
+  const designSetzen = name => {
+    const m = /^(.*?)(-modern|-hell|-geteilt)?$/.exec(name || 'standard');
+    setze('basis', BASIS[m[1]] ? m[1] : 'standard'); setze('variante', m[2] || '');
+  };
+  // wie wettkampf_id() in einstellen.py: '' = leer, null = ungültig
+  const nummer = eingabe => {
+    const e = eingabe.trim();
+    if (!e) return '';
+    if (/^[0-9]{4,9}$/.test(e)) return e;
+    const m = /^https?:\/\/ergebnisse\.leichtathletik\.de(\/[\w./-]*)(?:[?#]\S*)?$/i.exec(e), pfad = m ? m[1] : '';
+    const n = /\/([0-9]{4,9})\/?$/.exec(pfad) || /\/([0-9]{4,9})(?:\/|$)/.exec(pfad);
+    return n ? n[1] : null;
+  };
+
+  let gezeigt = '';
+  function pruefen() {
+    const kein = $('kein').checked, id = kein ? '' : nummer($('link').value), d = design();
+    $('link').disabled = kein;
+    $('varianteFeld').hidden = gewaehlt('basis') === 'standard';
+    $('linkFehler').hidden = id !== null;
+    $('linkFehler').textContent = id === null ? 'Bitte einen Link von ergebnisse.leichtathletik.de oder die Nummer des Wettkampfs eintragen.' : '';
+    $('link').setAttribute('aria-invalid', id === null);
+    const ok = kein || !!id;
+    $('los').setAttribute('aria-disabled', !ok); $('los').tabIndex = ok ? 0 : -1;
+    if (ok) {
+      const q = new URLSearchParams({
+        title: `[Einstellung] ${id ? 'Wettkampf ' + id : 'kein Wettkampf'}, Design ${d}`,
+        body: `Wettkampf: ${id || 'keiner'}\nDesign: ${d}\n`
+      });
+      $('los').href = `https://github.com/${REPO}/issues/new?${q}`;
+    } else $('los').removeAttribute('href');
+    if (gezeigt !== d) { gezeigt = d; $('vorschau').src = `./?beispiel=1&design=${d}#medaillen`; }
+    return ok ? { id, d } : null;
+  }
+
+  async function laden() {
+    const r = await fetch('einstellungen.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const e = await r.json();
+    return { id: nummer(String(e.wettkampf || '')) || '', d: e.design || 'standard' };
+  }
+  async function anzeigen() {
+    $('jetztDesign').textContent = jetzt.d;
+    $('jetztWk').textContent = jetzt.id ? 'Nummer ' + jetzt.id : 'keiner';
+    if (jetzt.id) try {
+      const d = await (await fetch('daten/ergebnisse.json?t=' + Date.now(), { cache: 'no-store' })).json();
+      if (d.wettkampf) $('jetztWk').textContent = `${d.wettkampf} (${jetzt.id})`;
+    } catch (e) { /* Nummer genügt */ }
+  }
+  const status = (art, titel, text) => {
+    const s = $('status'), h = document.createElement('h2'), p = document.createElement('p');
+    h.textContent = titel; p.textContent = text; p.className = 'leise'; s.className = art; s.replaceChildren(h, p); s.hidden = false;
+  };
+
+  $('los').onclick = () => {
+    const soll = pruefen(); if (!soll) return;
+    clearInterval(warten);
+    if (jetzt && jetzt.id === soll.id && jetzt.d === soll.d) { status('gut', 'Schon so eingestellt', 'Wettkampf und Design sind bereits aktiv. Absenden aktualisiert die Seite nur neu.'); return; }
+    const ende = Date.now() + 15 * 60000;
+    status('', 'Warte auf die Umstellung …', 'Sobald du auf GitHub auf „Create“ geklickt hast, dauert es etwa 1–2 Minuten. Diese Seite sagt dir Bescheid.');
+    const seite = `https://github.com/${REPO}/issues?q=is%3Aissue`;
+    warten = setInterval(async () => {
+      try {
+        const neu = await laden();
+        if (neu.id === soll.id && neu.d === soll.d) {
+          clearInterval(warten); jetzt = neu; await anzeigen();
+          status('gut', 'Fertig – die Zuschauerseite ist umgestellt', 'Offene Seiten übernehmen den Wettkampf von selbst, ein neues Design erst nach dem Neuladen.');
+          return;
+        }
+      } catch (e) { /* nächster Versuch */ }
+      if (Date.now() > ende) {
+        clearInterval(warten);
+        status('schlecht', 'Noch nicht umgestellt', 'Entweder wurde die Anfrage nicht abgeschickt oder abgelehnt. Die Antwort steht auf GitHub in der Anfrage: ');
+        const a = document.createElement('a'); a.href = seite; a.textContent = 'Anfragen ansehen'; a.target = '_blank'; a.rel = 'noopener';
+        $('status').lastChild.append(a);
+      }
+    }, 10000);
+  };
+  document.querySelector('main').addEventListener('input', pruefen);
+
+  designSetzen('standard');
+  laden().then(e => { jetzt = e; designSetzen(e.d); $('kein').checked = !e.id; $('link').value = e.id; anzeigen(); })
+    .catch(() => { $('jetztWk').textContent = 'nicht lesbar'; }).finally(pruefen);
+})();
+</script>
+</body>
+</html>
