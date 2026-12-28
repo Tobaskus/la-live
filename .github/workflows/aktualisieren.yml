@@ -5,7 +5,7 @@ name: Ergebnisse aktualisieren
 #     live   – Wettkampftag (ab 3 Std. vor dem ersten Wettbewerb): etwa alle 1–2 Minuten
 #     ruhe   – vor dem Wettkampf / abends zwischen zwei Wettkampftagen: alle 30 Minuten (Meldungen aktuell halten)
 #     fertig – alles seit einer Stunde offiziell oder Wettkampf vorbei: Schleife endet
-#   Neuen Wettkampf oder anderes Design einstellen: admin.html auf der Seite oder einstellungen.json ändern – das startet
+#   Neuen Wettkampf oder anderes Design einstellen: settings.html auf der Seite oder einstellungen.json ändern – das startet
 #   alles neu.
 #   Von Hand (neu) starten: Actions -> "Ergebnisse aktualisieren" -> "Run workflow".
 #   Ganz anhalten: Actions -> "Ergebnisse aktualisieren" -> "..." -> "Disable workflow".
@@ -103,7 +103,7 @@ jobs:
         id: abholen
         run: |
           mkdir -p site/daten
-          cp -r index.html admin.html beispiel.json einstellungen.json designs vendor icons bilder manifest.webmanifest sw.js site/
+          cp -r index.html settings.html beispiel.json einstellungen.json designs vendor icons bilder manifest.webmanifest sw.js site/
           # gewähltes Design als Standard in die Seite schreiben
           # Varianten (-modern, -hell, -geteilt) gehören zum Ordner ihres Grunddesigns
           basis=$(echo "$DESIGN" | sed -E 's/-(modern|hell|geteilt)$//')
@@ -161,7 +161,7 @@ jobs:
                   print(f"{pfad} online nicht lesbar ({e})")
                   return None
           # Seite, App-Manifest und Offline-Speicher: jede Änderung daran soll veröffentlicht werden
-          dateien = ["index.html", "admin.html", "einstellungen.json", "manifest.webmanifest", "sw.js"]
+          dateien = ["index.html", "settings.html", "einstellungen.json", "manifest.webmanifest", "sw.js"]
           neu_html = b"".join(open("site/" + d, "rb").read() for d in dateien)
           teile = [online(d) for d in dateien]
           alt_html = None if any(t is None for t in teile) else b"".join(teile)

@@ -489,7 +489,7 @@ html.modern.geteilt[data-design="dlv"] .kopf::after,html.modern.geteilt[data-des
 <script>
 (() => {
   // ===================== EINSTELLUNGEN =====================
-  // Welcher Wettkampf abgeholt wird und welches Design gilt, steht in einstellungen.json (änderbar über admin.html).
+  // Welcher Wettkampf abgeholt wird und welches Design gilt, steht in einstellungen.json (änderbar über settings.html).
   const CONFIG = {
     // Design: 'standard' oder ein Name aus DESIGNS (unten). Über die Adresse wählbar: ...?design=kfvl-so
     design: 'standard',
@@ -513,7 +513,7 @@ html.modern.geteilt[data-design="dlv"] .kopf::after,html.modern.geteilt[data-des
     // QR-Code zur Seite im Beamer (zum Öffnen auf dem Handy)
     beamerQr: true
   };
-  // ?beispiel=1: erfundene Beispieldaten – für die Design-Vorschau der Admin-Seite
+  // ?beispiel=1: erfundene Beispieldaten – für die Design-Vorschau der Einstellungsseite
   if (new URLSearchParams(location.search).has('beispiel')) Object.assign(CONFIG, { quelle: 'beispiel.json', versionQuelle: '', interval: 0 });
   // =========================================================
 

@@ -390,7 +390,7 @@ class Einstellungen(unittest.TestCase):
 
     def test_designs_ueberall_gleich(self):
         wurzel = os.path.dirname(HIER)
-        admin = lesen(os.path.join(wurzel, "admin.html"))
+        admin = lesen(os.path.join(wurzel, "settings.html"))
         block = re.search(r"const BASIS = \{(.*?)\};", admin).group(1)
         self.assertEqual(set(re.findall(r"'([\w-]+)':", block)), {d for d in e.designs() if not d.endswith(e.VARIANTEN[1:])})
         yml = lesen(os.path.join(wurzel, ".github", "workflows", "einstellen.yml"))

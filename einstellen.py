@@ -2,7 +2,7 @@
 """Wettkampf und Design einstellen (einstellungen.json).
 
   python einstellen.py lesen     -> prüft die Datei und gibt ERGEBNIS_URL=… und DESIGN=… aus (für $GITHUB_ENV)
-  python einstellen.py setzen    -> übernimmt eine Anfrage der Admin-Seite. Eingaben kommen nur über Umgebungsvariablen:
+  python einstellen.py setzen    -> übernimmt eine Anfrage der Einstellungsseite. Eingaben kommen nur über Umgebungsvariablen:
                                     ANFRAGE (Text des GitHub-Issues, bei GITHUB_EVENT_NAME=issues) oder WETTKAMPF und DESIGN (Run workflow).
                                     Schreibt einstellungen.json und die Antwort nach antwort.md; Rückgabewert 1 = abgelehnt.
 """
