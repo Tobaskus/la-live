@@ -62,6 +62,9 @@ body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-a
 h1{font-size:1.35rem;margin:0 0 2px;color:var(--primaer)}
 .kopf{display:flex;align-items:center;gap:16px;margin-bottom:12px}
 .kopf .sub{margin-bottom:0}
+/* kein Wettkampf: nur das Logo zeigen, der Titel bleibt für Vorleseprogramme; ohne Logo (standard) gar kein Kopf */
+.kopf.nur-logo>:not(.logo){position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.kopf.nur-logo:has(>.logo[hidden]){position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .logo{flex:0 0 auto;display:block;background:#fff;border-radius:8px;padding:6px 8px;line-height:0}
 .logo img{height:60px;width:auto}
 :root[data-design="dlv"] .kopf{padding:6px 0 14px;border-bottom:6px solid var(--accent)}
@@ -1024,6 +1027,7 @@ html.modern.geteilt[data-design="dlv"] .kopf::after,html.modern.geteilt[data-des
     // Im Workflow ist kein Wettkampf eingestellt (ERGEBNIS_URL leer): nur ein Hinweis, keine Reiter
     const kein = !!data.keinWettkampf;
     $('keinWettkampf').hidden = !kein || v === 'beamer';
+    document.querySelector('.kopf').classList.toggle('nur-logo', kein);
     document.querySelector('nav.nav').hidden = kein;
     document.querySelector('.fuss').hidden = kein;   // Beamer-Link, Vollbild-Hinweis und "Als App installieren"
     if (kein) {
