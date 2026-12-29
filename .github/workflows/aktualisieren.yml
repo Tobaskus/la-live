@@ -154,7 +154,7 @@ jobs:
           AUSBLENDEN: ${{ secrets.AUSBLENDEN }}
         run: |
           mkdir -p site/daten
-          cp -r index.html settings.html rechtliches.html robots.txt beispiel.json einstellungen.json designs vendor icons bilder manifest.webmanifest sw.js site/
+          cp -r index.html settings.html impressum.html datenschutz.html robots.txt beispiel.json einstellungen.json designs vendor icons bilder manifest.webmanifest sw.js site/
           # gewähltes Design als Standard in die Seite schreiben
           # Varianten (-modern, -hell, -geteilt) gehören zum Ordner ihres Grunddesigns
           basis=$(echo "$DESIGN" | sed -E 's/-(modern|hell|geteilt)$//')
@@ -220,7 +220,7 @@ jobs:
                   print(f"{pfad} online nicht lesbar ({e})")
                   return None
           # Seite, App-Manifest und Offline-Speicher: jede Änderung daran soll veröffentlicht werden
-          dateien = ["index.html", "settings.html", "rechtliches.html", "robots.txt", "einstellungen.json", "manifest.webmanifest", "sw.js"]
+          dateien = ["index.html", "settings.html", "impressum.html", "datenschutz.html", "robots.txt", "einstellungen.json", "manifest.webmanifest", "sw.js"]
           neu_html = b"".join(open("site/" + d, "rb").read() for d in dateien)
           teile = [online(d) for d in dateien]
           alt_html = None if any(t is None for t in teile) else b"".join(teile)

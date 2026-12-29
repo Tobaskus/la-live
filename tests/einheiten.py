@@ -510,7 +510,7 @@ class Ausblenden(unittest.TestCase):
 
     def test_seite_kennt_denselben_text(self):
         self.assertIn("replace(/%s/g" % a.AUSGEBLENDET, lesen(os.path.join(os.path.dirname(HIER), "index.html")))
-        self.assertIn("„%s“" % a.AUSGEBLENDET, lesen(os.path.join(os.path.dirname(HIER), "rechtliches.html")))
+        self.assertIn("„%s“" % a.AUSGEBLENDET, lesen(os.path.join(os.path.dirname(HIER), "datenschutz.html")))
 
     def test_ganzer_ablauf(self):
         """mit den gespeicherten DLV-Seiten: Wertung gleich, Name nirgends – auch nicht im Zwischenstand und im Protokoll"""
@@ -553,7 +553,7 @@ class Ablauf(unittest.TestCase):
 
     def test_ueberall_dieselbe_frist(self):
         wurzel = os.path.dirname(HIER)
-        for pfad, wo in (("rechtliches.html", "%d&nbsp;Tage nach dem letzten Wettkampftag"), ("settings.html", "%d Tage nach dem letzten Wettkampftag"),
+        for pfad, wo in (("datenschutz.html", "%d&nbsp;Tage nach dem letzten Wettkampftag"), ("settings.html", "%d Tage nach dem letzten Wettkampftag"),
                          ("README.md", "%d Tage nach dem letzten Wettkampftag"), (".github/workflows/aktualisieren.yml", "seit %d Tagen vorbei")):
             self.assertIn(wo % a.ZEIGEN_TAGE, re.sub(r"\s+", " ", lesen(os.path.join(wurzel, pfad))), pfad)
 
@@ -650,29 +650,61 @@ class Einstellungen(unittest.TestCase):
 
 
 class Rechtliches(unittest.TestCase):
-    def setUp(self):
-        self.seite = lesen(os.path.join(os.path.dirname(HIER), "rechtliches.html"))
+    SEITEN = ("index.html", "settings.html", "impressum.html", "datenschutz.html")
+
+    def seite(self, name):
+        return lesen(os.path.join(os.path.dirname(HIER), name))
+
+    def einsetzen(self, impressum):
+        """wie im Workflow: beide Seiten in einem Ordner bearbeiten"""
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in r.OHNE:
+                with open(os.path.join(tmp, name), "w", encoding="utf-8") as f:
+                    f.write(self.seite(name))
+            aus = io.StringIO()
+            with contextlib.redirect_stdout(aus):
+                r.main(tmp, impressum)
+            return [lesen(os.path.join(tmp, name)) for name in r.OHNE] + [aus.getvalue()]
 
     def test_impressum_einsetzen(self):
-        s = r.einsetzen(self.seite, "Max <b>Muster</b>\r\n\r\nWeg 1\nE-Mail: max@example.org\n")
-        self.assertIn('<section id="impressum">', s)
-        self.assertIn("Max &lt;b&gt;Muster&lt;/b&gt;<br>", s)
-        self.assertIn('<a href="mailto:max@example.org">max@example.org</a>', s)
-        self.assertIn('href="#impressum"', s)
-        self.assertNotIn("<!--", s)
+        impressum, datenschutz, aus = self.einsetzen("Max <b>Muster</b>\r\n\r\nWeg 1\nE-Mail: max@example.org\n")
+        for s in (impressum, datenschutz):          # die Datenschutzhinweise nennen Name und Kontakt selbst
+            self.assertIn("<p>Max &lt;b&gt;Muster&lt;/b&gt;<br>", s)
+            self.assertIn('<a href="mailto:max@example.org">max@example.org</a></p>', s)
+            self.assertNotIn(r.MARKE, s)
+        self.assertNotIn("Weg 1", aus)              # Anschrift nie ins Protokoll
 
     def test_ohne_secret(self):
-        s = r.einsetzen(self.seite, "")
-        self.assertNotIn("<!--", s)
-        self.assertNotIn('#impressum', s)
+        impressum, datenschutz, aus = self.einsetzen(" \n")
+        self.assertIn("<p>Das Impressum ist noch nicht hinterlegt.</p>", impressum)
+        self.assertIn("<p>Betreiber dieser Seite.</p>", datenschutz)
+        self.assertIn("::warning::", aus)
 
-    def test_link_auf_jeder_seite(self):
-        for name in ("index.html", "settings.html"):
-            self.assertEqual(lesen(os.path.join(os.path.dirname(HIER), name)).count('<a href="rechtliches.html"' + r.LINK_ALT), 1)
+    def test_getrennt(self):
+        impressum, datenschutz = self.seite("impressum.html"), self.seite("datenschutz.html")
+        self.assertEqual((impressum.count(r.MARKE), datenschutz.count(r.MARKE)), (1, 1))
+        self.assertNotIn("DSGVO", impressum)
+        for s in (impressum, datenschutz):
+            self.assertIn('<meta name="robots" content="noindex">', s)
+            self.assertNotIn('href="#', s)          # keine Verweise auf Abschnitte der anderen Seite
+
+    def test_links_auf_jeder_seite(self):
+        for name in self.SEITEN:
+            self.assertEqual(self.seite(name).count('<a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a>'), 1, name)
+
+    def test_werden_veroeffentlicht(self):
+        yml = self.seite(os.path.join(".github", "workflows", "aktualisieren.yml"))
+        kopieren = re.search(r"cp -r (.*) site/", yml).group(1).split()
+        vergleichen = re.search(r"dateien = \[(.*)\]", yml).group(1)
+        for name in self.SEITEN:
+            self.assertIn(name, kopieren)
+            self.assertIn('"%s"' % name, vergleichen)
+        for name in ("impressum", "datenschutz"):   # nicht als "Startseite ohne Netz" speichern
+            self.assertRegex("/%s.html" % name, re.search(r"if \(/(.*?)/\.test\(url\.pathname\)", self.seite("sw.js")).group(1).replace("\\/", "/"))
 
     def test_nichts_von_dritten(self):
         """die Datenschutzhinweise versprechen: keine Cookies, nichts von anderen Anbietern"""
-        for name in ("index.html", "settings.html", "rechtliches.html", "sw.js"):
+        for name in (*self.SEITEN, "sw.js"):
             t = lesen(os.path.join(os.path.dirname(HIER), name))
             self.assertNotIn("document.cookie", t)
             self.assertEqual(re.findall(r"""(?:src|srcset)=["']?(?:https?:)?//|@import|url\(["']?(?:https?:)?//|fetch\(["'`]https?:""", t), [])

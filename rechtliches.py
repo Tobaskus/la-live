@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Setzt das Impressum in die fertige Seite ein.
+"""Setzt Name und Anschrift in Impressum und Datenschutzhinweise der fertigen Seite ein.
 
 Aufruf:  python rechtliches.py <Ordner der Seite>
 
@@ -11,16 +11,15 @@ Seite, aber nicht im öffentlichen Repository und seiner Historie. Eine Angabe j
     01234 Musterstadt
     E-Mail: max@example.org
 
-Fehlt das Secret, erscheint die Seite ohne Impressum und der Workflow warnt.
+Fehlt das Secret, steht dort ein Platzhalter und der Workflow warnt.
 """
 import html
 import os
 import re
 import sys
 
-MARKE = re.compile(r"[ \t]*<!-- IMPRESSUM .*?-->\n", re.S)
-VERANTWORTLICH = "    <!-- VERANTWORTLICH -->\n"
-LINK_ALT, LINK_NEU = ">Datenschutz</a>", ">Impressum und Datenschutz</a>"
+MARKE = "<!-- IMPRESSUM -->"
+OHNE = {"impressum.html": "Das Impressum ist noch nicht hinterlegt.", "datenschutz.html": "Betreiber dieser Seite."}   # ohne Secret
 
 
 def zeile(z):
@@ -28,29 +27,19 @@ def zeile(z):
     return re.sub(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", lambda m: '<a href="mailto:%s">%s</a>' % (m.group(0), m.group(0)), html.escape(z))
 
 
-def einsetzen(seite, impressum):
+def einsetzen(seite, impressum, ohne):
     zeilen = [z.strip() for z in (impressum or "").replace("\r", "").split("\n") if z.strip()]
-    if not zeilen:
-        return MARKE.sub("", seite).replace(VERANTWORTLICH, "    <p>Betreiber dieser Seite.</p>\n")
-    block = ('  <section id="impressum">\n    <h2>Impressum</h2>\n    <p>%s</p>\n  </section>\n' % "<br>\n      ".join(map(zeile, zeilen)))
-    seite = MARKE.sub(lambda m: block, seite)
-    seite = seite.replace(VERANTWORTLICH, '    <p>Verantwortlich ist, wer im <a href="#impressum">Impressum</a> genannt ist.</p>\n')
-    return seite.replace("<title>LA Live – Datenschutz<", "<title>LA Live – Impressum und Datenschutz<") \
-                .replace('<h1 id="titel">Datenschutz<', '<h1 id="titel">Impressum und Datenschutz<')
+    return seite.replace(MARKE, "<br>\n      ".join(map(zeile, zeilen)) or ohne)
 
 
 def main(ordner, impressum):
-    def aendern(name, wie):
+    for name, ohne in OHNE.items():
         pfad = os.path.join(ordner, name)
         with open(pfad, encoding="utf-8") as f:
-            alt = f.read()
+            seite = f.read()
         with open(pfad, "w", encoding="utf-8") as f:
-            f.write(wie(alt))
-
-    aendern("rechtliches.html", lambda s: einsetzen(s, impressum))
+            f.write(einsetzen(seite, impressum, ohne))
     if (impressum or "").strip():
-        for name in ("index.html", "settings.html"):
-            aendern(name, lambda s: s.replace(LINK_ALT, LINK_NEU))
         print("Impressum eingesetzt.")
     else:
         print("::warning::Secret IMPRESSUM fehlt – die Seite erscheint ohne Impressum (siehe README).")

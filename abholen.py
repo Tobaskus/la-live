@@ -673,7 +673,7 @@ def wettkampftage(liste, jahr):
 
 
 # So viele Tage nach dem letzten Wettkampftag bleiben die Teilnehmerdaten höchstens auf der Seite (steht auch in
-# rechtliches.html). Danach stellt der stündliche Reserve-Start auf "Kein Wettkampf" um (Workflow, Job "beenden").
+# datenschutz.html). Danach stellt der stündliche Reserve-Start auf "Kein Wettkampf" um (Workflow, Job "beenden").
 ZEIGEN_TAGE = 14
 
 

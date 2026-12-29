@@ -28,7 +28,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
   // Einstellungen, Impressum/Datenschutz: nie speichern (sonst lägen sie offline an der Stelle der Startseite)
-  if (/\/(settings|rechtliches)(\.html)?$/.test(url.pathname) || url.pathname.endsWith('/einstellungen.json')) return;
+  if (/\/(settings|impressum|datenschutz)(\.html)?$/.test(url.pathname) || url.pathname.endsWith('/einstellungen.json')) return;
   // gespeichert wird ohne ?t=/?v= – so gibt es je Datei genau einen "letzten Stand"
   url.search = '';
   const schluessel = req.mode === 'navigate' ? START : url.href;
