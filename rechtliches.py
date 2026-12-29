@@ -34,7 +34,7 @@ def einsetzen(seite, impressum):
         return MARKE.sub("", seite).replace(VERANTWORTLICH, "    <p>Betreiber dieser Seite.</p>\n")
     block = ('  <section id="impressum">\n    <h2>Impressum</h2>\n    <p>%s</p>\n  </section>\n' % "<br>\n      ".join(map(zeile, zeilen)))
     seite = MARKE.sub(lambda m: block, seite)
-    seite = seite.replace(VERANTWORTLICH, '    <p>Verantwortlich ist die im <a href="#impressum">Impressum</a> genannte Stelle.</p>\n')
+    seite = seite.replace(VERANTWORTLICH, '    <p>Verantwortlich ist, wer im <a href="#impressum">Impressum</a> genannt ist.</p>\n')
     return seite.replace("<title>LA Live – Datenschutz<", "<title>LA Live – Impressum und Datenschutz<") \
                 .replace('<h1 id="titel">Datenschutz<', '<h1 id="titel">Impressum und Datenschutz<')
 
