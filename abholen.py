@@ -230,6 +230,27 @@ def wind_der_laeufe(block):
     return {"": einzeln.group(1)} if einzeln else {}
 
 
+def seite_pruefen(seite):
+    """Wartungs- oder Fehlerseiten kommen teils mit HTTP 200. Ohne Listenkopf ist es keine Ergebnisliste: Fehler melden,
+    dann bleibt der letzte Stand stehen – sonst verschwänden die Ergebnisse und Medaillen dieser Liste."""
+    if 'class="listheader"' not in seite:
+        raise ValueError("keine Ergebnisliste (Störung oder Umbau der DLV-Seite?)")
+    return seite
+
+
+FINALRUNDE = re.compile(r"finale$|^endlauf$|^endkampf$", re.I)
+
+
+def vorrunden_erkennen(liste):
+    """Gibt es zum selben Wettbewerb ein Finale (z. B. "Zeitläufe" + "AB-Finale", "Vorkampf" + "Endkampf"), vergibt nur
+    das Finale Medaillen. "Zeitläufe" ohne Finale zählen weiter."""
+    finale = lambda w: bool(FINALRUNDE.search(w["runde"] or "")) and not VORLAUF.search(w["runde"])
+    mit_finale = {w["haupt"] for w in liste if finale(w)}
+    for w in liste:
+        if w["haupt"] in mit_finale and not finale(w):
+            w["vorlauf"] = True
+
+
 def parse_ergebnisse(seite, disziplin=""):
     info = text((re.search(r'class="listheader">.*?<div style="font-weight: normal;">(.*?)</div>', seite, re.S) or [None, ""])[1])
     bloecke = []
@@ -599,6 +620,57 @@ def komplett(liste, jetzt, jahr=None):
     return all(erledigt(w, jetzt, jahr, True) for w in liste)
 
 
+# Ein aus dem Zeitplan gelöschtes Finale gilt nach dieser Zeit (Sekunden) als ausgefallen – nicht sofort, falls es nur
+# neu angelegt wird oder der DLV kurz einen unvollständigen Zeitplan liefert.
+FINALE_GELOESCHT_NACH = 300
+
+
+def finale_merken(liste, jetzt, merker):
+    """Merker für den Zwischenstand: {Wettbewerb: 0 = Finale steht im Zeitplan, sonst Zeitpunkt, seit dem es fehlt}"""
+    mit_finale = {w["haupt"] for w in liste if FINALRUNDE.search(w["runde"] or "") and not VORLAUF.search(w["runde"])}
+    neu = {h: 0 if h in mit_finale else (seit or jetzt) for h, seit in (merker or {}).items()}
+    neu.update({h: 0 for h in mit_finale})
+    return neu
+
+
+def finale_ausgefallen(liste, jetzt, jahr, merker=None):
+    """Findet ein Finale nicht statt, vergibt die letzte Runde davor (Vorlauf, Zeitläufe, Halbfinale) die Medaillen.
+    Ausgefallen heißt: keine Ergebnisse, 3 Std. über der Startzeit und beim Wettkampf tut sich nichts mehr (siehe erledigt)
+    – oder der letzte Wettkampftag ist vorbei. Fehlt das Finale ganz im Zeitplan, gilt das erst, wenn alles erledigt ist –
+    war es vorher drin und wurde gelöscht (merker, siehe finale_merken), schon nach FINALE_GELOESCHT_NACH.
+    Kommen doch noch Ergebnisse des Finales, zählen beim nächsten Lauf wieder diese."""
+    tag = lambda w: termin(w.get("info"), jahr)[0] or (datetime.fromisoformat(w["datum"]).date() if w.get("datum") else None)
+    heute = datetime.fromtimestamp(jetzt, ZEITZONE).date()
+    tage = [t for t in map(tag, liste) if t]
+    vorbei = bool(tage) and heute > max(tage)
+    letzte = max((datetime.fromisoformat(w["offiziell"]).timestamp() for w in liste if w.get("offiziell")), default=0)
+    ruhig = jetzt - letzte > 3600 and not any(w.get("status") == "Live!" for w in liste)
+    hat = lambda w: any(w["klassen"].values())
+    # auch wenn alles offiziell ist, 1 Std. abwarten (oder 3 Std. nach dem letzten Start) – ein Finale kann noch dazukommen
+    starts = [st for st in (startzeit(w, jahr) for w in liste) if st]
+    ende = ruhig or (bool(starts) and jetzt >= max(starts) + HAENGT_NACH)
+    alles_erledigt = vorbei or (ende and all(erledigt(w, jetzt, jahr, ruhig) for w in liste))
+    codes = lambda w: {c for c, v in w["klassen"].items() if v} | {e["klasse"] for e in w["meldungen"] if e["klasse"]}
+    for haupt in {w["haupt"] for w in liste if w["vorlauf"]}:
+        runden = [w for w in liste if w["haupt"] == haupt]
+        vorrunden = [w for w in runden if w["vorlauf"] and hat(w) and not w.get("teilVon")]
+        finale = [w for w in runden if not w["vorlauf"]]
+        if not vorrunden:
+            continue
+        letzte_vorrunde = max(vorrunden, key=lambda w: startzeit(w, jahr) or 0)
+        if finale:
+            ausgefallen = all(not hat(w) and not w.get("fehler") and (vorbei or erledigt(w, jetzt, jahr, ruhig)) for w in finale)
+        else:
+            # das Finale kann anders heißen (z. B. Klassen zusammengelegt): gleiche Disziplin und Klasse suchen
+            seit = (merker or {}).get(haupt)
+            geloescht = bool(seit) and jetzt - seit >= FINALE_GELOESCHT_NACH \
+                and all(hat(w) or erledigt(w, jetzt, jahr, ruhig) for w in runden)   # z. B. Halbfinale kommt noch
+            ausgefallen = (alles_erledigt or geloescht) and not any(
+                w["disziplin"] == letzte_vorrunde["disziplin"] and not w["vorlauf"] and codes(w) & codes(letzte_vorrunde) for w in liste)
+        if ausgefallen:
+            letzte_vorrunde["vorlauf"], letzte_vorrunde["finaleAusgefallen"] = False, True
+
+
 def betriebsart(liste, jetzt, jahr=None, wartete=False):
     """live = heute ist Wettkampftag, ruhe = vorher / zwischen zwei Tagen, fertig = alles erledigt (seit 1 Std.) oder vorbei."""
     heute = datetime.fromtimestamp(jetzt, ZEITZONE).date()
@@ -688,6 +760,24 @@ def kein_wettkampf(ordner, modus_datei):
     print("Betriebsart: aus (kein Wettkampf eingestellt)")
 
 
+def zeitplan_unvollstaendig(alt, ids, mehrkaempfe):
+    """Fehlt gegenüber dem letzten Lauf (alt = dessen Listen) auffällig viel? Mindestens 5 und mehr als 30 % der Listen –
+    oder alle Mehrkämpfe (ohne sie bekämen deren Einzeldisziplinen Medaillen). Liefert die Zahl der fehlenden Listen oder 0.
+    Einzelne gelöschte Wettbewerbe (z. B. ein ausgefallenes Finale) sind normal."""
+    fehlen = [i for i in alt if i not in ids]
+    if len(fehlen) >= 5 and len(fehlen) > 0.3 * len(alt):
+        return len(fehlen)
+    if fehlen and not mehrkaempfe and any("teilIds" in a for a in alt.values()):
+        return len(fehlen)
+    return 0
+
+
+# So lange nach dem letzten guten Lauf bleibt bei unvollständigem Zeitplan der alte Stand stehen (Sekunden); danach gilt
+# die Änderung als gewollt (z. B. Wettkampf beim DLV neu angelegt). In "ruhe" länger, weil nur alle 30 Min. nachgesehen wird.
+UNVOLLSTAENDIG_WARTEN = {"ruhe": 3600}
+UNVOLLSTAENDIG_WARTEN_SONST = 1200
+
+
 def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"):
     wertung = "lv" if wertung == "lv" else "verein"   # 'club' (wie CONFIG.mode in index.html) = 'verein'
     if (eingabe or "").strip().lower() in KEIN_WETTKAMPF:
@@ -764,6 +854,12 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"
                        "name": (haupt + " " + runde).strip(), "url": BASIS + r.group(1),
                        "_status": st.group(1) if st else ""})
 
+    verschwunden = zeitplan_unvollstaendig(listen_alt, {x["id"] for x in runden + mehrkaempfe}, mehrkaempfe) \
+        if runden or mehrkaempfe else 0   # ganz leerer Zeitplan: siehe unten
+    if verschwunden and jetzt - zustand.get("gelaufen", 0) < UNVOLLSTAENDIG_WARTEN.get(zustand.get("modus"), UNVOLLSTAENDIG_WARTEN_SONST):
+        sys.exit("Zeitplan unvollständig: %d von %d Listen fehlen gegenüber dem letzten Lauf – der letzte Stand bleibt stehen."
+                 % (verschwunden, len(listen_alt)))
+
     beispiel_codes = ["M", "W", "X"] + ["%s%sU%d" % (g, k, n) for g in "MW" for k in ("J", "K") for n in range(8, 24, 2)] \
         + ["%s%d" % (g, n) for g in "MW" for n in range(6, 16)]
     alle_namen = sorted(set(namen.values()) | {klassen_name(c) for c in beispiel_codes}
@@ -799,7 +895,7 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"
         else:
             w["_geholt"], w["_neu"] = jetzt, True
             try:
-                info, bloecke = parse_ergebnisse(hole(w["url"]), w["disziplin"])
+                info, bloecke = parse_ergebnisse(seite_pruefen(hole(w["url"])), w["disziplin"])
                 w["info"] = info
                 w["klassen"], w["gesamt"] = ergebnisse_aufbereiten(bloecke)
             except Exception as e:  # noqa: BLE001
@@ -837,7 +933,7 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"
         else:
             w["_geholt"], w["_neu"] = jetzt, True
             try:
-                info, teile, eintraege = parse_mehrkampf(hole(w["url"]))
+                info, teile, eintraege = parse_mehrkampf(seite_pruefen(hole(w["url"])))
                 for e in eintraege:
                     e["klasse"] = code
                 w.update(info=info, klassen={code: eintraege} if eintraege else {}, gesamt=None,
@@ -872,6 +968,7 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"
         w["zeit"] = min(zeiten, key=uhrzeit_minuten) if zeiten else ""
     liste = mk + einzel
     staffel_vereine(liste)
+    vorrunden_erkennen(liste)
 
     # Meldungen nur in der ersten Runde zeigen (das Finale nach Vorläufen enthält sonst dieselben Athleten nochmal)
     for w in liste:
@@ -885,6 +982,9 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"
         tage = [x["datum"] for x in einzel if x.get("teilVon") == w["id"] and x["datum"]]
         w["datum"] = min(tage) if tage else w["datum"]
 
+    finale = finale_merken(liste, jetzt, zustand.get("finale"))
+    finale_ausgefallen(liste, jetzt, jahr, finale)   # erst nach "meldungenZeigen" – die Meldungen bleiben bei der ersten Runde
+
     codes = set()
     for w in liste:
         codes.update(c for c, v in w["klassen"].items() if v)
@@ -892,7 +992,8 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"
     klassen = [{"code": c, "name": namen.get(c) or klassen_name(c)} for c in sorted(codes, key=klassen_sortierung)]
 
     # Zwischenstand für den nächsten Lauf
-    zustand_neu = {"wid": wid, "format": FORMAT, "namen": namen, "namen_zeit": zustand.get("namen_zeit", 0), "listen": {}}
+    zustand_neu = {"wid": wid, "format": FORMAT, "namen": namen, "namen_zeit": zustand.get("namen_zeit", 0), "finale": finale, "gelaufen": jetzt,
+                   "listen": {}}
     for w in liste:
         zustand_neu["listen"][w["id"]] = {"status": w["_status"], "geholt": w["_geholt"], "fehler": bool(w.get("fehler")),
                                           "info": w["info"], "klassen": w["klassen"], "gesamt": w["gesamt"],
@@ -936,6 +1037,10 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"
         melden = sorted(warnungen) != sorted(zustand.get("warnungen", []))
         zustand_neu["warnungen"] = warnungen
     nachrichten = info_nachrichten(titel, liste, modus, grund, zustand, zustand_neu, jetzt, wertung)
+    if verschwunden:
+        nachrichten.append(("warnung", "Viele Wettbewerbe aus dem Zeitplan verschwunden",
+                            "%d von %d Listen stehen beim DLV nicht mehr im Zeitplan und sind jetzt auch auf der Seite weg. "
+                            "Bitte prüfen, ob das so gewollt ist." % (verschwunden, len(listen_alt))))
     os.makedirs(ordner, exist_ok=True)
     with open(os.path.join(ordner, "ergebnisse.json"), "w", encoding="utf-8") as f:
         json.dump(daten, f, ensure_ascii=False, separators=(",", ":"))
