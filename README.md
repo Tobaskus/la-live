@@ -28,6 +28,10 @@ Die Seite zeigt dann das Stadionbild, beim DLV wird nichts abgefragt, es kommen 
 ruht, bis wieder ein Wettkampf eingetragen wird. Die Teilnehmerdaten des letzten Wettkampfs verschwinden dabei von der Seite
 und aus den Zwischenständen bei GitHub.
 
+14 Tage nach dem letzten Wettkampftag passiert das von selbst (stündlicher Reserve-Start, Job `beenden`; dazu kommt eine
+Nachricht in Discord). Bei einem älteren Wettkampf zählen die Tage ab dem Einstellen – dafür trägt der Workflow `seit` in
+`einstellungen.json` ein. Die Frist steht in `abholen.py` (`ZEIGEN_TAGE`) und in `rechtliches.html`.
+
 ## Automatischer Betrieb
 
 Der Workflow startet sich nach jedem Durchlauf selbst neu. Die Pause richtet sich nach dem Wettkampf:
@@ -60,7 +64,8 @@ Der Workflow startet sich nach jedem Durchlauf selbst neu. Die Pause richtet sic
 - **Saisonpause:** GitHub schaltet Workflows mit Zeitplan („Ergebnisse aktualisieren“ und „Selbsttest“) nach 60 Tagen
   ohne Aktivität im Repository ab – und zwar ganz, sie starten dann auch nicht mehr durch einen Commit oder von Hand.
   *Wettkampf einstellen* (auch über die Einstellungsseite) schaltet beide wieder ein. Wer `einstellungen.json` direkt
-  bearbeitet, klickt unter *Actions* bei beiden Workflows auf *Enable workflow*.
+  bearbeitet, klickt unter *Actions* bei beiden Workflows auf *Enable workflow*. Solange ein Wettkampf eingestellt ist, setzt
+  die Schleife die Frist für „Ergebnisse aktualisieren“ selbst zurück.
 - Kosten: Während der Pausen wartet ein GitHub-Rechner (in „ruhe“ bis zu 30 Minuten am Stück). Für öffentliche
   Repositories ist das kostenlos; in einem privaten Repository würde es das Freikontingent an Actions-Minuten schnell
   aufbrauchen.
@@ -113,6 +118,22 @@ Daten die Seite speichert oder woher sie Inhalte lädt, muss `rechtliches.html` 
 
 Wird nach dem Wettkampf im Portal des DLV noch etwas berichtigt oder gelöscht, holt die Seite das nicht mehr von selbst ab:
 dann einmal *Actions → Ergebnisse aktualisieren → Run workflow*.
+
+**Einzelne Personen ausblenden:** Möchte jemand nicht auf der Seite stehen, kommt der Name in das Secret `AUSBLENDEN`
+(gleiche Stelle wie `IMPRESSUM`), eine Person je Zeile. Bei Namensgleichheit den Jahrgang dazuschreiben:
+
+```
+Max Mustermann
+Erika Beispiel 2012
+```
+
+- Statt des Namens steht dann „Name ausgeblendet“, ohne Jahrgang, Startnummer und Meldeleistung, auch in Staffeln. Verein, Platz
+  und Ergebnis bleiben, damit Reihenfolge und Medaillenspiegel stimmen. Im Portal des DLV ändert sich nichts.
+- Am Wettkampftag wirkt es beim nächsten Durchlauf, sonst *Actions → Ergebnisse aktualisieren → Run workflow*.
+- Reihenfolge, Groß- und Kleinschreibung, Umlaute und Bindestriche sind egal, alle Vor- und Nachnamen müssen aber dastehen wie
+  beim DLV. Ob es gepasst hat, zeigt das Protokoll im Schritt *Ergebnisse abholen*, zum Beispiel
+  `Ausblenden: Zeile 1 5-mal gefunden, Zeile 2 nicht gefunden`.
+- GitHub zeigt den Inhalt eines Secrets nicht mehr an. Zum Ändern wird die ganze Liste neu eingetragen – also auch selbst aufheben.
 
 **Teilnehmerdaten bei GitHub:** Damit nicht jedes Mal alles neu geholt werden muss, merkt sich der Workflow einen Zwischenstand
 (*Actions → Caches*, `zustand-…`). Nach jedem Durchlauf löscht `aufraeumen.py` alle älteren und die Veröffentlichungspakete. Nach

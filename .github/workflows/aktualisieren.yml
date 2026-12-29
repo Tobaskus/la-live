@@ -5,6 +5,7 @@ name: Ergebnisse aktualisieren
 #     live   – Wettkampftag (ab 3 Std. vor dem ersten Wettbewerb): etwa alle 1–2 Minuten
 #     ruhe   – vor dem Wettkampf / abends zwischen zwei Wettkampftagen: alle 30 Minuten (Meldungen aktuell halten)
 #     fertig – alles seit einer Stunde offiziell oder Wettkampf vorbei: Schleife endet
+#   14 Tage nach dem Wettkampf stellt der Reserve-Start auf "Kein Wettkampf" um (Job "beenden") – Datenschutz.
 #   Neuen Wettkampf oder anderes Design einstellen: settings.html auf der Seite oder einstellungen.json ändern – das startet
 #   alles neu.
 #   Von Hand (neu) starten: Actions -> "Ergebnisse aktualisieren" -> "Run workflow".
@@ -41,6 +42,7 @@ jobs:
       pages: read
     outputs:
       fertig: ${{ steps.pruefen.outputs.fertig }}
+      abgelaufen: ${{ steps.pruefen.outputs.abgelaufen }}
     steps:
       - if: github.event_name == 'schedule'
         uses: actions/checkout@v7
@@ -60,11 +62,55 @@ jobs:
           wid=$(echo "$ERGEBNIS_URL" | grep -oE '[0-9]{4,}' | tail -1)
           online=$(curl -sf "$BASIS/daten/version.json?t=$(date +%s)" || echo '{}')
           modus=$(echo "$online" | jq -r .modus)
-          if { [ "$modus" = aus ] || { [ "$modus" = fertig ] && [ "$(echo "$online" | jq -r .komplett)" = true ]; }; } \
-             && [ "$(echo "$online" | jq -r '.wid // ""')" = "$wid" ]; then
+          ablauf=$(echo "$online" | jq -r '.ablauf // ""')   # siehe abholen.py, ablauf
+          if [ "$(echo "$online" | jq -r '.wid // ""')" != "$wid" ]; then
+            echo "Online steht noch ein anderer Wettkampf – neu abholen."
+          elif [ -n "$wid" ] && [ -n "$ablauf" ] && [[ ! "$(TZ=Europe/Berlin date +%F)" < "$ablauf" ]]; then
+            echo "Wettkampf $wid ist seit 14 Tagen vorbei – die Seite wird auf „Kein Wettkampf“ umgestellt." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "abgelaufen=$wid" >> "$GITHUB_OUTPUT"
+            echo "fertig=true" >> "$GITHUB_OUTPUT"
+          elif [ "$modus" = aus ] || { [ "$modus" = fertig ] && [ "$(echo "$online" | jq -r .komplett)" = true ]; }; then
             echo "Wettkampf ${wid:-(keiner)} ist schon fertig bzw. kein Wettkampf eingestellt – nichts zu tun." | tee -a "$GITHUB_STEP_SUMMARY"
             echo "fertig=true" >> "$GITHUB_OUTPUT"
           fi
+
+  # Teilnehmerdaten nicht länger zeigen als nötig: 14 Tage nach dem letzten Wettkampftag "Kein Wettkampf" einstellen.
+  # Der danach gestartete Durchlauf zeigt das Stadionbild und löscht die Zwischenstände.
+  beenden:
+    needs: vorab
+    if: needs.vorab.outputs.abgelaufen != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: write
+    concurrency:
+      group: einstellen          # nicht gleichzeitig mit einer Änderung über die Einstellungsseite (einstellen.yml)
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Auf „Kein Wettkampf“ umstellen
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          GH_TOKEN: ${{ github.token }}
+          WID: ${{ needs.vorab.outputs.abgelaufen }}
+        run: |
+          # klappt etwas nicht, versucht es der nächste Reserve-Start erneut
+          python3 einstellen.py beenden "$WID" || { [ $? = 3 ] && echo "Inzwischen ist etwas anderes eingestellt." && exit 0; exit 1; }
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Kein Wettkampf (automatisch nach 14 Tagen)" einstellungen.json
+          git push -q origin HEAD:main
+          for versuch in 1 2 3 4 5; do
+            if gh workflow run aktualisieren.yml --repo "$GITHUB_REPOSITORY" --ref main; then
+              python3 melden.py info "Wettkampf ausgeblendet" "Der Wettkampf ist seit 14 Tagen vorbei. Die Seite zeigt wieder das Stadionbild, die Teilnehmerdaten werden gelöscht."
+              exit 0
+            fi
+            sleep $((versuch * 10))
+          done
+          exit 1
 
   abholen:
     needs: vorab
@@ -101,8 +147,11 @@ jobs:
       - name: Einstellungen lesen
         run: python einstellen.py lesen >> "$GITHUB_ENV"
 
+      # AUSBLENDEN: Personen, die auf der Seite nicht erscheinen möchten (siehe README) – nur hier, nicht im Repository
       - name: Ergebnisse abholen
         id: abholen
+        env:
+          AUSBLENDEN: ${{ secrets.AUSBLENDEN }}
         run: |
           mkdir -p site/daten
           cp -r index.html settings.html rechtliches.html robots.txt beispiel.json einstellungen.json designs vendor icons bilder manifest.webmanifest sw.js site/
@@ -117,7 +166,7 @@ jobs:
           grep -q "    design: '$DESIGN'," site/index.html && echo "Design: $DESIGN"
           # Wertung (Verein / Landesverband) wie in index.html eingestellt – für die Discord-Zusammenfassung
           wertung=$(sed -n "s/^    mode: '\([a-z]*\)',.*/\1/p" index.html | head -1)
-          python abholen.py "$ERGEBNIS_URL" site/daten --zustand zustand.json --modus modus.json --wertung "${wertung:-verein}"
+          python abholen.py "$ERGEBNIS_URL" site/daten --zustand zustand.json --modus modus.json --wertung "${wertung:-verein}" --seit "$EINGESTELLT"
           echo "modus=$(python3 -c 'import json; print(json.load(open("modus.json"))["modus"])')" >> "$GITHUB_OUTPUT"
 
       # Impressum: die Anschrift steht als Secret IMPRESSUM bereit, nicht im Repository (siehe README)
@@ -289,6 +338,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           MODUS: ${{ needs.abholen.outputs.modus }}
         run: |
+          # Nach 60 Tagen ohne Commit schaltet GitHub Workflows mit Zeitplan ab – dann rissen die Schleife und das Ende nach
+          # 14 Tagen ab. Erneutes Einschalten setzt die Frist zurück (nur, solange der Workflow nicht von Hand angehalten ist).
+          w="repos/$GITHUB_REPOSITORY/actions/workflows/aktualisieren.yml"
+          case "$MODUS" in ruhe|fertig) if [ "$(gh api "$w" --jq .state)" = active ]; then gh api -X PUT "$w/enable" || true; fi;; esac
           case "$MODUS" in
             fertig) echo "Wettkampf fertig – keine weiteren Durchläufe." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0;;
             aus)    echo "Kein Wettkampf eingestellt – keine weiteren Durchläufe." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0;;

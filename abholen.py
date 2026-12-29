@@ -6,6 +6,8 @@ Aufruf:  python abholen.py <Wettkampf-URL oder -ID> <Ausgabeordner>
              [--zustand zustand.json]   Zwischenstand des letzten Laufs (nur Geändertes neu holen)
              [--modus modus.json]       Betriebsart für den Workflow (live / ruhe / fertig)
              [--wertung verein|lv]      Medaillenspiegel in der Discord-Zusammenfassung nach Verein oder Landesverband
+             [--seit JJJJ-MM-TT]        Tag, an dem der Wettkampf eingestellt wurde (siehe ablauf)
+         Umgebungsvariable AUSBLENDEN: Personen, die nicht erscheinen sollen (eine je Zeile, siehe ausblenden_lesen)
          Schreibt <Ausgabeordner>/ergebnisse.json und <Ausgabeordner>/version.json.
          (jede Seite des Wettkampfs geht, z.B. .../Competitions/Resultoverview/18429)
 """
@@ -20,7 +22,7 @@ import time
 import unicodedata
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 ZEITZONE = ZoneInfo("Europe/Berlin")  # Zeitangaben auf ergebnisse.leichtathletik.de
@@ -442,6 +444,62 @@ def parse_meldungen(seite, disziplin):
     return liste
 
 
+# ---------------------------------------------------------------- Ausblenden
+# Wer auf der Seite nicht stehen möchte (Secret AUSBLENDEN): Name, Jahrgang, Startnummer und Meldeleistung verschwinden aus
+# allen Listen, auch aus dem Zwischenstand. Verein, Platz und Ergebnis bleiben, sonst stimmten Reihenfolge und
+# Medaillenspiegel nicht. Die Namen nie ausgeben – die Protokolle der Workflows sind öffentlich.
+AUSGEBLENDET = "Name ausgeblendet"
+JAHRGANG = re.compile(r"\b(?:19|20)\d{2}\b")
+
+
+def namen_schluessel(name):
+    """'Müller-Weiß, Anna' = 'anna mueller weiss': Reihenfolge, Groß/Klein, Umlaute, Akzente und Satzzeichen egal"""
+    s = unicodedata.normalize("NFC", name or "").casefold()
+    for umlaut, ersatz in (("ä", "ae"), ("ö", "oe"), ("ü", "ue")):
+        s = s.replace(umlaut, ersatz)
+    s = "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
+    return tuple(sorted(re.findall(r"[^\W\d_]+", s)))
+
+
+def ausblenden_lesen(zeilen):
+    """'Anna Müller-Weiß' oder bei Namensgleichheit 'Anna Müller-Weiß 2012' je Zeile (# = Kommentar)
+    -> [(Zeilennummer, Namensschlüssel, Jahrgang oder "")]"""
+    personen = []
+    for nr, zeile in enumerate((zeilen or "").replace("\r", "").split("\n"), 1):
+        zeile = zeile.split("#")[0]
+        jahrgang = JAHRGANG.search(zeile)
+        if namen_schluessel(zeile):
+            personen.append((nr, namen_schluessel(zeile), jahrgang.group(0) if jahrgang else ""))
+    return personen
+
+
+def ausblenden(liste, personen):
+    """Macht die Personen in allen Listen unkenntlich, auch als Mitglied einer Staffel. Liefert {Zeilennummer: Treffer}."""
+    treffer = {nr: 0 for nr, _, _ in personen}
+
+    def gemeint(name, jg):
+        schluessel = namen_schluessel(name)
+        for nr, gesucht, jahrgang in personen:
+            if schluessel == gesucht and (not jahrgang or not jg or jahrgang == jg):   # Jahrgang unbekannt: lieber ausblenden
+                treffer[nr] += 1
+                return True
+        return False
+
+    def mitglied(m):   # " Muster, Max (2012)"
+        jg = JAHRGANG.search(m)
+        return re.match(r"\s*", m).group(0) + AUSGEBLENDET if gemeint(m, jg.group(0) if jg else "") else m
+
+    for w in liste if personen else ():
+        for gruppe in (*w["klassen"].values(), w.get("gesamt") or [], w["meldungen"], w.get("startliste") or []):
+            for e in gruppe:
+                if e["team"]:
+                    e["mitglieder"] = ";".join(map(mitglied, e["mitglieder"].split(";")))
+                elif gemeint(e["name"], e["jg"]):
+                    e.update(name=AUSGEBLENDET, ausgeblendet=True, **{k: "" for k in ("jg", "bib", "meldewert") if k in e})
+                    e.pop("zusatz", None)
+    return treffer
+
+
 # ---------------------------------------------------------------- Ablauf
 # Status im Zeitplan (wie auf ergebnisse.leichtathletik.de angezeigt)
 STATUS_TEXT = {"None": "Angesetzt", "RoundSet": "Meldeliste", "Protest": "Prüfung", "StartlistSetting": "Meldeliste",
@@ -607,14 +665,35 @@ def erledigt(w, jetzt, jahr, ruhig):
 NACHSEHEN_TAGE = 2
 
 
+def wettkampftage(liste, jahr):
+    """Tage, an denen laut Kopfzeile (sonst laut Zeitplan) etwas stattfindet"""
+    tage = [termin(w.get("info"), jahr)[0] or (datetime.fromisoformat(w["datum"]).date() if w.get("datum") else None)
+            for w in liste]
+    return [t for t in tage if t]
+
+
+# So viele Tage nach dem letzten Wettkampftag bleiben die Teilnehmerdaten höchstens auf der Seite (steht auch in
+# rechtliches.html). Danach stellt der stündliche Reserve-Start auf "Kein Wettkampf" um (Workflow, Job "beenden").
+ZEIGEN_TAGE = 14
+
+
+def ablauf(liste, jahr, seit=""):
+    """Tag (ISO), ab dem auf "Kein Wettkampf" umgestellt wird, "" ohne Termine. Wurde ein älterer Wettkampf erst später
+    eingestellt (seit), zählen die Tage ab dann – sonst verschwände er sofort wieder."""
+    tage = wettkampftage(liste, jahr)
+    if not tage:
+        return ""
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", seit or ""):
+        tage.append(date.fromisoformat(seit))
+    return (max(tage) + timedelta(days=ZEIGEN_TAGE)).isoformat()
+
+
 def komplett(liste, jetzt, jahr=None):
     """Ist nichts mehr zu erwarten? Alles offiziell oder ausgefallen (ohne Ergebnisse) – oder der Wettkampf ist
     schon NACHSEHEN_TAGE vorbei. Nur dann endet auch der stündliche Reserve-Start sofort (Workflow, Job "vorab")."""
     heute = datetime.fromtimestamp(jetzt, ZEITZONE).date()
     jahr = jahr or heute.year
-    tage = [termin(w.get("info"), jahr)[0] or (datetime.fromisoformat(w["datum"]).date() if w.get("datum") else None)
-            for w in liste]
-    tage = [t for t in tage if t]
+    tage = wettkampftage(liste, jahr)
     if tage and (heute - max(tage)).days > NACHSEHEN_TAGE:
         return True
     return all(erledigt(w, jetzt, jahr, True) for w in liste)
@@ -780,7 +859,7 @@ UNVOLLSTAENDIG_WARTEN = {"ruhe": 3600}
 UNVOLLSTAENDIG_WARTEN_SONST = 1200
 
 
-def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"):
+def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein", seit="", ohne=""):
     wertung = "lv" if wertung == "lv" else "verein"   # 'club' (wie CONFIG.mode in index.html) = 'verein'
     if (eingabe or "").strip().lower() in KEIN_WETTKAMPF:
         return kein_wettkampf(ordner, modus_datei, zustand_datei)
@@ -800,6 +879,9 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"
     if zustand.get("wid") != wid:
         zustand = {}
     listen_alt = zustand.get("listen", {})
+    personen = ausblenden_lesen(ohne)   # im Zwischenstand sind sie schon ausgeblendet -> bei Änderungen alles neu holen
+    ohne = hashlib.sha1(repr(personen).encode("utf-8")).hexdigest()[:12] if personen else ""
+    ohne_neu = ohne != zustand.get("ohne", "")
 
     zeitplan = hole("%s/Competitions/Details/%s" % (BASIS, wid))
     titel = text((re.search(r'<h1[^>]*>\s*<div style="flex: 1;">(.*?)</div>', zeitplan, re.S) or [None, ""])[1])
@@ -878,7 +960,7 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"
 
     def muss_holen(w):
         a = listen_alt.get(w["id"])
-        if not a or a.get("status") != w["_status"] or a.get("fehler") or zustand.get("format") != FORMAT:
+        if not a or a.get("status") != w["_status"] or a.get("fehler") or zustand.get("format") != FORMAT or ohne_neu:
             return True
         off = offiziell_seit(a.get("info", ""))
         fertig = off and datetime.fromisoformat(off).timestamp() < jetzt - 1800
@@ -971,6 +1053,7 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"
     liste = mk + einzel
     staffel_vereine(liste)
     vorrunden_erkennen(liste)
+    treffer = ausblenden(liste, personen)
 
     # Meldungen nur in der ersten Runde zeigen (das Finale nach Vorläufen enthält sonst dieselben Athleten nochmal)
     for w in liste:
@@ -994,7 +1077,7 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"
     klassen = [{"code": c, "name": namen.get(c) or klassen_name(c)} for c in sorted(codes, key=klassen_sortierung)]
 
     # Zwischenstand für den nächsten Lauf
-    zustand_neu = {"wid": wid, "format": FORMAT, "namen": namen, "namen_zeit": zustand.get("namen_zeit", 0), "finale": finale, "gelaufen": jetzt,
+    zustand_neu = {"wid": wid, "format": FORMAT, "ohne": ohne, "namen": namen, "namen_zeit": zustand.get("namen_zeit", 0), "finale": finale, "gelaufen": jetzt,
                    "listen": {}}
     for w in liste:
         zustand_neu["listen"][w["id"]] = {"status": w["_status"], "geholt": w["_geholt"], "fehler": bool(w.get("fehler")),
@@ -1048,7 +1131,7 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"
         json.dump(daten, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(ordner, "version.json"), "w", encoding="utf-8") as f:
         json.dump({"version": version, "stand": daten["stand"], "geprueft": jetzt_iso, "modus": modus, "wid": wid,
-                   "komplett": modus == "fertig" and komplett(liste, jetzt, jahr)}, f)
+                   "komplett": modus == "fertig" and komplett(liste, jetzt, jahr), "ablauf": ablauf(liste, jahr, seit)}, f)
     if zustand_datei:
         with open(zustand_datei, "w", encoding="utf-8") as f:
             json.dump(zustand_neu, f, ensure_ascii=False, separators=(",", ":"))
@@ -1063,6 +1146,8 @@ def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"
     print("%s: %d Wettbewerbe (%d neu geholt), %d Meldungen, %d Ergebniszeilen, %d Fehler"
           % (titel, len(liste), geholt, n_meld, n_erg, len(fehler)))
     print("Betriebsart: %s (%s)" % (modus, grund))
+    if personen and ohne_neu:   # nur Zeilennummern, keine Namen
+        print("Ausblenden: " + ", ".join("Zeile %d %s" % (nr, "%d-mal gefunden" % n if n else "nicht gefunden") for nr, n in treffer.items()))
     for w in warnungen:
         print("  Warnung:", w)
     for art, t, _ in nachrichten:
@@ -1078,5 +1163,6 @@ if __name__ == "__main__":
     ap.add_argument("--zustand")
     ap.add_argument("--modus")
     ap.add_argument("--wertung", default="verein", help="verein (= club) oder lv – nur für die Discord-Zusammenfassung")
+    ap.add_argument("--seit", default="", help="Tag, an dem der Wettkampf eingestellt wurde (JJJJ-MM-TT)")
     a = ap.parse_args()
-    main(a.wettkampf, a.ordner, a.zustand, a.modus, a.wertung)
+    main(a.wettkampf, a.ordner, a.zustand, a.modus, a.wertung, a.seit, os.environ.get("AUSBLENDEN", ""))

@@ -212,6 +212,7 @@ tr.detail td{background:var(--row);white-space:normal;font-size:.86rem}
 .det small{color:var(--muted)}
 .empty{color:var(--muted);padding:14px 0}
 .person{all:unset;cursor:pointer}
+.aus{color:var(--muted)}
 .person:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .person:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
 .zp-tag{font-size:1rem;margin:18px 0 8px;color:var(--primaer)}
@@ -708,7 +709,8 @@ html.modern[data-design="standard"] .b-karte .m{width:1.5em;height:1.5em;line-he
   const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
   const passtZurSuche = e => {
     const woerter = norm(suche).split(/\s+/).filter(Boolean);
-    const text = norm(e.name + ' ' + (e.mitglieder || ''));
+    // Ausgeblendete Personen (siehe abholen.py) sollen sich nicht über die Suche auflisten lassen
+    const text = norm((e.ausgeblendet ? '' : e.name) + ' ' + (e.mitglieder || '').replace(/Name ausgeblendet/g, ''));
     return woerter.every(w => text.includes(w));
   };
   // Klassen immer in der Reihenfolge von data.klassen (M, W, MJU20, …)
@@ -864,6 +866,7 @@ html.modern[data-design="standard"] .b-karte .m{width:1.5em;height:1.5em;line-he
 
   const personZelle = e => e.team
     ? `${esc(e.name || e.verein)}${e.mitglieder ? `<br><small>${esc(e.mitglieder)}</small>` : ''}`
+    : e.ausgeblendet ? `<i class="aus">${esc(e.name)}</i><br><small>${esc(e.verein)}</small>`   // auf Wunsch, siehe abholen.py
     : `<button type="button" class="person" data-name="${esc(e.name)}" data-verein="${esc(e.verein)}" title="Alle Ergebnisse von ${esc(e.name)}">${esc(e.name)}</button>${e.zusatz ? ` <small class="zusatz">[${esc(e.zusatz)}]</small>` : ''}${e.jg ? ` <small>(${esc(e.jg)})</small>` : ''}<br><small>${esc(e.verein)}</small>`;
 
   function kartenRahmen(titel, tag, meta, kommentar, kopf, rows) {
