@@ -741,9 +741,11 @@ def betriebsart_mit_merker(liste, jetzt, jahr, merker):
 KEIN_WETTKAMPF = ("", "-", "kein", "keiner", "aus")
 
 
-def kein_wettkampf(ordner, modus_datei):
+def kein_wettkampf(ordner, modus_datei, zustand_datei=None):
     """ERGEBNIS_URL leer: Seite zeigt "kein Wettkampf", Betriebsart "aus" (Schleife endet, keine Nachrichten).
-    Der Zwischenstand bleibt unangetastet."""
+    Der Zwischenstand des letzten Wettkampfs wird gelöscht: Er enthält Teilnehmerdaten und wird nicht mehr gebraucht."""
+    if zustand_datei and os.path.exists(zustand_datei):
+        os.remove(zustand_datei)
     jetzt_iso = datetime.fromtimestamp(int(time.time()), ZEITZONE).isoformat(timespec="seconds")
     os.makedirs(ordner, exist_ok=True)
     daten = {"wettkampf": "", "keinWettkampf": True, "quelle": "", "stand": jetzt_iso, "klassen": [], "wettbewerbe": []}
@@ -781,7 +783,7 @@ UNVOLLSTAENDIG_WARTEN_SONST = 1200
 def main(eingabe, ordner, zustand_datei=None, modus_datei=None, wertung="verein"):
     wertung = "lv" if wertung == "lv" else "verein"   # 'club' (wie CONFIG.mode in index.html) = 'verein'
     if (eingabe or "").strip().lower() in KEIN_WETTKAMPF:
-        return kein_wettkampf(ordner, modus_datei)
+        return kein_wettkampf(ordner, modus_datei, zustand_datei)
     m = re.search(r"(\d{4,})/?$", eingabe.strip()) or re.search(r"/(\d{4,})(?:/|$)", eingabe)
     if not m:
         sys.exit("Wettkampf-ID nicht erkannt: " + eingabe)

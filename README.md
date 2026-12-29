@@ -25,7 +25,8 @@ Designs: `standard`, `kfvl-so`, `sg-weissig`, `dsc`, `dlv` (Vereine/Verbände au
 
 **Kein Wettkampf anzeigen** (z. B. in der Saisonpause): auf der Einstellungsseite *Kein Wettkampf* ankreuzen (`"wettkampf": ""`).
 Die Seite zeigt dann das Stadionbild, beim DLV wird nichts abgefragt, es kommen keine Discord-Nachrichten und die Schleife
-ruht, bis wieder ein Wettkampf eingetragen wird.
+ruht, bis wieder ein Wettkampf eingetragen wird. Die Teilnehmerdaten des letzten Wettkampfs verschwinden dabei von der Seite
+und aus den Zwischenständen bei GitHub.
 
 ## Automatischer Betrieb
 
@@ -97,6 +98,27 @@ Ohne das Secret läuft alles wie bisher, nur ohne Nachrichten.
   oder neu offiziell wurde – spätestens am Tag nach dem Wettkampf. Kommen doch noch Ergebnisse, zählt wieder das Finale.
 - Wird das Finale aus dem Zeitplan gelöscht, zählt die letzte Runde davor nach gut 5 Minuten (am Wettkampftag).
 - Stand das Finale nie im Zeitplan, zählt die letzte Runde, sobald alles andere erledigt ist.
+
+## Impressum und Datenschutz
+
+`rechtliches.html` enthält Quelle und Datenschutzhinweise, verlinkt unten auf jeder Seite. Das Impressum steht bewusst nicht
+im Repository, sondern wird beim Veröffentlichen eingesetzt:
+
+1. *Settings → Secrets and variables → Actions → New repository secret*, Name `IMPRESSUM`, eine Angabe je Zeile
+   (Name, Straße, PLZ und Ort, E-Mail).
+2. *Actions → Ergebnisse aktualisieren → Run workflow*.
+
+Fehlt das Secret, erscheint die Seite ohne Impressum, und der Workflow zeigt eine Warnung. Ändert sich etwas daran, welche
+Daten die Seite speichert oder woher sie Inhalte lädt, muss `rechtliches.html` angepasst werden.
+
+Wird nach dem Wettkampf im Portal des DLV noch etwas berichtigt oder gelöscht, holt die Seite das nicht mehr von selbst ab:
+dann einmal *Actions → Ergebnisse aktualisieren → Run workflow*.
+
+**Teilnehmerdaten bei GitHub:** Damit nicht jedes Mal alles neu geholt werden muss, merkt sich der Workflow einen Zwischenstand
+(*Actions → Caches*, `zustand-…`). Nach jedem Durchlauf löscht `aufraeumen.py` alle älteren und die Veröffentlichungspakete. Nach
+einem Wechsel bleibt also nur der neue Wettkampf, bei *Kein Wettkampf* gar nichts. Klappt das Löschen nicht und folgt kein
+weiterer Durchlauf, kommt eine Nachricht in Discord. In Protokollen und Discord stehen nur Wettkampfnamen, Disziplinen, Vereine
+und Anzahlen, keine Personen.
 
 ## Mehrkämpfe
 
@@ -175,6 +197,7 @@ wie bei `dlv` und `dsc` als `.woff2` nach `designs/<name>/schrift/` legen (mit `
   Nach einer Änderung am Datenformat dort `FORMAT` hochzählen – dann werden beim nächsten Lauf alle Listen sofort neu geholt.
 - `index.html` – die Seite
 - `settings.html`, `einstellen.py`, `einstellungen.json`, `.github/workflows/einstellen.yml` – Wettkampf und Design einstellen
+- `rechtliches.html`, `rechtliches.py` – Quelle, Datenschutz, Impressum; `robots.txt` – Teilnehmerdaten nicht in Suchmaschinen
 - `beispiel.json` – erfundene Daten für die Design-Vorschau (`?beispiel=1`)
 - `bilder/` – Bild für die Seite ohne Wettkampf (Wimmelbild „leeres Stadion“ mit Anzeigetafel und Fundstücken)
 - `designs/` – Logos und Schriften der Designs (Barlow und PT Sans, SIL Open Font License)
@@ -185,4 +208,5 @@ wie bei `dlv` und `dsc` als `.woff2` nach `designs/<name>/schrift/` legen (mit `
     Namen und Jahrgänge der Teilnehmer sind erfunden)
   - `tests/pruefen.py` – dieselben Wettkämpfe live vom DLV (Frühwarnung bei Umbauten)
 - `melden.py` – Nachrichten an Discord
+- `aufraeumen.py` – löscht alte Zwischenstände und Veröffentlichungspakete bei GitHub
 - `vendor/qrcode.js` – QR-Code-Erzeugung (qrcode-generator 1.4.4, MIT-Lizenz, Kazuhiko Arase)
