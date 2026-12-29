@@ -155,8 +155,8 @@ angibt, gilt dort der Zeitpunkt, zu dem die Liste zum ersten Mal als offiziell a
 - Doppelklick auf einen Reiter öffnet ihn im Vollbild (Esc beendet)
 - Meldungen: sobald die Startliste offiziell ist, wird sie statt der Meldeliste gezeigt (mit Lauf und Bahn/Position)
 - Wind (Freiluft): bei Läufen der Wind des jeweiligen Laufs, bei Sprüngen der des besten Versuchs
-- Teilbare Links: die Filter stehen in der Adresse, z. B. `#ergebnisse?klasse=M11&verein=…`;
-  „Link zu dieser Ansicht teilen“ kopiert ihn (auf dem Handy: Teilen-Menü)
+- Die Filter stehen in der Adresse, z. B. `#ergebnisse?klasse=M11&verein=…` – so bleibt die Auswahl (auch die Namenssuche)
+  beim Neuladen erhalten
 - Beamer: QR-Code zur Seite („Ergebnisse aufs Handy“); abschaltbar mit `beamerQr: false`
 - Klick auf einen Namen zeigt alle Ergebnisse bzw. Meldungen dieser Person (Zusätze wie „[GK]“ stehen klein dahinter
   und stören die Suche nicht); Plätze ohne Zahl wie „aW“ (außer Wertung) werden so angezeigt
