@@ -72,7 +72,7 @@ def anonymisieren(seiten, personen):
         return m.group(1) + html.escape(erste) + m.group(3) + html.escape(mitglieder(zweite)) + m.group(5)
 
     fertig = {}
-    for url, h in seiten.items():
+    for url, h in sorted(seiten.items()):   # feste Reihenfolge: gleiche Seiten ergeben gleiche Namen
         if "/Resultoverview/" in url:   # gelesen wird nur das Klassenmenü
             menue = re.search(r'id="EventMenuHeader".*?</ul>', h, re.S)
             fertig[url] = "<ul %s" % menue.group(0) if menue else ""
