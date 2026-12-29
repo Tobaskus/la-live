@@ -461,7 +461,7 @@ html.modern.geteilt[data-design="dlv"] .kopf::after,html.modern.geteilt[data-des
       <div><label for="selKlasse">Altersklasse</label><select id="selKlasse"></select></div>
       <div><label for="selDisz">Disziplin</label><select id="selDisz"></select></div>
       <div><label for="selVerein">Verein</label><select id="selVerein"></select></div>
-      <div><label for="suche">Name</label><input id="suche" type="search" placeholder="z. B. Wegner oder Till Wegner" autocomplete="off"></div>
+      <div><label for="suche">Name</label><input id="suche" type="search" placeholder="z. B. Muster oder Max Muster" autocomplete="off"></div>
     </div>
     <div class="werkzeuge">
       <button type="button" class="zuruecksetzen" id="zuruecksetzen" hidden>Alle Filter zurücksetzen</button>
@@ -658,7 +658,7 @@ html.modern.geteilt[data-design="dlv"] .kopf::after,html.modern.geteilt[data-des
   let disziplin = store.get('disziplin') || ALLE;
   let verein = store.get('verein') || ALLE;
   let suche = '';
-  // Suche: Groß/Klein und Akzente egal, alle Wörter müssen vorkommen (Reihenfolge egal: "Till Wegner" findet "Wegner Till")
+  // Suche: Groß/Klein und Akzente egal, alle Wörter müssen vorkommen (Reihenfolge egal: "Max Muster" findet "Muster Max")
   const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
   const passtZurSuche = e => {
     const woerter = norm(suche).split(/\s+/).filter(Boolean);

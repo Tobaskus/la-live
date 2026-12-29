@@ -170,9 +170,9 @@ class Nachrichten(unittest.TestCase):
 
 class Personen(unittest.TestCase):
     def test_zusatz_in_eckigen_klammern(self):
-        p = a.person("Schulte-Mäter Sonja [GK]", "Eintracht Frankfurt e.V.", False)
-        self.assertEqual((p["name"], p["zusatz"], p["verein"]), ("Schulte-Mäter Sonja", "GK", "Eintracht Frankfurt e.V."))
-        self.assertNotIn("zusatz", a.person("Wegner Till", "DSC", False))
+        p = a.person("Muster-Weiß Sina [GK]", "Eintracht Frankfurt e.V.", False)
+        self.assertEqual((p["name"], p["zusatz"], p["verein"]), ("Muster-Weiß Sina", "GK", "Eintracht Frankfurt e.V."))
+        self.assertNotIn("zusatz", a.person("Muster Till", "DSC", False))
 
     def test_ausser_wertung(self):
         self.assertEqual(a.platz_text("aW"), {"platz": "aW"})
@@ -212,8 +212,8 @@ class Personen(unittest.TestCase):
         self.assertEqual([x["verein"] for x in eintraege if x["team"]], ["Eintracht Frankfurt e.V.", "SC", "LSV Pirna"])
 
     def test_einzelstarter_und_team_je_eintrag(self):
-        self.assertEqual(a.person("Wegner Till", "Dresdner SC 1898", False),
-                         {"name": "Wegner Till", "verein": "Dresdner SC 1898", "mitglieder": "", "team": False})
+        self.assertEqual(a.person("Muster Till", "Dresdner SC 1898", False),
+                         {"name": "Muster Till", "verein": "Dresdner SC 1898", "mitglieder": "", "team": False})
         self.assertTrue(a.person("LSV Pirna", "A; B", False)["team"])
 
     def test_kopfzeile_unbekannt_heisst_einzelstarter(self):

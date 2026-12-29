@@ -181,7 +181,8 @@ wie bei `dlv` und `dsc` als `.woff2` nach `designs/<name>/schrift/` legen (mit `
 - `.github/workflows/aktualisieren.yml` – der automatische Betrieb
 - `.github/workflows/selbsttest.yml`, `tests/` – Selbsttest mit bekannten Wettkämpfen (Ergebnisse, Meldungen, Startlisten, Wind, Mehrkampf):
   - `tests/einheiten.py` – Einzeltests der Logik (Betriebsart, Nachrichten, Staffeln …)
-  - `tests/pruefen.py --offline` – liest gespeicherte DLV-Seiten (`tests/html/`, aufgenommen mit `tests/aufnehmen.py`)
+  - `tests/pruefen.py --offline` – liest gespeicherte DLV-Seiten (`tests/html/`, aufgenommen mit `tests/aufnehmen.py`;
+    Namen und Jahrgänge der Teilnehmer sind erfunden)
   - `tests/pruefen.py` – dieselben Wettkämpfe live vom DLV (Frühwarnung bei Umbauten)
 - `melden.py` – Nachrichten an Discord
 - `vendor/qrcode.js` – QR-Code-Erzeugung (qrcode-generator 1.4.4, MIT-Lizenz, Kazuhiko Arase)

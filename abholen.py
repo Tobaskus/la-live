@@ -117,7 +117,7 @@ ZUSATZ = re.compile(r"^(.*?)\s*\[([^\]]+)\]$")
 
 def person(name1, zweite, team_block):
     """Name, Verein und Mannschaftsmitglieder eines Eintrags (Mitglieder durch ';' getrennt = Mannschaft).
-    Ein Zusatz in eckigen Klammern ("Schulte-Mäter Sonja [GK]") kommt in ein eigenes Feld – die Melde- und
+    Ein Zusatz in eckigen Klammern ("Muster-Weiß Sina [GK]") kommt in ein eigenes Feld – die Melde- und
     Startlisten führen ihn nicht, sonst fände die Namenssuche die Person dort nicht."""
     team = team_block or ";" in zweite
     m = ZUSATZ.match(name1 or "")

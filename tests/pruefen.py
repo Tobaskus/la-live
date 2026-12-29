@@ -15,6 +15,7 @@ import contextlib
 import gzip
 import json
 import os
+import re
 import sys
 import tempfile
 import time
@@ -31,31 +32,40 @@ FAELLE = {
 }
 
 
-def kennzahlen(d):
-    """Die Werte, die sich bei einem abgeschlossenen Wettkampf nicht mehr ändern sollten."""
+def kennzahlen(d, mit_namen):
+    """Die Werte, die sich bei einem abgeschlossenen Wettkampf nicht mehr ändern sollten.
+    mit_namen: nur offline (erfundene Namen). Live kommen echte – die sollen weder in den Sollwerten noch im Protokoll stehen,
+    dort genügt, dass es nach einem Namen aussieht."""
+    def name(e):
+        if mit_namen or e["team"]:
+            return e["name"]
+        if not e["name"]:
+            return "(leer)"
+        return "(kein Name)" if re.search(r"[\d;:/<>]", e["name"]) else "(Name aus %d Wörtern)" % len(e["name"].split())
+
     ws = d["wettbewerbe"]
     sieger = {}
     for w in ws:
         for code, eintraege in sorted(w["klassen"].items()):
             erster = next((e for e in eintraege if e["rang"] == 1), None)
             if erster:
-                sieger["%s %s" % (w["name"], code)] = [erster["name"], erster["verein"], erster["ergebnis"], erster.get("einzeln", [])]
+                sieger["%s %s" % (w["name"], code)] = [name(erster), erster["verein"], erster["ergebnis"], erster.get("einzeln", [])]
     erste_meldung = {}
     for w in ws:
         if w["meldungenZeigen"] and w["meldungen"]:
             e = w["meldungen"][0]
-            erste_meldung[w["name"]] = [e["bib"], e["name"], e["verein"], e["meldewert"], e["klasse"], e["team"]]
+            erste_meldung[w["name"]] = [e["bib"], name(e), e["verein"], e["meldewert"], e["klasse"], e["team"]]
     startlisten = [w for w in ws if w.get("startliste")]
     erste_startliste = {}
     for w in startlisten:
         e = w["startliste"][0]
-        erste_startliste[w["name"]] = [w.get("startlisteKopf", ""), e["lauf"], e["bahn"], e["bib"], e["name"], e["verein"], e["klasse"]]
+        erste_startliste[w["name"]] = [w.get("startlisteKopf", ""), e["lauf"], e["bahn"], e["bib"], name(e), e["verein"], e["klasse"]]
     wind = {}
     for w in ws:
         for code, eintraege in sorted(w["klassen"].items()):
             mit = [e for e in eintraege if e.get("wind")]
             if mit:
-                wind["%s %s" % (w["name"], code)] = [mit[0]["name"], mit[0]["wind"]]
+                wind["%s %s" % (w["name"], code)] = [name(mit[0]), mit[0]["wind"]]
     return {
         "wettkampf": d["wettkampf"],
         "startlisten": len(startlisten),
@@ -119,7 +129,7 @@ def main():
                 abholen.main(wid, tmp, None, os.path.join(tmp, "modus.json"))
                 d = json.load(open(os.path.join(tmp, "ergebnisse.json"), encoding="utf-8"))
                 modus = json.load(open(os.path.join(tmp, "modus.json"), encoding="utf-8"))
-            k = kennzahlen(d)
+            k = kennzahlen(d, ist_offline)
             k["modus"], k["warnungen"] = modus["modus"], modus["warnungen"]
             if neu or ist_offline or k == soll or not any("nicht lesbar" in w for w in k["warnungen"]):
                 break
