@@ -110,6 +110,9 @@ im Repository, sondern wird beim Veröffentlichen eingesetzt:
 Fehlt das Secret, erscheint die Seite ohne Impressum, und der Workflow zeigt eine Warnung. Ändert sich etwas daran, welche
 Daten die Seite speichert oder woher sie Inhalte lädt, muss `rechtliches.html` angepasst werden.
 
+Wird nach dem Wettkampf im Portal des DLV noch etwas berichtigt oder gelöscht, holt die Seite das nicht mehr von selbst ab:
+dann einmal *Actions → Ergebnisse aktualisieren → Run workflow*.
+
 ## Mehrkämpfe
 
 Bei Mehrkämpfen (Drei-, Vier-, Fünfkampf …) zählt für den Medaillenspiegel die **Gesamtwertung** (Punkte).
