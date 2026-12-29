@@ -658,7 +658,7 @@ html.modern.geteilt[data-design="dlv"] .kopf::after,html.modern.geteilt[data-des
   let disziplin = store.get('disziplin') || ALLE;
   let verein = store.get('verein') || ALLE;
   let suche = '';
-  // Suche: Groß/Klein und Akzente egal, alle Wörter müssen vorkommen (Reihenfolge egal: "Max Muster" findet "Muster Till")
+  // Suche: Groß/Klein und Akzente egal, alle Wörter müssen vorkommen (Reihenfolge egal: "Max Muster" findet "Muster Max")
   const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
   const passtZurSuche = e => {
     const woerter = norm(suche).split(/\s+/).filter(Boolean);
