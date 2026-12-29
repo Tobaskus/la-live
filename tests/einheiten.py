@@ -15,6 +15,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HIER))
 import abholen as a  # noqa: E402
 import einstellen as e  # noqa: E402
+import rechtliches as r  # noqa: E402
 
 Z = a.ZEITZONE
 
@@ -506,6 +507,35 @@ class Einstellungen(unittest.TestCase):
         yml = lesen(os.path.join(wurzel, ".github", "workflows", "einstellen.yml"))
         auswahl = re.search(r"options: \[(.*?)\]", yml, re.S).group(1)
         self.assertEqual(set(re.split(r"[\s,]+", auswahl.strip())), set(e.designs()))
+
+
+class Rechtliches(unittest.TestCase):
+    def setUp(self):
+        self.seite = lesen(os.path.join(os.path.dirname(HIER), "rechtliches.html"))
+
+    def test_impressum_einsetzen(self):
+        s = r.einsetzen(self.seite, "Max <b>Muster</b>\r\n\r\nWeg 1\nE-Mail: max@example.org\n")
+        self.assertIn('<section id="impressum">', s)
+        self.assertIn("Max &lt;b&gt;Muster&lt;/b&gt;<br>", s)
+        self.assertIn('<a href="mailto:max@example.org">max@example.org</a>', s)
+        self.assertIn('href="#impressum"', s)
+        self.assertNotIn("<!--", s)
+
+    def test_ohne_secret(self):
+        s = r.einsetzen(self.seite, "")
+        self.assertNotIn("<!--", s)
+        self.assertNotIn('#impressum', s)
+
+    def test_link_auf_jeder_seite(self):
+        for name in ("index.html", "settings.html"):
+            self.assertEqual(lesen(os.path.join(os.path.dirname(HIER), name)).count('<a href="rechtliches.html"' + r.LINK_ALT), 1)
+
+    def test_nichts_von_dritten(self):
+        """die Datenschutzhinweise versprechen: keine Cookies, nichts von anderen Anbietern"""
+        for name in ("index.html", "settings.html", "rechtliches.html", "sw.js"):
+            t = lesen(os.path.join(os.path.dirname(HIER), name))
+            self.assertNotIn("document.cookie", t)
+            self.assertEqual(re.findall(r"""(?:src|srcset)=["']?(?:https?:)?//|@import|url\(["']?(?:https?:)?//|fetch\(["'`]https?:""", t), [])
 
 
 class LeererZeitplan(unittest.TestCase):

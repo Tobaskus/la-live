@@ -253,6 +253,8 @@ tr.lauf td{background:var(--row);font-size:.8rem;font-weight:700;color:var(--pri
 }
 .fuss{margin-top:18px;font-size:.82rem;color:var(--muted)}
 .fuss a{color:var(--muted)}
+.recht{margin-top:10px;font-size:.82rem;color:var(--muted)}
+.recht a{color:var(--muted)}
 /* Beamer */
 body.beamer{background:var(--b-bg);color:var(--b-text);font-size:clamp(16px,1.6vw,30px)}
 body.beamer .wrap{max-width:none;padding:2vh 3vw}
@@ -484,6 +486,7 @@ html.modern.geteilt[data-design="dlv"] .kopf::after,html.modern.geteilt[data-des
   <div class="fuss normal"><a href="#beamer">Beamer-Ansicht</a> · Vollbild: Doppelklick auf einen Reiter (im Beamer irgendwo), Beenden: Esc
     <span id="appInstallieren" hidden> · <button type="button" class="teilen" id="installKnopf">📲 Als App installieren</button></span>
     <span id="iosHinweis" hidden> · 📲 Als App: unten auf „Teilen“ tippen, dann „Zum Home-Bildschirm“</span></div>
+  <div class="recht normal"><span id="quelle" hidden>Quelle: <a id="quelleLink" target="_blank" rel="noopener">ergebnisse.leichtathletik.de</a> (DLV), Angaben ohne Gewähr · </span><a href="rechtliches.html">Datenschutz</a></div>
 </div>
 
 <script>
@@ -1027,6 +1030,8 @@ html.modern.geteilt[data-design="dlv"] .kopf::after,html.modern.geteilt[data-des
     if (!data) return;
     // Im Workflow ist kein Wettkampf eingestellt (ERGEBNIS_URL leer): nur ein Hinweis, keine Reiter
     const kein = !!data.keinWettkampf;
+    $('quelle').hidden = !/^https:\/\//.test(data.quelle || '');
+    if (!$('quelle').hidden) $('quelleLink').href = data.quelle;
     $('keinWettkampf').hidden = !kein || v === 'beamer';
     document.querySelector('.kopf').classList.toggle('nur-logo', kein);
     document.querySelector('nav.nav').hidden = kein;

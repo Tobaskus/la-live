@@ -1,0 +1,3 @@
+# Teilnehmerdaten (viele Kinder und Jugendliche) nicht in Suchmaschinen
+User-agent: *
+Disallow: /daten/

@@ -8,7 +8,7 @@ name: Selbsttest
 on:
   push:
     branches: [main]
-    paths: [abholen.py, einstellen.py, tests/**, .github/workflows/selbsttest.yml]
+    paths: [abholen.py, einstellen.py, rechtliches.py, rechtliches.html, tests/**, .github/workflows/selbsttest.yml]
   schedule:
     - cron: "23 5 * * 1"     # montags früh (GitHub startet zeitgesteuerte Läufe teils verspätet)
   workflow_dispatch:
