@@ -510,6 +510,15 @@ class Einstellungen(unittest.TestCase):
         yml = lesen(os.path.join(wurzel, ".github", "workflows", "einstellen.yml"))
         auswahl = re.search(r"options: \[(.*?)\]", yml, re.S).group(1)
         self.assertEqual(set(re.split(r"[\s,]+", auswahl.strip())), set(e.designs()))
+        # Standard hat nur einen Teil der Varianten: Einstellungsseite und Zuschauerseite müssen dieselben kennen
+        nur = set(re.findall(r"'([\w-]*)'", re.search(r"const NUR_STANDARD = \[(.*?)\];", admin).group(1)))
+        self.assertEqual({"standard" + v for v in nur}, set(e.STANDARD))
+        index = lesen(os.path.join(wurzel, "index.html"))
+        self.assertEqual({"standard"} | set(re.findall(r"DESIGNS\['(standard-[\w-]+)'\] =", index)), set(e.STANDARD))
+        for d in e.STANDARD:
+            self.assertEqual(e.design_pruefen(d), d)
+        with self.assertRaises(e.Ungueltig):
+            e.design_pruefen("standard-hell")
 
 
 class Rechtliches(unittest.TestCase):

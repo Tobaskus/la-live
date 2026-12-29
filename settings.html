@@ -58,7 +58,7 @@ a{color:var(--blau)}
     <label class="schalter"><input type="checkbox" id="kein"> Kein Wettkampf (zeigt das Stadionbild)</label>
     <br>
     <fieldset><legend>Design</legend><div class="wahl" id="basis"></div></fieldset>
-    <fieldset id="varianteFeld"><legend>Variante</legend><div class="wahl" id="variante"></div></fieldset>
+    <fieldset><legend>Variante</legend><div class="wahl" id="variante"></div></fieldset>
     <label class="feld" for="vorschau">Vorschau mit erfundenen Beispieldaten</label>
     <iframe id="vorschau" title="Vorschau des gewählten Designs" loading="lazy"></iframe>
 
@@ -76,6 +76,7 @@ a{color:var(--blau)}
   // muss zu den Ordnern in designs/ passen (prüft tests/einheiten.py)
   const BASIS = { 'standard': 'Standard', 'dsc': 'Dresdner SC', 'sg-weissig': 'SG Weißig', 'kfvl-so': 'KFVL', 'dlv': 'DLV' };
   const VARIANTE = { '': 'Klassisch', '-modern': 'Modern', '-hell': 'Hell', '-geteilt': 'Geteilt' };
+  const NUR_STANDARD = ['', '-modern'];   // Standard hat kein Logo, deshalb ohne Hell und Geteilt
   const $ = id => document.getElementById(id);
   let jetzt = null, warten = null;
 
@@ -86,7 +87,15 @@ a{color:var(--blau)}
   wahl('basis', BASIS); wahl('variante', VARIANTE);
   const gewaehlt = feld => document.querySelector(`input[name="${feld}"]:checked`).value;
   const setze = (feld, wert) => { document.querySelector(`input[name="${feld}"][value="${wert}"]`).checked = true; };
-  const design = () => gewaehlt('basis') === 'standard' ? 'standard' : gewaehlt('basis') + gewaehlt('variante');
+  const design = () => gewaehlt('basis') + gewaehlt('variante');
+  // nur die Varianten anbieten, die es für das gewählte Design gibt
+  const variantenZeigen = () => {
+    const alle = gewaehlt('basis') !== 'standard';
+    document.querySelectorAll('input[name="variante"]').forEach(i => {
+      i.disabled = i.parentNode.hidden = !alle && !NUR_STANDARD.includes(i.value);
+      if (i.disabled && i.checked) setze('variante', '');
+    });
+  };
   const designSetzen = name => {
     const m = /^(.*?)(-modern|-hell|-geteilt)?$/.exec(name || 'standard');
     setze('basis', BASIS[m[1]] ? m[1] : 'standard'); setze('variante', m[2] || '');
@@ -103,9 +112,9 @@ a{color:var(--blau)}
 
   let gezeigt = '';
   function pruefen() {
+    variantenZeigen();
     const kein = $('kein').checked, id = kein ? '' : nummer($('link').value), d = design();
     $('link').disabled = kein;
-    $('varianteFeld').hidden = gewaehlt('basis') === 'standard';
     $('linkFehler').hidden = id !== null;
     $('linkFehler').textContent = id === null ? 'Bitte einen Link von ergebnisse.leichtathletik.de oder die Nummer des Wettkampfs eintragen.' : '';
     $('link').setAttribute('aria-invalid', id === null);

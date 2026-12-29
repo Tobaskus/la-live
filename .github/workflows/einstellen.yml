@@ -18,7 +18,7 @@ on:
         description: "Design"
         type: choice
         default: standard
-        options: [standard, dsc, dsc-modern, dsc-hell, dsc-geteilt, sg-weissig, sg-weissig-modern, sg-weissig-hell,
+        options: [standard, standard-modern, dsc, dsc-modern, dsc-hell, dsc-geteilt, sg-weissig, sg-weissig-modern, sg-weissig-hell,
                   sg-weissig-geteilt, kfvl-so, kfvl-so-modern, kfvl-so-hell, kfvl-so-geteilt, dlv, dlv-modern, dlv-hell, dlv-geteilt]
 
 permissions: {}

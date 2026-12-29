@@ -16,6 +16,7 @@ import abholen
 HIER = os.path.dirname(os.path.abspath(__file__))
 DATEI = os.path.join(HIER, "einstellungen.json")
 VARIANTEN = ("", "-modern", "-hell", "-geteilt")
+STANDARD = ["standard", "standard-modern"]      # ohne Logo, deshalb ohne -hell und -geteilt
 
 
 class Ungueltig(Exception):
@@ -24,7 +25,7 @@ class Ungueltig(Exception):
 
 def designs():
     ordner = sorted(d for d in os.listdir(os.path.join(HIER, "designs")) if os.path.isdir(os.path.join(HIER, "designs", d)))
-    return ["standard"] + [d + v for d in ordner for v in VARIANTEN]
+    return STANDARD + [d + v for d in ordner for v in VARIANTEN]
 
 
 def wettkampf_id(eingabe):

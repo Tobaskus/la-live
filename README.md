@@ -21,7 +21,7 @@ geschlossen. Der Wettkampf wird vorher beim DLV geprüft; stimmt etwas nicht, bl
 { "wettkampf": "https://ergebnisse.leichtathletik.de/Competitions/Details/21235", "design": "standard" }
 ```
 
-Designs: `standard`, `kfvl-so`, `sg-weissig`, `dsc`, `dlv` (Vereine/Verbände auch mit `-modern`, `-hell`, `-geteilt`).
+Designs: `standard`, `standard-modern`, `kfvl-so`, `sg-weissig`, `dsc`, `dlv` (Vereine/Verbände auch mit `-modern`, `-hell`, `-geteilt`).
 
 **Kein Wettkampf anzeigen** (z. B. in der Saisonpause): auf der Einstellungsseite *Kein Wettkampf* ankreuzen (`"wettkampf": ""`).
 Die Seite zeigt dann das Stadionbild, beim DLV wird nichts abgefragt, es kommen keine Discord-Nachrichten und die Schleife
@@ -162,6 +162,7 @@ Das Standard-Design wird auf der Einstellungsseite festgelegt (siehe oben). Übe
 | Design | Adresse |
 |---|---|
 | Standard | `https://live.tk-dd.de/?design=standard` |
+| Standard modern | `https://live.tk-dd.de/?design=standard-modern` |
 | KFVL Sächsische Schweiz-Osterzgebirge | `https://live.tk-dd.de/?design=kfvl-so` |
 | SG Freital-Weißig 1861 | `https://live.tk-dd.de/?design=sg-weissig` |
 | Dresdner Sportclub 1898 | `https://live.tk-dd.de/?design=dsc` |
@@ -176,6 +177,9 @@ Für jeden Verein bzw. Verband gibt es zusätzlich drei Varianten – einfach `-
 | `-modern` | farbiger Kopf mit Verlauf, Logo frei (Wappen von DSC, SG Weißig) bzw. weiß (DLV, KFVL); Reiter als Schalter, Karten mit Schatten |
 | `-hell` | weißer Kopf mit Farbkante unten, Logo in Originalfarben, sonst wie `-modern` |
 | `-geteilt` | links weiße Logofläche mit schräger Kante, rechts die Farbfläche, sonst wie `-modern` |
+
+Das Standard-Design hat kein Logo, deshalb gibt es dort nur `-modern`: blauer Kopf mit Laufbahn und goldener Kante wie das
+App-Symbol. Wie das klassische Standard-Design folgt es dem Dunkelmodus des Geräts, der Beamer ist immer dunkel.
 
 Auch mit Reiter, z. B. `?design=kfvl-so#beamer`.
 

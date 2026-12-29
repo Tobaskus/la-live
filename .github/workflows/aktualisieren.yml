@@ -109,7 +109,7 @@ jobs:
           # gewähltes Design als Standard in die Seite schreiben
           # Varianten (-modern, -hell, -geteilt) gehören zum Ordner ihres Grunddesigns
           basis=$(echo "$DESIGN" | sed -E 's/-(modern|hell|geteilt)$//')
-          if [ "$DESIGN" != "standard" ] && [ ! -d "designs/$basis" ]; then
+          if [ "$basis" != "standard" ] && [ ! -d "designs/$basis" ]; then
             echo "::warning::Design '$DESIGN' gibt es nicht (vorhanden: standard $(ls designs | tr '\n' ' ')) – nehme 'standard'."
             DESIGN=standard
           fi

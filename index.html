@@ -181,7 +181,7 @@ h2{font-size:1rem;margin:0}
 @media (max-width:600px){.kein-spruch-mobil{display:block}}
 /* Beamer: Stadion möglichst groß, ohne Fundstücke */
 .b-kein{display:flex;justify-content:center;padding-top:1vh}
-.b-kein .stadion{width:min(94vw,calc(74vh * 16 / 9));border-radius:.6em}
+.b-kein .stadion{width:min(94vw,calc(66vh * 16 / 9));border-radius:.6em}
 .b-kein .fund,.b-kein .blase{display:none}
 .card-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;padding:8px 0 4px}
 .card-head small{color:var(--muted)}
@@ -294,12 +294,15 @@ body.beamer .warnung{font-size:.8em}
   :root[data-design="dsc"] .kopf{flex-direction:row;align-items:center}:root[data-design="dsc"] .logo img{height:56px}.nav a{padding:8px 9px}th,td{padding:6px 5px}td.n,th.n{width:38px}.hide-sm{display:none}}
 /* sehr schmale Handys: vier Reiter passen trotzdem */
 @media (max-width:350px){.nav a{font-size:.78rem!important;padding:8px 1px!important}}
-/* ===================== Varianten der Vereinsdesigns: -modern, -hell, -geteilt ===================== */
-/* Grundlage aller drei: html.modern (gesetzt über DESIGNS[...].stil); Farben je Verein über --held, --held2, --held-akzent */
+/* ===================== Varianten: -modern, -hell, -geteilt (Standard: nur -modern) ===================== */
+/* Grundlage aller drei: html.modern (gesetzt über DESIGNS[...].stil); Farben je Design über --held, --held2, --held-akzent,
+   Flächen, Linien und Schrift über --m-… (hell; für das Standard-Design weiter unten auch dunkel) */
 html.modern{
   --radius:16px;
   --schatten:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.07);
   --held:#163f82;--held2:#2f6fd6;--held-akzent:transparent;
+  --m-grund:#f2f4f8;--m-karte:#fff;--m-leiste:rgba(255,255,255,.92);--m-linie:#eef1f5;--m-zeile:#f6f8fb;--m-detail:#f8fafc;
+  --m-spalte:#8a94a3;--m-titel:var(--held);
 }
 html.modern[data-design="dlv"]{--held:#0b0b0b;--held2:#262626}
 html.modern[data-design="dsc"]{--held:#181716;--held2:#3b3835;--held-akzent:#cd1013}
@@ -307,7 +310,7 @@ html.modern[data-design="sg-weissig"]{--held:#0b3f78;--held2:#1f6fc4;--held-akze
 html.modern[data-design="kfvl-so"]{--held:#002b52;--held2:#0b5ea6;--held-akzent:#b32917}
 
 /* Seite: heller Grund, Karten schweben darauf */
-html.modern[data-design] body:not(.beamer){background:#f2f4f8}
+html.modern[data-design] body:not(.beamer){background:var(--m-grund)}
 html.modern[data-design] body:not(.beamer) .wrap{max-width:920px;padding:18px 16px}
 
 /* Kopf als farbige Bühne */
@@ -325,29 +328,29 @@ html.modern[data-design] .logo{background:#fff;border-radius:16px;padding:10px 1
 html.modern[data-design] .logo img{height:58px}
 
 /* Reiter als Segment-Schalter, bleibt beim Scrollen oben */
-html.modern[data-design] .nav{position:sticky;top:8px;z-index:5;box-shadow:var(--schatten);background:rgba(255,255,255,.92);
+html.modern[data-design] .nav{position:sticky;top:8px;z-index:5;box-shadow:var(--schatten);background:var(--m-leiste);
   backdrop-filter:blur(10px);border-radius:999px;padding:5px;gap:4px;margin-bottom:16px}
 html.modern[data-design] .nav a{border:0;border-radius:999px;padding:9px 16px;color:var(--muted);text-transform:none;letter-spacing:0;transition:background .2s,color .2s}
 html.modern[data-design] .nav a.on{background:var(--held);color:#fff}
 
 /* Filter */
 html.modern[data-design] .filters input,html.modern[data-design] .filters select{border-radius:12px;border:1px solid transparent;
-  box-shadow:var(--schatten);padding:10px 12px;background:#fff}
+  box-shadow:var(--schatten);padding:10px 12px;background:var(--m-karte)}
 html.modern[data-design] .filters label{font-weight:600;letter-spacing:.02em}
 
 /* Karten */
-html.modern[data-design] .card{border:0;border-radius:var(--radius);box-shadow:var(--schatten);padding:10px 18px 12px;background:#fff}
-html.modern[data-design] .card-head h2{font-size:1.06rem;font-weight:700;letter-spacing:-.01em;color:var(--held)}
-html.modern[data-design] .card-head small{background:#f2f4f8;border-radius:999px;padding:2px 9px;font-size:.76rem}
+html.modern[data-design] .card{border:0;border-radius:var(--radius);box-shadow:var(--schatten);padding:10px 18px 12px;background:var(--m-karte)}
+html.modern[data-design] .card-head h2{font-size:1.06rem;font-weight:700;letter-spacing:-.01em;color:var(--m-titel)}
+html.modern[data-design] .card-head small{background:var(--m-grund);border-radius:999px;padding:2px 9px;font-size:.76rem}
 html.modern[data-design] .tag{border:0;background:color-mix(in srgb,var(--held2) 12%,#fff);color:var(--held);font-weight:600}
 html.modern[data-design="dlv"] .tag{background:#ffe600;color:#000}
 
 /* Tabellen: ruhiger, Zahlen gleich breit */
-html.modern[data-design] th{text-transform:uppercase;letter-spacing:.07em;font-size:.68rem;color:#8a94a3}
-html.modern[data-design] th,html.modern[data-design] td{border-bottom-color:#eef1f5;padding:11px 8px;font-variant-numeric:tabular-nums}
-html.modern[data-design] tbody tr.main:hover,html.modern[data-design] .zp tr.klickbar:hover td{background:#f6f8fb}
-html.modern[data-design] tr.detail td{background:#f8fafc}
-html.modern[data-design] #medBody tr.main td:first-child{font-weight:700;color:var(--held)}
+html.modern[data-design] th{text-transform:uppercase;letter-spacing:.07em;font-size:.68rem;color:var(--m-spalte)}
+html.modern[data-design] th,html.modern[data-design] td{border-bottom-color:var(--m-linie);padding:11px 8px;font-variant-numeric:tabular-nums}
+html.modern[data-design] tbody tr.main:hover,html.modern[data-design] .zp tr.klickbar:hover td{background:var(--m-zeile)}
+html.modern[data-design] tr.detail td{background:var(--m-detail)}
+html.modern[data-design] #medBody tr.main td:first-child{font-weight:700;color:var(--m-titel)}
 
 /* Medaillen mit Glanz */
 html.modern[data-design] .m{box-shadow:inset 0 -2px 0 rgba(0,0,0,.15),0 1px 2px rgba(0,0,0,.15)}
@@ -356,7 +359,7 @@ html.modern[data-design] .m.s{background:linear-gradient(145deg,#f1f3f6,#aab3bd 
 html.modern[data-design] .m.b{background:linear-gradient(145deg,#f3c49b,#b8743d 60%,#93562a)}
 
 /* Zeitplan */
-html.modern[data-design] .zp-tag{color:var(--held);font-size:.95rem;text-transform:uppercase;letter-spacing:.06em}
+html.modern[data-design] .zp-tag{color:var(--m-titel);font-size:.95rem;text-transform:uppercase;letter-spacing:.06em}
 html.modern[data-design] .status{border:0;font-weight:700}
 
 /* ---------- Beamer ---------- */
@@ -374,6 +377,7 @@ html.modern[data-design] .b-titel::before{content:"";display:inline-block;width:
 html.modern[data-design] .b-tab{border-collapse:separate;border-spacing:0;background:var(--b-karte);border-radius:.8em;overflow:hidden;
   box-shadow:0 .3em 1.2em rgba(16,24,40,.08)}
 html.modern[data-design] .b-tab td,html.modern[data-design] .b-tab th{border-bottom-color:color-mix(in srgb,var(--b-linie) 60%,transparent);padding:.55em .7em}
+html.modern[data-design] .b-tab th{font-size:.75em;padding:.3em .93em}
 html.modern[data-design] .b-tab tbody tr:nth-child(-n+3) td:first-child{font-weight:800;color:var(--b-akzent)}
 html.modern[data-design] .b-karte{border:0;border-radius:.8em;box-shadow:0 .3em 1.2em rgba(16,24,40,.08)}
 /* -modern, Logo frei (Wappen mit eigener heller Fläche): Logo ohne Kasten direkt auf der Farbfläche */
@@ -415,6 +419,43 @@ html.modern.geteilt[data-design="dlv"] .kopf::after,html.modern.geteilt[data-des
 @media (max-width:560px){
   html.modern.geteilt[data-design="dlv"] .kopf .logo,html.modern.geteilt[data-design="kfvl-so"] .kopf .logo{
     margin:-22px -24px 4px -24px;padding:14px 24px 26px;clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),0 100%)}
+}
+/* ---------- Standard modern: Blau und Gold wie das App-Symbol, statt eines Logos die Laufbahn im Kopf ---------- */
+html.modern[data-design="standard"]{
+  color-scheme:light dark;
+  --held:#143a78;--held2:#2a66cc;--held-akzent:#f0bf26;--accent:#1d4e9e;--primaer:#143a78;--m-spalte:#6b7685;--b-muted:#a0abba;
+}
+html.modern[data-design="standard"] .kopf>*{position:relative;z-index:1}
+html.modern[data-design="standard"] .kopf .sub{color:rgba(255,255,255,.86)}
+html.modern[data-design="standard"] .kopf::before{right:-86px;top:50%;width:340px;height:200px;border-radius:0;transform:translateY(-50%) rotate(-14deg);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 200' fill='none' stroke='%23fff' stroke-opacity='.17' stroke-width='3'%3E%3Crect x='4' y='4' width='332' height='192' rx='96'/%3E%3Crect x='24' y='24' width='292' height='152' rx='76'/%3E%3Crect x='44' y='44' width='252' height='112' rx='56'/%3E%3Crect x='64' y='64' width='212' height='72' rx='36'/%3E%3C/svg%3E") center/contain no-repeat}
+@media (max-width:560px){
+  html.modern[data-design="standard"] .kopf{padding:18px 18px 20px}
+  html.modern[data-design="standard"] .kopf h1{font-size:1.3rem}
+  html.modern[data-design="standard"] .kopf::before{right:-130px;width:270px;height:160px;opacity:.75}
+}
+/* Beamer bleibt dunkel mit goldenen Akzenten wie im Standard-Design */
+html.modern[data-design="standard"] body.beamer{background:#0b1020 radial-gradient(circle at 20% 0,#1b2a44,#0b1020 60%) no-repeat}
+html.modern[data-design="standard"] .b-kopf{padding:1.2vh 1.6vw}
+html.modern[data-design="standard"] .b-kopf .ort{color:rgba(255,255,255,.9)}
+html.modern[data-design="standard"] .b-tab{background:rgba(255,255,255,.05);box-shadow:none}
+html.modern[data-design="standard"] .b-tab td{padding:.42em .7em}
+html.modern[data-design="standard"] .b-tab th{color:var(--b-muted)}
+html.modern[data-design="standard"] .b-karte{background:rgba(255,255,255,.06);box-shadow:none}
+html.modern[data-design="standard"] .b-tab th .m{font-size:.95em}
+html.modern[data-design="standard"] .b-karte .m{width:1.5em;height:1.5em;line-height:1.5em;font-size:.72em}
+/* Gerät im Dunkelmodus */
+@media (prefers-color-scheme: dark){
+  html.modern[data-design="standard"]{
+    --schatten:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28);
+    --m-grund:#0e131b;--m-karte:#19202b;--m-leiste:rgba(25,32,43,.92);--m-linie:#273041;--m-zeile:#1f2836;--m-detail:#151b25;
+    --m-spalte:#93a0b3;--m-titel:#a9c7fb;
+    --card:#19202b;--row:#222b39;--line:#2f3a4c;--muted:#9fabbd;--accent:#8ab4f8;--primaer:#a9c7fb;
+  }
+  html.modern[data-design="standard"] .nav a.on{background:#2a66cc}
+  html.modern[data-design="standard"] .card-head small{background:#263042}
+  html.modern[data-design="standard"] .tag{background:#223456;color:#a9c7fb}
+  html.modern[data-design="standard"] .filters input,html.modern[data-design="standard"] .filters select{border-color:var(--line)}
 }
 </style>
 </head>
@@ -551,7 +592,7 @@ html.modern.geteilt[data-design="dlv"] .kopf::after,html.modern.geteilt[data-des
       link: 'https://www.leichtathletik-so.de/'
     }
   };
-  // Je Verein/Verband drei weitere Varianten des Designs:
+  // Je Verein/Verband drei weitere Varianten des Designs (auch in settings.html, einstellen.py und einstellen.yml):
   //   <name>-modern   farbiger Kopf, Logo frei (Wappen) bzw. weiß (Logos mit dunkler Schrift), moderne Karten und Reiter
   //   <name>-hell     weißer Kopf mit Farbkante unten, Logo in Originalfarben
   //   <name>-geteilt  weiße Logofläche mit schräger Kante, daneben die Farbfläche
@@ -561,6 +602,8 @@ html.modern.geteilt[data-design="dlv"] .kopf::after,html.modern.geteilt[data-des
     DESIGNS[basis + '-hell'] = { ...DESIGNS[basis], basis, stil: ['modern', 'hell', 'kante'] };
     DESIGNS[basis + '-geteilt'] = { ...DESIGNS[basis], basis, stil: ['modern', 'hell', 'geteilt'] };
   }
+  // Standard: nur -modern (ohne Logo ergeben -hell und -geteilt keinen Sinn)
+  DESIGNS['standard-modern'] = { basis: 'standard', stil: ['modern'] };
   const designName = (() => {
     const n = (new URLSearchParams(location.search).get('design') || CONFIG.design || 'standard').toLowerCase();
     return DESIGNS[n] ? n : 'standard';
