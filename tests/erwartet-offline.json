@@ -4348,7 +4348,7 @@
   "wettbewerbe": 74,
   "mehrkaempfe": 0,
   "teile_von_mehrkaempfen": 0,
-  "vorlaeufe": 9,
+  "vorlaeufe": 11,
   "gemeinsame": 5,
   "klassen": [
    "W",
@@ -4376,7 +4376,7 @@
    "W12"
   ],
   "ergebniszeilen": 780,
-  "meldungen": 862,
+  "meldungen": 829,
   "staffeln": 24,
   "offiziell": 72,
   "disziplinen": [
@@ -5253,14 +5253,6 @@
     "MJU20",
     false
    ],
-   "200m Männliche Jugend U18 AB-Finale": [
-    "12",
-    "Fliedner Adrian",
-    "VfL Altenstadt",
-    "22,11",
-    "MJU18",
-    false
-   ],
    "110m Hürden Einlagelauf Männliche Jugend U20 Zeitläufe": [
     "219",
     "Kreß Moritz",
@@ -5339,14 +5331,6 @@
     "Eintracht Frankfurt e.V.",
     "14,18",
     "WJU20",
-    false
-   ],
-   "200m Weibliche Jugend U18 AB-Finale": [
-    "178",
-    "Held Katharina",
-    "Frankfurt Athletics",
-    "25,61",
-    "WJU18",
     false
    ],
    "800m Weibliche Jugend U18 Zeitläufe": [

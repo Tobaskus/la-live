@@ -35,6 +35,7 @@ jobs:
   # nach dem Wettkampf weiter stündlich nachgesehen, damit spät freigegebene Medaillen nicht verloren gehen.
   vorab:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
       pages: read
@@ -69,6 +70,7 @@ jobs:
     needs: vorab
     if: needs.vorab.outputs.fertig != 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       pages: read
@@ -171,7 +173,9 @@ jobs:
               alt_ver = json.loads(alt_ver) if alt_ver else None
           except ValueError:
               alt_ver = None
-          if alt_html != neu_html or not alt_ver:
+          if os.environ.get("GITHUB_EVENT_NAME") == "push":
+              grund = "Änderung im Repository"   # auch Logos, Schriften, Bilder und vendor/ – die stehen nicht in "dateien"
+          elif alt_html != neu_html or not alt_ver:
               grund = "Seite geändert oder noch nicht veröffentlicht"
           elif alt_ver.get("version") != neu_ver["version"]:
               grund = "Daten geändert"
@@ -197,6 +201,7 @@ jobs:
     needs: abholen
     if: needs.abholen.outputs.geaendert == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       pages: write
       id-token: write
@@ -215,6 +220,7 @@ jobs:
     needs: [vorab, abholen, veroeffentlichen]
     if: always() && needs.vorab.outputs.fertig != 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     permissions:
       actions: write
       contents: read

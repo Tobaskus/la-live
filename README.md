@@ -6,7 +6,7 @@ dazu eine Beamer-Ansicht für die Halle.
 
 ## Wettkampf und Design einstellen
 
-**Am einfachsten über die Einstellungsseite:** <https://tobaskus.github.io/la-live/settings.html>
+**Am einfachsten über die Einstellungsseite:** <https://live.tk-dd.de/settings.html>
 
 1. Link (oder Nummer) des Wettkampfs einfügen, Design wählen – darunter steht eine Vorschau.
 2. *Übernehmen* öffnet GitHub mit einer fertig ausgefüllten Anfrage (Issue). Dort nur noch auf *Create* klicken.
@@ -53,10 +53,13 @@ Der Workflow startet sich nach jedem Durchlauf selbst neu. Die Pause richtet sic
   (stündlich versucht GitHub das auch selbst, leider unzuverlässig). Ist beim eingestellten Wettkampf nichts mehr zu
   erwarten (alles offiziell), endet dieser stündliche Start sofort, ohne den DLV abzufragen.
 - Ganz anhalten: *Actions → Ergebnisse aktualisieren → ⋯ → Disable workflow*.
-- **Saisonpause:** GitHub schaltet zeitgesteuerte Workflows (den stündlichen Reserve-Start und den wöchentlichen
-  Selbsttest) nach 60 Tagen ohne Änderung im Repository ab. Die Schleife selbst ist davon nicht betroffen. Vor dem
-  ersten Wettkampf nach einer langen Pause einfach den neuen Wettkampf einstellen (das ist ein Commit) – oder unter *Actions*
-  bei beiden Workflows *Enable workflow* klicken, falls GitHub dort einen Hinweis zeigt.
+- Unvollständiger Zeitplan beim DLV: Fehlen plötzlich viele Wettbewerbe (mindestens 5 und mehr als 30 %, oder alle
+  Mehrkämpfe), bleibt der letzte Stand stehen. Ändert sich das 20 Minuten lang nicht (in „ruhe“ 1 Stunde), wird es
+  übernommen und in Discord gemeldet. Einzelne gelöschte Wettbewerbe werden sofort übernommen.
+- **Saisonpause:** GitHub schaltet Workflows mit Zeitplan („Ergebnisse aktualisieren“ und „Selbsttest“) nach 60 Tagen
+  ohne Aktivität im Repository ab – und zwar ganz, sie starten dann auch nicht mehr durch einen Commit oder von Hand.
+  *Wettkampf einstellen* (auch über die Einstellungsseite) schaltet beide wieder ein. Wer `einstellungen.json` direkt
+  bearbeitet, klickt unter *Actions* bei beiden Workflows auf *Enable workflow*.
 - Kosten: Während der Pausen wartet ein GitHub-Rechner (in „ruhe“ bis zu 30 Minuten am Stück). Für öffentliche
   Repositories ist das kostenlos; in einem privaten Repository würde es das Freikontingent an Actions-Minuten schnell
   aufbrauchen.
@@ -85,6 +88,15 @@ Dazu Info-Nachrichten im Wettkampfablauf (jeweils nur einmal):
 3. Prüfen: *Actions → Selbsttest → Run workflow*, Haken bei „Nur eine Testnachricht …“ setzen.
 
 Ohne das Secret läuft alles wie bisher, nur ohne Nachrichten.
+
+## Medaillen bei mehreren Runden
+
+- Gibt es ein Finale, vergibt nur das Finale Medaillen – auch wenn die Runde davor „Zeitläufe“ heißt.
+- Findet das Finale nicht statt, zählt die letzte Runde davor (Vorlauf, Zeitläufe, Halbfinale). Als ausgefallen gilt es
+  ohne Ergebnisse 3 Stunden nach der geplanten Startzeit, sobald beim Wettkampf seit einer Stunde nichts mehr live ist
+  oder neu offiziell wurde – spätestens am Tag nach dem Wettkampf. Kommen doch noch Ergebnisse, zählt wieder das Finale.
+- Wird das Finale aus dem Zeitplan gelöscht, zählt die letzte Runde davor nach gut 5 Minuten (am Wettkampftag).
+- Stand das Finale nie im Zeitplan, zählt die letzte Runde, sobald alles andere erledigt ist.
 
 ## Mehrkämpfe
 
@@ -127,11 +139,11 @@ Das Standard-Design wird auf der Einstellungsseite festgelegt (siehe oben). Übe
 
 | Design | Adresse |
 |---|---|
-| Standard | `https://tobaskus.github.io/la-live/?design=standard` |
-| KFVL Sächsische Schweiz-Osterzgebirge | `https://tobaskus.github.io/la-live/?design=kfvl-so` |
-| SG Freital-Weißig 1861 | `https://tobaskus.github.io/la-live/?design=sg-weissig` |
-| Dresdner Sportclub 1898 | `https://tobaskus.github.io/la-live/?design=dsc` |
-| Deutscher Leichtathletik-Verband | `https://tobaskus.github.io/la-live/?design=dlv` |
+| Standard | `https://live.tk-dd.de/?design=standard` |
+| KFVL Sächsische Schweiz-Osterzgebirge | `https://live.tk-dd.de/?design=kfvl-so` |
+| SG Freital-Weißig 1861 | `https://live.tk-dd.de/?design=sg-weissig` |
+| Dresdner Sportclub 1898 | `https://live.tk-dd.de/?design=dsc` |
+| Deutscher Leichtathletik-Verband | `https://live.tk-dd.de/?design=dlv` |
 
 Für jeden Verein bzw. Verband gibt es zusätzlich drei Varianten – einfach `-modern`, `-hell` oder `-geteilt` anhängen
 (als Einstellung oder in der Adresse, z. B. `?design=dsc-hell`):

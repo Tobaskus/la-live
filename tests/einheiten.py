@@ -311,6 +311,7 @@ class Formatnummer(unittest.TestCase):
                   ' <div class="mainname">100m M</div> <div class="typename">Finale</div> </div></a>'}
         geholt = []
         echt = a.hole
+        seiten[B + "CurrentList/1/55555"] = '<div class="listheader"></div>'
         a.hole = lambda url, versuche=3: geholt.append(url) or seiten.get(url, "")
         try:
             with tempfile.TemporaryDirectory() as tmp:
@@ -329,6 +330,115 @@ class Formatnummer(unittest.TestCase):
                 self.assertIn(liste, geholt)             # altes Format: sofort neu holen
         finally:
             a.hole = echt
+
+
+class Vorrunden(unittest.TestCase):
+    def test_zeitlaeufe_mit_finale_ohne_medaillen(self):
+        w = lambda haupt, runde, vorlauf=False: {"haupt": haupt, "runde": runde, "vorlauf": vorlauf}
+        liste = [w("200m M", "Zeitläufe"), w("200m M", "AB-Finale"), w("60m M", "Zeitläufe"), w("60m W", "Halbfinale", True),
+                 w("60m W", "Finale"), w("Weit M", "Vorkampf"), w("Weit M", "Endkampf"), w("Weit W", "Vor/Endkampf"),
+                 w("Hoch W", "")]
+        a.vorrunden_erkennen(liste)
+        self.assertEqual([x["vorlauf"] for x in liste], [True, False, False, True, False, True, False, False, False])
+
+    def ausfall(self, runden, wann, merker=None):
+        """runden: (haupt, runde, tag, uhr, offiziell, hat Ergebnisse, vorlauf) -> Runden, die Medaillen vergeben"""
+        liste = []
+        for i, (haupt, runde, tag, uhr, off, erg, vor) in enumerate(runden):
+            w = wb(i, uhr, off, "Offiziell" if off else "Startliste", erg, tag)
+            disziplin, codes = haupt.split(" ", 1)
+            w.update(haupt=haupt, runde=runde, vorlauf=vor, disziplin=disziplin, meldungen=[{"klasse": c} for c in codes.split(", ")],
+                     klassen={c: [{"rang": 1}] for c in codes.split(", ")} if erg else {})
+            liste.append(w)
+        a.finale_ausgefallen(liste, wann, 2026, merker)
+        return [w["runde"] for w in liste if not w["vorlauf"] and any(w["klassen"].values())]
+
+    def test_finale_faellt_aus(self):
+        V, H = ("60m M", "Vorläufe", 8, "10:00", "10:30", True, True), ("60m M", "Halbfinale", 8, "11:00", "11:20", True, True)
+        F = ("60m M", "Finale", 8, "12:00", None, False, False)
+        self.assertEqual(self.ausfall([V, F], zeit(8, 11, 45)), [])                 # Finale steht noch bevor
+        self.assertEqual(self.ausfall([V, F], zeit(8, 14, 59)), [])                 # nur verspätet?
+        self.assertEqual(self.ausfall([V, F], zeit(8, 15, 1)), ["Vorläufe"])        # ausgefallen
+        self.assertEqual(self.ausfall([V, H, F], zeit(8, 15, 1)), ["Halbfinale"])   # nur die letzte Runde davor
+        andere = ("Weit W", "Vor/Endkampf", 8, "13:00", "14:40", True, False)
+        self.assertEqual(self.ausfall([V, F, andere], zeit(8, 15, 1)), ["Vor/Endkampf"])   # Betrieb läuft noch: abwarten
+        self.assertEqual(self.ausfall([V, F[:4] + ("12:20", True, False)], zeit(8, 15, 1)), ["Finale"])   # hat stattgefunden
+        self.assertEqual(self.ausfall([V, F[:4] + (None, True, False)], zeit(8, 15, 1)), ["Finale"])      # nur nicht offiziell
+        morgen = F[:2] + (9,) + F[3:]
+        self.assertEqual(self.ausfall([V, morgen], zeit(8, 20)), [])                # Finale erst am zweiten Tag
+        self.assertEqual(self.ausfall([V, morgen], zeit(10, 0, 5)), ["Vorläufe"])
+
+    def test_finale_geloescht(self):
+        V, H = ("60m M", "Vorläufe", 8, "10:00", "10:30", True, True), ("60m M", "Halbfinale", 8, "11:00", None, False, True)
+        offen = ("Weit W", "Vor/Endkampf", 8, "15:00", None, False, False)
+        seit = {"60m M": zeit(8, 10, 40)}
+        self.assertEqual(self.ausfall([V, offen], zeit(8, 10, 44), seit), [])             # erst 4 Min. weg
+        self.assertEqual(self.ausfall([V, offen], zeit(8, 10, 45), seit), ["Vorläufe"])   # trotz laufendem Betrieb
+        self.assertEqual(self.ausfall([V, H, offen], zeit(8, 10, 50), seit), [])          # Halbfinale kommt noch
+        self.assertEqual(self.ausfall([V, offen], zeit(8, 10, 50), {"60m M": 0}), [])
+        # Merker: steht im Zeitplan -> gelöscht -> bleibt beim ersten Zeitpunkt -> wieder angelegt
+        w = lambda *r: [{"haupt": "60m M", "runde": x} for x in r]
+        m = a.finale_merken(w("Vorläufe", "Finale"), 100, None)
+        self.assertEqual(m, {"60m M": 0})
+        m = a.finale_merken(w("Vorläufe"), 200, m)
+        self.assertEqual(a.finale_merken(w("Vorläufe"), 300, m), {"60m M": 200})
+        self.assertEqual(a.finale_merken(w("Vorläufe", "Finale"), 400, m), {"60m M": 0})
+        self.assertEqual(a.finale_merken(w("Vorläufe"), 100, None), {})
+
+    def test_finale_fehlt_im_zeitplan(self):
+        V = ("60m M", "Vorläufe", 8, "10:00", "10:30", True, True)
+        offen = ("Weit W", "Vor/Endkampf", 8, "15:00", None, False, False)
+        self.assertEqual(self.ausfall([V], zeit(8, 11, 0)), [])
+        self.assertEqual(self.ausfall([V, offen], zeit(8, 13, 0)), [])              # es stehen noch Wettbewerbe aus
+        self.assertEqual(self.ausfall([V], zeit(8, 12, 0)), ["Vorläufe"])
+        # spät freigegeben (die Schleife endet dann sofort): muss im selben Lauf zählen
+        self.assertEqual(self.ausfall([V[:4] + ("18:00", True, True)], zeit(8, 18, 1)), ["Vorläufe"])
+        # Finale heißt anders (Klassen zusammengelegt): nicht doppelt werten
+        self.assertEqual(self.ausfall([V, ("60m M, MJU20", "Finale", 8, "11:00", "11:10", True, False)], zeit(8, 13)), ["Finale"])
+
+    def test_stoerseite_ist_keine_ergebnisliste(self):
+        with self.assertRaises(ValueError):
+            a.seite_pruefen("<html><body>Wartungsarbeiten</body></html>")
+
+
+class UnvollstaendigerZeitplan(unittest.TestCase):
+    def test_grenzen(self):
+        alt = {str(i): {} for i in range(20)}
+        ids = lambda n: {str(i) for i in range(n)}
+        self.assertEqual(a.zeitplan_unvollstaendig(alt, ids(20), []), 0)
+        self.assertEqual(a.zeitplan_unvollstaendig(alt, ids(18), []), 0)      # zwei Finals gelöscht: normal
+        self.assertEqual(a.zeitplan_unvollstaendig(alt, ids(10), []), 10)
+        self.assertEqual(a.zeitplan_unvollstaendig({"1": {}, "2": {}}, {"1"}, []), 0)   # kleiner Wettkampf
+        mk = dict(alt, m={"teilIds": ["1"]})
+        self.assertEqual(a.zeitplan_unvollstaendig(mk, ids(20), []), 1)       # Mehrkampf-Übersicht nicht lesbar
+        self.assertEqual(a.zeitplan_unvollstaendig(alt, ids(20), []), 0)
+
+    def test_alter_stand_bleibt_dann_uebernehmen(self):
+        zeile = lambda i: ('<a href=/Competitions/CurrentList/%d/55555> <div class="blockround"> <div class="roundtime"> 10:00 </div>'
+                           ' <div class="mainname">Lauf%d M</div> <div class="typename">Finale</div> </div></a>') % (i, i)
+        anzahl, uhr = [10], [zeit(8, 12)]
+        seite = lambda url, versuche=3: ('<h1><div style="flex: 1;">08. Mrz 2026 Testfest - Ort</div></h1>' +
+                                         "".join(zeile(i) for i in range(1, anzahl[0] + 1))) if "/Details/" in url else '<div class="listheader"></div>'
+        echt, echt_zeit = a.hole, a.time.time
+        a.hole, a.time.time = seite, lambda: uhr[0]
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                z, m = os.path.join(tmp, "z.json"), os.path.join(tmp, "m.json")
+                zahl = lambda: len(json.loads(lesen(os.path.join(tmp, "ergebnisse.json")))["wettbewerbe"])
+                a.main("55555", tmp, z, m)
+                anzahl[0] = 4
+                uhr[0] += 120
+                with self.assertRaises(SystemExit):
+                    a.main("55555", tmp, z, m)
+                self.assertEqual(zahl(), 10)
+                uhr[0] += 3600   # bleibt es dabei, ist es gewollt: übernehmen und einmal melden
+                a.main("55555", tmp, z, m)
+                self.assertEqual(zahl(), 4)
+                self.assertEqual([n[0] for n in json.loads(lesen(m))["nachrichten"]].count("warnung"), 1)
+                a.main("55555", tmp, z, m)
+                self.assertEqual([n[0] for n in json.loads(lesen(m))["nachrichten"]].count("warnung"), 0)
+        finally:
+            a.hole, a.time.time = echt, echt_zeit
 
 
 class KeinWettkampf(unittest.TestCase):
