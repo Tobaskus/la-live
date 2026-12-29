@@ -3,6 +3,8 @@
 
 Aufruf:  python tests/einheiten.py
 """
+import contextlib
+import io
 import json
 import os
 import re
@@ -464,6 +466,104 @@ class KeinWettkampf(unittest.TestCase):
             a.hole = echt
 
 
+class Ausblenden(unittest.TestCase):
+    """Personen, die nicht erscheinen möchten (Secret AUSBLENDEN)"""
+    @staticmethod
+    def eintrag(name, jg="2012", **mehr):
+        return {"rang": 1, "name": name, "verein": "SV Test", "mitglieder": "", "lv": "SN", "jg": jg, "bib": "17", "meldewert": "8,40",
+                "ergebnis": "8,31", "klasse": "M13", "team": False, **mehr}
+
+    def test_schreibweisen(self):
+        gleich = ["Müller-Weiß Änne", "Änne Müller-Weiß", "MÜLLER-WEISS, Aenne", "mueller weiss änne", "Mu\u0308ller-Weiß A\u0308nne"]
+        self.assertEqual(len({a.namen_schluessel(n) for n in gleich}), 1)
+        self.assertEqual(a.namen_schluessel("René Šmíd"), a.namen_schluessel("Smid Rene"))
+        for anders in ("Müller Änne", "Müller-Weiß", "Müller-Weiß Anne", ""):
+            self.assertNotEqual(a.namen_schluessel(anders), a.namen_schluessel(gleich[0]))
+
+    def test_zeilen(self):
+        self.assertEqual(a.ausblenden_lesen("Max Muster\r\n\r\n# Notiz\nMuster, Eva (2012)  # Mail vom 3.5.\n2013\n"),
+                         [(1, ("max", "muster"), ""), (4, ("eva", "muster"), "2012")])
+        self.assertEqual((a.ausblenden_lesen(""), a.ausblenden_lesen(None)), ([], []))
+
+    def test_alle_listen(self):
+        E = self.eintrag
+        w = {"klassen": {"M13": [E("Muster Max", zusatz="GK"), E("Muster Moritz")]}, "gesamt": [E("Muster Max")],
+             "meldungen": [E("Muster Max"), E("Muster Eva")], "startliste": [E("Muster Max", lauf="1", bahn="3")]}
+        self.assertEqual(a.ausblenden([w], a.ausblenden_lesen("Max Muster\nPaul Niemand")), {1: 4, 2: 0})
+        weg = w["klassen"]["M13"][0]
+        self.assertEqual(weg, {**E("Name ausgeblendet", jg="", bib="", meldewert=""), "ausgeblendet": True})   # Verein, Platz, Ergebnis bleiben
+        self.assertEqual((w["startliste"][0]["lauf"], w["startliste"][0]["bahn"]), ("1", "3"))
+        self.assertNotIn("Muster Max", json.dumps(w))
+        self.assertEqual([e["name"] for e in (w["klassen"]["M13"][1], w["meldungen"][1])], ["Muster Moritz", "Muster Eva"])
+
+    def test_staffel(self):
+        w = {"klassen": {"M13": [self.eintrag("SV Test I", jg="", team=True, mitglieder="Muster, Max (2012); Muster, Moritz (2011); Test Tim;")]},
+             "meldungen": []}
+        a.ausblenden([w], a.ausblenden_lesen("Tim Test\nMax Muster 2012\nMoritz Muster 2012"))
+        e_ = w["klassen"]["M13"][0]
+        self.assertEqual((e_["name"], e_["mitglieder"]), ("SV Test I", "Name ausgeblendet; Muster, Moritz (2011); Name ausgeblendet;"))
+
+    def test_jahrgang_bei_gleichem_namen(self):
+        w = {"klassen": {"M13": [self.eintrag("Muster Max", jg=j) for j in ("2012", "1975", "")]}, "meldungen": []}
+        a.ausblenden([w], a.ausblenden_lesen("Max Muster 2012"))
+        self.assertEqual([e_["name"] for e_ in w["klassen"]["M13"]], ["Name ausgeblendet", "Muster Max", "Name ausgeblendet"])
+
+    def test_seite_kennt_denselben_text(self):
+        self.assertIn("replace(/%s/g" % a.AUSGEBLENDET, lesen(os.path.join(os.path.dirname(HIER), "index.html")))
+        self.assertIn("„%s“" % a.AUSGEBLENDET, lesen(os.path.join(os.path.dirname(HIER), "rechtliches.html")))
+
+    def test_ganzer_ablauf(self):
+        """mit den gespeicherten DLV-Seiten: Wertung gleich, Name nirgends – auch nicht im Zwischenstand und im Protokoll"""
+        import pruefen
+        medaillen = lambda d: sorted((e_["verein"], w["id"], k, e_["rang"]) for w in d["wettbewerbe"] if not w["vorlauf"]
+                                     for k, v in w["klassen"].items() for e_ in v if e_["rang"] in (1, 2, 3))
+        with tempfile.TemporaryDirectory() as tmp, pruefen.offline("18429"):
+            def lauf(ohne):
+                aus = io.StringIO()
+                with contextlib.redirect_stdout(aus):
+                    a.main("18429", os.path.join(tmp, "site"), os.path.join(tmp, "z.json"), os.path.join(tmp, "m.json"), ohne=ohne)
+                roh = lesen(os.path.join(tmp, "site", "ergebnisse.json"))
+                return roh, lesen(os.path.join(tmp, "z.json")), aus.getvalue()
+            vorher, _, aus = lauf("")
+            self.assertNotIn("Ausblenden", aus)
+            d = json.loads(vorher)
+            staffel = next(e_ for w in d["wettbewerbe"] for v in w["klassen"].values() for e_ in v if e_["team"] and "(" in e_["mitglieder"])
+            person = staffel["mitglieder"].split(";")[0]                                # "Nachname, Vorname (Jahr)"
+            nach, vor = re.match(r"(.*?), (.*?) \(", person).groups()
+            formen = ("%s %s" % (nach, vor), "%s, %s" % (nach, vor))
+            self.assertIn(formen[1], vorher)
+            for nr in (1, 2):                                                           # frisch geholt und aus dem Zwischenstand
+                roh, zwischenstand, aus = lauf("%s %s" % (vor, nach))
+                for t in (roh, zwischenstand, aus):
+                    self.assertFalse([f for f in formen if f in t])
+                self.assertEqual(medaillen(json.loads(roh)), medaillen(d))
+                self.assertEqual("Ausblenden: Zeile 1 " in aus, nr == 1)
+            self.assertEqual({k: v for k, v in json.loads(lauf("")[0]).items() if k != "stand"}, {k: v for k, v in d.items() if k != "stand"})
+
+
+class Ablauf(unittest.TestCase):
+    """14 Tage nach dem Wettkampf "Kein Wettkampf" (Datenschutz)"""
+    def test_tag(self):
+        liste = [wb(1, "10:00", "10:30"), wb(2, "11:00", "11:30", tag=9), {"info": "", "datum": ""}]
+        self.assertEqual(a.ablauf(liste, 2026), "2026-03-23")                 # 14 Tage nach dem letzten Wettkampftag
+        self.assertEqual(a.ablauf(liste, 2026, "2026-02-01"), "2026-03-23")   # vorher eingestellt: egal
+        self.assertEqual(a.ablauf(liste, 2026, "2026-12-29"), "2027-01-12")   # älterer Wettkampf noch einmal gezeigt
+        self.assertEqual(a.ablauf(liste, 2026, "gestern"), "2026-03-23")
+        self.assertEqual(a.ablauf([], 2026, "2026-12-29"), "")                # noch kein Zeitplan
+
+    def test_ueberall_dieselbe_frist(self):
+        wurzel = os.path.dirname(HIER)
+        for pfad, wo in (("rechtliches.html", "%d&nbsp;Tage nach dem letzten Wettkampftag"), ("settings.html", "%d Tage nach dem letzten Wettkampftag"),
+                         ("README.md", "%d Tage nach dem letzten Wettkampftag"), (".github/workflows/aktualisieren.yml", "seit %d Tagen vorbei")):
+            self.assertIn(wo % a.ZEIGEN_TAGE, re.sub(r"\s+", " ", lesen(os.path.join(wurzel, pfad))), pfad)
+
+    def test_workflow(self):
+        yml = lesen(os.path.join(os.path.dirname(HIER), ".github", "workflows", "aktualisieren.yml"))
+        self.assertIn('--seit "$EINGESTELLT"', yml)
+        self.assertEqual(yml.count("secrets.AUSBLENDEN"), 1)
+        self.assertNotIn("$AUSBLENDEN", yml)          # nie in einem Befehl, sonst stünden die Namen im Protokoll
+
+
 class Einstellungen(unittest.TestCase):
     def setUp(self):
         self.echt = (a.hole, e.DATEI)
@@ -501,6 +601,34 @@ class Einstellungen(unittest.TestCase):
         with self.assertRaises(e.Ungueltig):
             e.setzen("99999", "dsc")
         self.assertEqual(e.lesen(), ("21306", "dsc"))
+
+    def test_seit(self):
+        heute = datetime.now(a.ZEITZONE).date().isoformat()
+        e.setzen("21306", "dsc")
+        self.assertEqual((e.laden()["seit"], e.eingestellt_am()), (heute, heute))
+        def stelle(d):
+            with open(e.DATEI, "w", encoding="utf-8") as f:
+                json.dump(d, f)
+        stelle({"wettkampf": "21306", "design": "dsc", "seit": "2026-01-02"})
+        e.setzen("21306", "standard")
+        self.assertEqual(e.eingestellt_am(), "2026-01-02")      # nur das Design geändert: Frist läuft weiter
+        e.setzen("21307", "standard")
+        self.assertEqual(e.eingestellt_am(), heute)
+        e.setzen("", "standard")
+        self.assertEqual(e.laden(), {"wettkampf": "", "design": "standard"})
+        stelle({"wettkampf": "21306", "design": "dsc"})         # von Hand eingetragen
+        e.setzen("21306", "standard")
+        self.assertEqual(e.eingestellt_am(), "")
+        stelle({"wettkampf": "21306", "design": "dsc", "seit": "2026-01-02\nDESIGN=x"})
+        self.assertEqual(e.eingestellt_am(), "")
+
+    def test_beenden(self):
+        e.setzen("21306", "dsc-modern")
+        self.assertFalse(e.beenden("21280"))                    # inzwischen ist ein anderer Wettkampf eingestellt
+        self.assertEqual(e.lesen(), ("21306", "dsc-modern"))
+        self.assertTrue(e.beenden("21306"))
+        self.assertEqual(e.laden(), {"wettkampf": "", "design": "dsc-modern"})
+        self.assertFalse(e.beenden(""))
 
     def test_designs_ueberall_gleich(self):
         wurzel = os.path.dirname(HIER)
@@ -673,8 +801,6 @@ class LeererZeitplan(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    import contextlib
-    import io
     with contextlib.redirect_stdout(io.StringIO()):   # Ausgaben von abholen.main nicht mitdrucken
         programm = unittest.main(exit=False, verbosity=0)
     print("Einzeltests: %d ausgeführt, %d Fehler" % (programm.result.testsRun,

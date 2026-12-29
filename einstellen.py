@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Wettkampf und Design einstellen (einstellungen.json).
 
-  python einstellen.py lesen     -> prüft die Datei und gibt ERGEBNIS_URL=… und DESIGN=… aus (für $GITHUB_ENV)
+  python einstellen.py lesen     -> prüft die Datei und gibt ERGEBNIS_URL=…, DESIGN=… und EINGESTELLT=… aus (für $GITHUB_ENV)
   python einstellen.py setzen    -> übernimmt eine Anfrage der Einstellungsseite. Eingaben kommen nur über Umgebungsvariablen:
                                     ANFRAGE (Text des GitHub-Issues, bei GITHUB_EVENT_NAME=issues) oder WETTKAMPF und DESIGN (Run workflow).
                                     Schreibt einstellungen.json und die Antwort nach antwort.md; Rückgabewert 1 = abgelehnt.
+  python einstellen.py beenden ID -> stellt auf "kein Wettkampf" um, wenn der Wettkampf ID noch eingestellt ist (sonst Rückgabewert 3)
 """
 import json
 import os
 import re
 import sys
+from datetime import datetime
 
 import abholen
 
@@ -61,10 +63,36 @@ def anfrage_lesen(text):
     return werte["wettkampf"], werte["design"]
 
 
-def lesen():
+def laden():
     with open(DATEI, encoding="utf-8") as f:
-        d = json.load(f)
+        return json.load(f)
+
+
+def lesen():
+    d = laden()
     return wettkampf_id(str(d.get("wettkampf") or "")), design_pruefen(d.get("design"))
+
+
+def eingestellt_am():
+    """Tag, an dem der Wettkampf eingestellt wurde (für abholen.ablauf); "" wenn unbekannt, z. B. bei Änderung von Hand"""
+    seit = str(laden().get("seit") or "")
+    return seit if re.fullmatch(r"\d{4}-\d{2}-\d{2}", seit) else ""
+
+
+def speichern(wid, design):
+    """schreibt einstellungen.json; "seit" zählt ab dem Wechsel des Wettkampfs, nicht bei jeder Änderung am Design"""
+    try:
+        gleich, seit = lesen()[0] == wid, eingestellt_am()
+    except (OSError, Ungueltig, ValueError, AttributeError):
+        gleich, seit = False, ""
+    if not gleich:
+        seit = datetime.now(abholen.ZEITZONE).date().isoformat()
+    d = {"wettkampf": "%s/Competitions/Details/%s" % (abholen.BASIS, wid) if wid else "", "design": design}
+    if wid and seit:
+        d["seit"] = seit
+    with open(DATEI, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, indent=2)
+        f.write("\n")
 
 
 def setzen(wettkampf, design):
@@ -79,11 +107,17 @@ def setzen(wettkampf, design):
         titel = re.sub(r"[^\w .,:/+()–-]", "", abholen.text(m.group(1)) if m else "").strip()
         if not titel:
             raise Ungueltig("Unter der Nummer %s gibt es beim DLV keinen Wettkampf." % wid)
-    with open(DATEI, "w", encoding="utf-8") as f:
-        json.dump({"wettkampf": "%s/Competitions/Details/%s" % (abholen.BASIS, wid) if wid else "", "design": design},
-                  f, ensure_ascii=False, indent=2)
-        f.write("\n")
+    speichern(wid, design)
     return titel, design
+
+
+def beenden(wid):
+    """Wettkampf ist abgelaufen: "kein Wettkampf", Design bleibt. False, wenn inzwischen etwas anderes eingestellt ist."""
+    aktuell, design = lesen()
+    if not wid or aktuell != wid:
+        return False
+    speichern("", design)
+    return True
 
 
 def main():
@@ -92,7 +126,9 @@ def main():
             wid, design = lesen()
         except (Ungueltig, ValueError, AttributeError) as e:
             sys.exit("::error::einstellungen.json ist ungültig: %s" % e)
-        print("ERGEBNIS_URL=%s\nDESIGN=%s" % (wid, design))
+        print("ERGEBNIS_URL=%s\nDESIGN=%s\nEINGESTELLT=%s" % (wid, design, eingestellt_am()))
+    elif sys.argv[1:2] == ["beenden"] and len(sys.argv) == 3:
+        sys.exit(0 if beenden(sys.argv[2]) else 3)
     elif sys.argv[1:] == ["setzen"]:
         abgelehnt = False
         try:
