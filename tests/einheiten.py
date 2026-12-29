@@ -14,6 +14,7 @@ from datetime import datetime
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HIER))
 import abholen as a  # noqa: E402
+import aufraeumen as auf  # noqa: E402
 import einstellen as e  # noqa: E402
 import rechtliches as r  # noqa: E402
 
@@ -449,6 +450,8 @@ class KeinWettkampf(unittest.TestCase):
         try:
             for eingabe in ("", "  ", "keiner"):
                 with tempfile.TemporaryDirectory() as tmp:
+                    with open(os.path.join(tmp, "zustand.json"), "w", encoding="utf-8") as f:
+                        f.write('{"wid": "1", "listen": {}}')
                     a.main(eingabe, os.path.join(tmp, "site"), os.path.join(tmp, "zustand.json"), os.path.join(tmp, "modus.json"))
                     m = json.loads(lesen(os.path.join(tmp, "modus.json")))
                     v = json.loads(lesen(os.path.join(tmp, "site", "version.json")))
@@ -456,7 +459,7 @@ class KeinWettkampf(unittest.TestCase):
                     self.assertEqual((m["modus"], m["melden"], m["nachrichten"]), ("aus", False, []))
                     self.assertEqual((v["modus"], v["wid"], v["komplett"]), ("aus", "", True))
                     self.assertTrue(d["keinWettkampf"])
-                    self.assertFalse(os.path.exists(os.path.join(tmp, "zustand.json")))   # Zwischenstand bleibt unangetastet
+                    self.assertFalse(os.path.exists(os.path.join(tmp, "zustand.json")))   # Teilnehmerdaten des letzten Wettkampfs sind weg
         finally:
             a.hole = echt
 
@@ -536,6 +539,96 @@ class Rechtliches(unittest.TestCase):
             t = lesen(os.path.join(os.path.dirname(HIER), name))
             self.assertNotIn("document.cookie", t)
             self.assertEqual(re.findall(r"""(?:src|srcset)=["']?(?:https?:)?//|@import|url\(["']?(?:https?:)?//|fetch\(["'`]https?:""", t), [])
+
+
+class Aufraeumen(unittest.TestCase):
+    """Alte Kopien der Teilnehmerdaten bei GitHub löschen"""
+    C = staticmethod(lambda *laeufe: [{"id": 1000 + i, "key": "zustand-%d-%d" % (r if isinstance(r, tuple) else (r, 1))}
+                                      for i, r in enumerate(laeufe)])
+
+    def weg(self, laeufe, lauf, modus):
+        c = self.C(*laeufe)
+        return [x["key"][8:] for x in c if x["id"] in auf.alte_zwischenstaende(c, lauf, modus)]
+
+    def test_nur_der_neueste_bleibt(self):
+        self.assertEqual(self.weg([100, 101, 102], (102, 1), "live"), ["100-1", "101-1"])
+        self.assertEqual(self.weg([(102, 1), (102, 2)], (102, 2), "ruhe"), ["102-1"])         # Lauf wiederholt
+        self.assertEqual(self.weg([100, 102, 105], (102, 1), "live"), ["100-1"])              # neuerer Lauf läuft schon
+        self.assertEqual(self.weg([99, 100], (100, 1), "fertig"), ["99-1"])
+
+    def test_ohne_wettkampf_bleibt_keiner(self):
+        self.assertEqual(self.weg([100, 101, 102], (103, 1), "aus"), ["100-1", "101-1", "102-1"])
+        self.assertEqual(self.weg([100, 105], (103, 1), "aus"), ["100-1"])                    # schon wieder neu eingestellt
+
+    def test_letzten_stand_nicht_verlieren(self):
+        # Speichern des neuen Zwischenstands hat nicht geklappt -> der alte wird noch gebraucht
+        self.assertEqual(self.weg([100, 101], (102, 1), "live"), [])
+        # fremde Einträge (z. B. von setup-python) gehen uns nichts an
+        fremd = [{"id": 1, "key": "setup-python-Linux"}, {"id": 2, "key": "zustand-alt"}, {"id": 3, "key": "zustand-5-1"}]
+        self.assertEqual(auf.alte_zwischenstaende(fremd, (9, 1), "aus"), [3])
+
+    def test_pakete(self):
+        p = lambda i, lauf, uhr, name="github-pages", weg=False: {
+            "id": i, "name": name, "expired": weg, "created_at": "2026-12-29T%s:00Z" % uhr, "workflow_run": {"id": lauf}}
+        jetzt = datetime.fromisoformat("2026-12-29T10:00:00+00:00").timestamp()
+        liste = [p(1, 50, "09:59"), p(2, 49, "09:50"), p(3, 48, "09:40"), p(4, 47, "09:00", "anderes"), p(5, 46, "08:00", weg=True)]
+        self.assertEqual(auf.alte_pakete(liste, 50, "success", jetzt), [1, 3])   # 2 wird vielleicht gerade noch veröffentlicht
+        self.assertEqual(auf.alte_pakete(liste, 50, "failure", jetzt), [3])      # 1 wird für "Re-run failed jobs" gebraucht
+        self.assertEqual(auf.alte_pakete(liste, 48, "failure", jetzt), [])
+
+    def lauf(self, api, modus):
+        alt = dict(os.environ)
+        os.environ.update(GITHUB_RUN_ID="5000", GITHUB_RUN_ATTEMPT="1", MODUS=modus, VEROEFFENTLICHT="success")
+        try:
+            return auf.main(api, datetime.fromisoformat("2026-12-29T10:00:00+00:00").timestamp())
+        finally:
+            os.environ.clear()
+            os.environ.update(alt)
+
+    def test_ablauf_mit_mehreren_seiten(self):
+        caches, geloescht = self.C(*range(4000, 4230)), []
+
+        def api(methode, pfad, versuche):
+            if methode == "DELETE":
+                return geloescht.append(pfad)
+            seite = int(re.search(r"&page=(\d+)", pfad).group(1))
+            if pfad.startswith("actions/caches?key=zustand-&per_page=100"):
+                return {"actions_caches": caches[(seite - 1) * 100:seite * 100]}
+            return {"artifacts": []}
+        self.assertEqual(self.lauf(api, "aus"), 0)
+        self.assertEqual(geloescht, ["actions/caches/%d" % c["id"] for c in caches])
+
+    def test_fehler_beim_loeschen(self):
+        for modus, rueckgabe, erwartet, wie_oft in (("aus", 1, ["1000", "1002", "1003"], 3), ("live", 1, ["1000"], 1)):
+            geloescht, anzahl = [], set()
+
+            def api(methode, pfad, versuche):
+                anzahl.add(versuche)
+                if methode == "GET":
+                    return {"actions_caches": self.C(1, 2, 3, 5000), "artifacts": []}
+                if pfad.endswith("/1001"):
+                    raise OSError("HTTP 503")
+                geloescht.append(pfad[len("actions/caches/"):])
+            # ohne Wettkampf wird der Rest trotzdem gelöscht; am Wettkampftag geht die Schleife vor
+            self.assertEqual((self.lauf(api, modus), geloescht, anzahl), (rueckgabe, erwartet, {wie_oft}))
+
+    def test_anfragelimit_schont_die_schleife(self):
+        for modus, erwartet in (("live", 0), ("aus", 3)):
+            geloescht = []
+
+            def api(methode, pfad, versuche):
+                if methode == "DELETE":
+                    return geloescht.append(pfad)
+                return {"actions_caches": self.C(1, 2, 5000), "artifacts": []}
+            api.uebrig = auf.RESERVE - 1
+            self.assertEqual((self.lauf(api, modus), len(geloescht)), (0, erwartet))
+
+    def test_passt_zum_workflow(self):
+        yml = lesen(os.path.join(os.path.dirname(HIER), ".github", "workflows", "aktualisieren.yml"))
+        self.assertIn("key: zustand-${{ github.run_id }}-${{ github.run_attempt }}", yml)
+        self.assertRegex(yml, r"modus != 'aus'\n\s+uses: actions/cache/save@")
+        self.assertRegex(yml, r"sparse-checkout: \|\n\s+melden\.py\n\s+aufraeumen\.py")
+        self.assertIn("VEROEFFENTLICHT: ${{ needs.veroeffentlichen.result }}", yml)
 
 
 class LeererZeitplan(unittest.TestCase):

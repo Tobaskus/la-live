@@ -25,7 +25,8 @@ Designs: `standard`, `kfvl-so`, `sg-weissig`, `dsc`, `dlv` (Vereine/Verbände au
 
 **Kein Wettkampf anzeigen** (z. B. in der Saisonpause): auf der Einstellungsseite *Kein Wettkampf* ankreuzen (`"wettkampf": ""`).
 Die Seite zeigt dann das Stadionbild, beim DLV wird nichts abgefragt, es kommen keine Discord-Nachrichten und die Schleife
-ruht, bis wieder ein Wettkampf eingetragen wird.
+ruht, bis wieder ein Wettkampf eingetragen wird. Die Teilnehmerdaten des letzten Wettkampfs verschwinden dabei von der Seite
+und aus den Zwischenständen bei GitHub.
 
 ## Automatischer Betrieb
 
@@ -112,6 +113,12 @@ Daten die Seite speichert oder woher sie Inhalte lädt, muss `rechtliches.html` 
 
 Wird nach dem Wettkampf im Portal des DLV noch etwas berichtigt oder gelöscht, holt die Seite das nicht mehr von selbst ab:
 dann einmal *Actions → Ergebnisse aktualisieren → Run workflow*.
+
+**Teilnehmerdaten bei GitHub:** Damit nicht jedes Mal alles neu geholt werden muss, merkt sich der Workflow einen Zwischenstand
+(*Actions → Caches*, `zustand-…`). Nach jedem Durchlauf löscht `aufraeumen.py` alle älteren und die Veröffentlichungspakete. Nach
+einem Wechsel bleibt also nur der neue Wettkampf, bei *Kein Wettkampf* gar nichts. Klappt das Löschen nicht und folgt kein
+weiterer Durchlauf, kommt eine Nachricht in Discord. In Protokollen und Discord stehen nur Wettkampfnamen, Disziplinen, Vereine
+und Anzahlen, keine Personen.
 
 ## Mehrkämpfe
 
@@ -201,4 +208,5 @@ wie bei `dlv` und `dsc` als `.woff2` nach `designs/<name>/schrift/` legen (mit `
     Namen und Jahrgänge der Teilnehmer sind erfunden)
   - `tests/pruefen.py` – dieselben Wettkämpfe live vom DLV (Frühwarnung bei Umbauten)
 - `melden.py` – Nachrichten an Discord
+- `aufraeumen.py` – löscht alte Zwischenstände und Veröffentlichungspakete bei GitHub
 - `vendor/qrcode.js` – QR-Code-Erzeugung (qrcode-generator 1.4.4, MIT-Lizenz, Kazuhiko Arase)

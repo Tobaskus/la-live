@@ -126,7 +126,9 @@ jobs:
           IMPRESSUM: ${{ secrets.IMPRESSUM }}
         run: python rechtliches.py site
 
-      - uses: actions/cache/save@v6
+      # Ohne Wettkampf nichts speichern – sonst würden die Teilnehmerdaten des letzten Wettkampfs immer weiter aufgehoben
+      - if: steps.abholen.outputs.modus != 'aus'
+        uses: actions/cache/save@v6
         with:
           path: zustand.json
           key: zustand-${{ github.run_id }}-${{ github.run_attempt }}
@@ -235,7 +237,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          sparse-checkout: melden.py
+          sparse-checkout: |
+            melden.py
+            aufraeumen.py
           sparse-checkout-cone-mode: false
 
       # Discord: nur bei Wechsel zwischen "in Ordnung" und "Problem" (kein Dauerfeuer bei längeren Störungen)
@@ -260,6 +264,24 @@ jobs:
             fi
           elif [ "$vorher" = "failure" ]; then
             python melden.py ok "Aktualisierung läuft wieder" "Der letzte Durchlauf war wieder erfolgreich."
+          fi
+
+      # Teilnehmerdaten nicht länger aufheben als nötig: Bei GitHub bleibt nur der neueste Zwischenstand, ohne Wettkampf keiner.
+      # Nur nach erfolgreichem Abholen – bei einer Störung wird der letzte Stand noch gebraucht.
+      - name: Alte Wettkampfdaten löschen
+        if: needs.abholen.result == 'success'
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          GH_TOKEN: ${{ github.token }}
+          MODUS: ${{ needs.abholen.outputs.modus }}
+          VEROEFFENTLICHT: ${{ needs.veroeffentlichen.result }}
+        run: |
+          # solange die Schleife läuft, holt der nächste Durchlauf Versäumtes nach – sonst Bescheid geben
+          if ! python3 aufraeumen.py && [ "$MODUS" != live ] && [ "$MODUS" != ruhe ]; then
+            python3 melden.py warnung "Alte Wettkampfdaten nicht vollständig gelöscht" \
+              "Bitte unter Actions → Caches alle Einträge „zustand-…“ von Hand löschen."
           fi
 
       - name: Nächsten Durchlauf starten
