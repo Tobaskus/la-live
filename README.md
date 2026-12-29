@@ -30,7 +30,7 @@ und aus den Zwischenständen bei GitHub.
 
 14 Tage nach dem letzten Wettkampftag passiert das von selbst (stündlicher Reserve-Start, Job `beenden`; dazu kommt eine
 Nachricht in Discord). Bei einem älteren Wettkampf zählen die Tage ab dem Einstellen – dafür trägt der Workflow `seit` in
-`einstellungen.json` ein. Die Frist steht in `abholen.py` (`ZEIGEN_TAGE`) und in `rechtliches.html`.
+`einstellungen.json` ein. Die Frist steht in `abholen.py` (`ZEIGEN_TAGE`) und in `datenschutz.html`.
 
 ## Automatischer Betrieb
 
@@ -106,15 +106,15 @@ Ohne das Secret läuft alles wie bisher, nur ohne Nachrichten.
 
 ## Impressum und Datenschutz
 
-`rechtliches.html` enthält Quelle und Datenschutzhinweise, verlinkt unten auf jeder Seite. Das Impressum steht bewusst nicht
-im Repository, sondern wird beim Veröffentlichen eingesetzt:
+`impressum.html` (mit Quelle und Haftungshinweis) und `datenschutz.html` sind unten auf jeder Seite verlinkt. Name und Anschrift
+stehen bewusst nicht im Repository, sondern werden beim Veröffentlichen auf beiden Seiten eingesetzt:
 
 1. *Settings → Secrets and variables → Actions → New repository secret*, Name `IMPRESSUM`, eine Angabe je Zeile
    (Name, Straße, PLZ und Ort, E-Mail).
 2. *Actions → Ergebnisse aktualisieren → Run workflow*.
 
-Fehlt das Secret, erscheint die Seite ohne Impressum, und der Workflow zeigt eine Warnung. Ändert sich etwas daran, welche
-Daten die Seite speichert oder woher sie Inhalte lädt, muss `rechtliches.html` angepasst werden.
+Fehlt das Secret, steht im Impressum nur ein Platzhalter, und der Workflow zeigt eine Warnung. Ändert sich etwas daran, welche
+Daten die Seite speichert oder woher sie Inhalte lädt, muss `datenschutz.html` angepasst werden.
 
 Wird nach dem Wettkampf im Portal des DLV noch etwas berichtigt oder gelöscht, holt die Seite das nicht mehr von selbst ab:
 dann einmal *Actions → Ergebnisse aktualisieren → Run workflow*.
@@ -222,7 +222,8 @@ wie bei `dlv` und `dsc` als `.woff2` nach `designs/<name>/schrift/` legen (mit `
   Nach einer Änderung am Datenformat dort `FORMAT` hochzählen – dann werden beim nächsten Lauf alle Listen sofort neu geholt.
 - `index.html` – die Seite
 - `settings.html`, `einstellen.py`, `einstellungen.json`, `.github/workflows/einstellen.yml` – Wettkampf und Design einstellen
-- `rechtliches.html`, `rechtliches.py` – Quelle, Datenschutz, Impressum; `robots.txt` – Teilnehmerdaten nicht in Suchmaschinen
+- `impressum.html`, `datenschutz.html` – beides getrennt; `rechtliches.py` setzt dort Name und Anschrift ein
+- `robots.txt` – Teilnehmerdaten nicht in Suchmaschinen
 - `beispiel.json` – erfundene Daten für die Design-Vorschau (`?beispiel=1`)
 - `bilder/` – Bild für die Seite ohne Wettkampf (Wimmelbild „leeres Stadion“ mit Anzeigetafel und Fundstücken)
 - `designs/` – Logos und Schriften der Designs (Barlow und PT Sans, SIL Open Font License)
