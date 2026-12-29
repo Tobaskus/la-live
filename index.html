@@ -840,6 +840,7 @@ html.modern.geteilt[data-design="dlv"] .kopf::after,html.modern.geteilt[data-des
         <td class="r"><b>${esc(e.ergebnis)}</b>${e.wind ? `<br><small class="wind">Wind ${esc(e.wind)}</small>` : ''}</td></tr>`;
     }).join('');
     const tag = w.vorlauf ? '<span class="tag">Vorlauf – keine Medaillen</span>'
+      : w.finaleAusgefallen ? '<span class="tag">Ohne Finale – Medaillen nach dieser Runde</span>'
       : w.mehrkampf ? '<span class="tag">Mehrkampf</span>'
       : w.teilVon ? `<span class="tag">Disziplin im ${esc(w.teilVonName || 'Mehrkampf')} – keine Medaillen</span>` : '';
     return kartenRahmen(titel, tag,
@@ -1049,6 +1050,18 @@ html.modern.geteilt[data-design="dlv"] .kopf::after,html.modern.geteilt[data-des
     if (v === 'med') renderMedaillen(); else if (v === 'beamer') renderBeamer(); else if (v === 'zeit') renderZeitplan(); else renderListe(v);
   }
 
+  // Hängende Verbindungen (schlechtes Netz im Stadion) nach 20 s abbrechen – sonst fragt die Seite nie wieder nach
+  const frist = () => AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined;
+  // Neuer Wettkampf: gemerkte Filter des alten verwerfen (außer sie stehen in einem gerade geöffneten Link)
+  function filterFuerWettkampf(vorher) {
+    const wk = data.quelle || '';
+    if (!wk || store.get('wettkampf') === wk) return;
+    store.set('wettkampf', wk);
+    if (!vorher && location.hash.includes('?')) return;
+    klasse = disziplin = verein = zeitKlasse = ALLE; suche = ''; $('suche').value = '';
+    ['klasse', 'disziplin', 'verein', 'zeitKlasse'].forEach(k => store.set(k, ALLE));
+  }
+
   async function load() {
     // Beispieldatei: Daten sind direkt in der Seite eingebettet (kein Abruf nötig)
     if (window.EINGEBETTETE_DATEN) {
@@ -1060,15 +1073,17 @@ html.modern.geteilt[data-design="dlv"] .kopf::after,html.modern.geteilt[data-des
     try {
       let v = null;
       if (CONFIG.versionQuelle) try {
-        const rv = await fetch(CONFIG.versionQuelle + '?t=' + Date.now(), { cache: 'no-store' });
+        const rv = await fetch(CONFIG.versionQuelle + '?t=' + Date.now(), { cache: 'no-store', signal: frist() });
         ausSpeicher = rv.headers.get('X-Aus-Speicher') === '1';   // kam vom Offline-Speicher, nicht aus dem Netz
         if (rv.ok) v = await rv.json();
       } catch (e) { /* ältere Veröffentlichung ohne version.json */ }
       if (!v || v.version !== geladeneVersion) {
         // eindeutige Adresse je Version: darf vom Browser zwischengespeichert werden
-        const res = await fetch(CONFIG.quelle + (v ? '?v=' + v.version : '?t=' + Date.now()), v ? {} : { cache: 'no-store' });
+        const res = await fetch(CONFIG.quelle + (v ? '?v=' + v.version : '?t=' + Date.now()), v ? { signal: frist() } : { cache: 'no-store', signal: frist() });
         if (!res.ok) throw new Error('HTTP ' + res.status);
+        const vorher = data;
         data = await res.json();
+        if (CONFIG.versionQuelle) filterFuerWettkampf(vorher);
         geladeneVersion = v ? v.version : null;
       }
       versionInfo = v;
@@ -1095,7 +1110,13 @@ html.modern.geteilt[data-design="dlv"] .kopf::after,html.modern.geteilt[data-des
     }
     const v = versionInfo;
     const min = v && v.geprueft ? Math.floor((Date.now() - new Date(v.geprueft).getTime()) / 60000) : 0;
-    const zeigen = !!v && v.modus === 'live' && min >= CONFIG.veraltetMinuten;
+    // Schleife schon vor dem Wettkampftag abgerissen: Betriebsart steht noch auf "ruhe", der erste Wettbewerb hat aber begonnen
+    const heute = new Date().toLocaleDateString('sv-SE');
+    const starts = (data && data.wettbewerbe || []).filter(w => w.datum === heute && /^\d{1,2}:\d{2}$/.test(w.zeit || ''))
+      .map(w => new Date(`${heute}T${w.zeit.padStart(5, '0')}:00`).getTime());
+    const beginn = starts.length ? Math.min(...starts) : Infinity;
+    const verpasst = !!v && v.modus === 'ruhe' && Date.now() > beginn + CONFIG.veraltetMinuten * 60000 && new Date(v.geprueft).getTime() < beginn;
+    const zeigen = !!v && (v.modus === 'live' && min >= CONFIG.veraltetMinuten || verpasst);
     $('warnung').hidden = !zeigen;
     if (zeigen) $('warnung').textContent = `Achtung: Die Daten wurden seit ${min} Minuten nicht mehr aktualisiert. Neue Ergebnisse fehlen möglicherweise.`;
   }
